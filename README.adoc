@@ -302,11 +302,8 @@ asciidoctorj-jruby-distribution::
   Produces the distribution zip that provides the standalone `asciidoctorj` command including Java components,
   launch scripts and required libraries.
 
-asciidoctorj-arquillian-extension::
-  Bundles an Arquillian extension that allows to inject an Asciidoctor instance or other instances commonly used by Asciidoctor tests into a test case.
-
 asciidoctorj-test-support::
-  Contains some common test classes that are used by multiple other subprojects and the Arquillian extension.
+  Contains some common test classes that are used by multiple other subprojects.
 
 The Gradle build is partitioned into the following files:
 
@@ -321,8 +318,6 @@ gradle/
   providedConfiguration.gradle
   publish.gradle
   sign.gradle
-asciidoctorj-arquillian-extension/
-  build.gradle
 asciidoctorj-api/
   build.gradle
 asciidoctorj-jruby/

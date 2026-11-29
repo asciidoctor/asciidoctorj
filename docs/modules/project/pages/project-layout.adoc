@@ -36,11 +36,8 @@ asciidoctorj-java-documentation::
 +
 IMPORTANT: When tests are modified the gradle task `copyAllExamplesToDocs` must be executed to update documentation required files in under `/docs`.
 
-asciidoctorj-arquillian-extension::
-  Bundles an Arquillian extension that allows to inject an Asciidoctor instance or other instances commonly used by Asciidoctor tests into a test case.
-
 asciidoctorj-test-support::
-  Contains some common test classes that are used by multiple other subprojects and the Arquillian extension.
+  Contains some common test classes that are used by multiple other subprojects.
 
 asciidoctorj-wildfly-integration-test::
   WildFly integration tests.
@@ -63,8 +60,6 @@ gradle/
   providedConfiguration.gradle
   publish.gradle
   sign.gradle
-asciidoctorj-arquillian-extension/
-  build.gradle
 asciidoctorj-api/
   build.gradle
 asciidoctorj-jruby/
