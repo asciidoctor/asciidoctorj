@@ -29,20 +29,64 @@ To only execute the tests, run:
 
 You can also run tests for a single module:
 
- $ cd asciidoctorj-jruby
-   ../gradlew check
+ $ ./gradlew :asciidoctorj-jruby:check
+ $ ./gradlew :asciidoctorj-java:check
 
-To run a single test in the asciidoctorj-jruby subproject, use:
+To run a single test class, use:
 
- $ ../gradlew -Dsingle.test=NameOfTestClass test
+ $ ./gradlew :asciidoctorj-java:test --tests NameOfTestClass
+
+The build uses JDK 21 (a Gradle toolchain).
+The Java implementation is compiled for Java 17, and its tests can be run on Java 17, which must be installed:
+
+ $ ./gradlew -PtestJavaVersion=17 :asciidoctorj-java:test
+
+== Native image tests
+
+The tests of `asciidoctorj-java` and `asciidoctorj-java-cli` also run as a GraalVM native image (the `test-native` job of the GitHub Actions workflow).
+This needs a GraalVM with `native-image` for Java 25.
+From the root of the project run:
+
+ $ ./gradlew nativeTest
+
+The CI job additionally passes `-Porg.gradle.java.installations.fromEnv=GRAALVM_HOME`, because several JVMs are installed there.
+This is only needed when Gradle does not find a suitable GraalVM by itself.
+
+To run a single test class of `asciidoctorj-java` in the native image, select the module and add `-PnativeTestClass=<class>`, for example (without the module, the tests of the other modules run too):
+
+ $ ./gradlew :asciidoctorj-java:nativeTest -PnativeTestClass=org.asciidoctor.core.Html5ConverterTest
+
+A native image only contains what is registered for it, so a new test can pass on the JVM and fail in the native image.
+The usual causes are reflection on a class and a resource that is read from the class path.
+The annotations of the `asciidoctorj-native-metadata` module register what a test needs:
+
+`@RegisterClass`::
+  Registers classes for reflection, for example `@RegisterClass(MyExtension.class)`.
+  Constructors are registered by default; set `methods = true` for the public methods and `fields = true` for the declared fields.
+
+`@RegisterDirectory`::
+  Registers a directory and all its content as resources, for example `@RegisterDirectory("src")`.
+
+`@RegisterFile`::
+  Registers files or globs as resources, for example `@RegisterFile("data/**.json")`.
+
+A test that cannot work in a native image can be skipped with the JUnit annotation `@DisabledInNativeImage`; say why in a comment.
 
 == Create distribution
 
-To create the distribution containing all files, run:
+To create the distributions containing all files, run:
 
  $ ./gradlew distZip
 
-You can find the distribution in the [path]_asciidoctorj-jruby-distribution/build/distributions_ folder.
+You can find the distribution of the JRuby implementation in the [path]_asciidoctorj-jruby-distribution/build/distributions_ folder, and the distribution of the Java implementation in the [path]_asciidoctorj-java-cli/build/distributions_ folder.
+
+== Create the native executable
+
+The command line interface of the Java implementation can be compiled to a native executable with GraalVM (JDK 25), which must be installed:
+
+ $ ./gradlew :asciidoctorj-java-cli:nativeCompile
+
+You can find the executable in the [path]_asciidoctorj-java-cli/build/native/nativeCompile_ folder.
 
 == Locally install the artifacts
 
@@ -50,4 +94,4 @@ If you need to install the artifacts in local Maven repository, for example to b
 
   $ ./gradlew publishToMavenLocal
 
-Artifacts will be at [path]_~/.m2/repository/org/asciidoctor/asciidoctorj_.
+Artifacts will be in the [path]_~/.m2/repository/org/asciidoctor_ folder.

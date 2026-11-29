@@ -61,7 +61,7 @@ AsciidoctorJ is published to Maven Central:
 
 |org.asciidoctor
 |asciidoctorj-java-cli
-|The command line interface
+|The command line interface (jar, and distribution zip with the `bin` classifier)
 
 |org.asciidoctor
 |asciidoctorj-test-support
@@ -70,27 +70,29 @@ AsciidoctorJ is published to Maven Central:
 
 == Using the command line interface
 
-The command line interface runs with Java, with the jars of the implementation and of the API (`asciidoctorj-java-{artifact-version}.jar` and `asciidoctorj-api-<version>.jar`, the API being versioned with the JRuby implementation) in the same directory as `asciidoctorj-java-cli-{artifact-version}.jar`.
-Verify that it runs (it displays the various run options available):
+The command line interface is published as a distribution (zip), `asciidoctorj-java-cli-{artifact-version}-bin.zip`, which only needs Java 17 or newer.
+Extract it, then verify that it runs (it displays the various run options available):
 
 [source,shell,subs=attributes+]
 ----
-java -jar asciidoctorj-java-cli-{artifact-version}.jar --help
+asciidoctorj-java-cli-{artifact-version}/bin/asciidoctorj --help
 ----
 
 Next, convert an AsciiDoc file, such as this README, to HTML:
 
 [source,shell,subs=attributes+]
 ----
-java -jar asciidoctorj-java-cli-{artifact-version}.jar README.adoc
+asciidoctorj-java-cli-{artifact-version}/bin/asciidoctorj README.adoc
 ----
+
+The jar can also be run directly with `java -jar asciidoctorj-java-cli-{artifact-version}.jar`, as long as the jars of the implementation and of the API (`asciidoctorj-java-{artifact-version}.jar` and `asciidoctorj-api-{artifact-version}.jar`) are in the same directory, like in the `lib` directory of the distribution.
 
 The options are the options of the `asciidoctor` command (`--help`), except:
 
 * `-r` loads a Java class instead of a Ruby library: a registry (`ExtensionRegistry`, `ConverterRegistry` or `SyntaxHighlighterRegistry`, in the `org.asciidoctor.*.spi` packages of the API, or the deprecated ones of the `org.asciidoctor.jruby.*.spi` packages), which is registered, a converter (annotated with `@ConverterFor`) or an extension (a processor, such as a `BlockProcessor` annotated with `@Name`); `-r` also accepts a jar, whose services (`META-INF/services`) are loaded;
 * `-I` adds a directory or a jar to the class path, whose services (`META-INF/services`) are loaded and whose classes can be required with `-r`.
 
-For instance, `java -jar asciidoctorj-java-cli-{artifact-version}.jar -r my-extensions.jar README.adoc` converts the document with the extensions that the jar registers as services.
+For instance, `asciidoctorj -r my-extensions.jar README.adoc` converts the document with the extensions that the jar registers as services.
 
 == Installation
 
