@@ -17,7 +17,8 @@ The workflow:
 
 . sets the release version in `gradle.properties`
 . rolls the `== Unreleased` section of `CHANGELOG.adoc` into `== <releaseVersion> (<date>)` and starts a new `== Unreleased` section, with https://github.com/bestikk/bestikk-changelog[bestikk-changelog]
-. for a final release, updates the version of the documentation and the versions it mentions (AsciidoctorJ, AsciidoctorJ PDF, AsciidoctorJ EPUB3 and JRuby, taken from `build.gradle`) in `docs/antora.yml`
+. for a final release, updates the version of the documentation and the versions it mentions (AsciidoctorJ, AsciidoctorJ PDF, AsciidoctorJ EPUB3 and JRuby, taken from `build.gradle`) in `docs/antora.yml`, and removes the `prerelease` key, if any, so that the documentation is not marked as a prerelease anymore.
+A pre-release, such as `4.0.0-alpha.1`, doesn't change `docs/antora.yml`.
 . commits `Release v<releaseVersion>` and tags it `v<releaseVersion>`
 . builds the release with `./gradlew clean build`
 . sets the next development version in `gradle.properties` and commits `Prepare next development iteration <nextVersion>`
@@ -56,7 +57,7 @@ sonatypePassword=...
 
 Then run the same steps as the workflow:
 
-. Update the version in gradle.properties to a release version, i.e. from `3.0.2-SNAPSHOT` to `3.0.2`, and the versions in `docs/antora.yml`.
+. Update the version in gradle.properties to a release version, i.e. from `3.0.2-SNAPSHOT` to `3.0.2`, and the versions in `docs/antora.yml` (remove its `prerelease` key, if any, for a final release).
 Roll the `== Unreleased` section of `CHANGELOG.adoc` into `== 3.0.2 (<date>)`, then commit and tag:
 +
 ----
