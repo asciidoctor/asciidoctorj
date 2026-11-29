@@ -1,13 +1,19 @@
 = Installation
-:url-docs: https://asciidoctor.org/docs
-:url-maven-guide: {url-docs}/install-and-use-asciidoctor-maven-plugin
-:url-gradle-guide: {url-docs}/install-and-use-asciidoctor-gradle-plugin
+:url-docs: https://docs.asciidoctor.org
+:url-maven-guide: {url-docs}/maven-tools/latest/
+:url-gradle-guide: {url-docs}/gradle-plugin/latest/
 
+To start using AsciidoctorJ, add the dependency on one of the two implementations to the dependency management system of your choice, such as Maven, Gradle, SBT or Leiningen.
+See xref:index.adoc#_which_implementation_to_use[Which implementation to use] to choose one.
 
-To start using AsciidoctorJ, you need to add the required dependency to the dependency management system of your choice, Maven, Gradle or Apache Ivy.
-If you don't use a Dependency Management system please check the dependency graph and add all jars in it to your classpath.
+IMPORTANT: An application must depend on one implementation only.
+The artifact `org.asciidoctor:asciidoctorj` is not published anymore since 4.0.
 
-// SW: Need functional tests for a java maven project and a java gradle project
+Both implementations depend on the API (`org.asciidoctor:asciidoctorj-api`), which is added transitively.
+
+== JRuby implementation
+
+The JRuby implementation requires Java 21 or newer.
 
 [source,xml]
 [subs="specialcharacters,attributes,callouts"]
@@ -27,7 +33,7 @@ If you don't use a Dependency Management system please check the dependency grap
 .Declaring the dependency in a Gradle build file (e.g., build.gradle)
 ----
 dependencies {
-  compile 'org.asciidoctor:asciidoctorj-jruby:{artifact-version}'
+  implementation 'org.asciidoctor:asciidoctorj-jruby:{artifact-version}' // <1>
 }
 ----
 
@@ -38,24 +44,68 @@ dependencies {
 libraryDependencies += "org.asciidoctor" % "asciidoctorj-jruby" % "{artifact-version}" // <1>
 ----
 
-<1> Specifying the version of AsciidoctorJ implicitly selects the version of Asciidoctor
-
 [source,clojure]
 [subs="specialcharacters,attributes,callouts"]
 .Declaring the dependency in a Leiningen build file (e.g., project.clj)
 ----
-:dependencies [[org.asciidoctor/asciidoctorj-jruby "{artifact-version}"]]
+:dependencies [[org.asciidoctor/asciidoctorj-jruby "{artifact-version}"]] ; <1>
 ----
+<1> Specifying the version of AsciidoctorJ implicitly selects the version of Asciidoctor (Ruby)
+
+The dependency on `asciidoctorj-jruby` transitively adds a dependency on `org.jruby:jruby-complete`.
+
+NOTE: The versions of Asciidoctor and AsciidoctorJ no longer align since version 1.6.0 of AsciidoctorJ.
+Please check the corresponding release notes to find out which version of Asciidoctor is packaged if you are embedding the library.
+If you use the distribution you can call `asciidoctorj --version` to get the version of Asciidoctor that is embedded in AsciidoctorJ.
+
+== Java implementation
+
+The Java implementation requires Java 17 or newer and has no dependency other than the API.
+
+[source,xml]
+[subs="specialcharacters,attributes"]
+.Declaring the dependency in a Maven build file (i.e., pom.xml)
+----
+<dependencies>
+  <dependency>
+    <groupId>org.asciidoctor</groupId>
+    <artifactId>asciidoctorj-java</artifactId>
+    <version>{artifact-version}</version>
+  </dependency>
+</dependencies>
+----
+
+[source,groovy]
+[subs="specialcharacters,attributes"]
+.Declaring the dependency in a Gradle build file (e.g., build.gradle)
+----
+dependencies {
+  implementation 'org.asciidoctor:asciidoctorj-java:{artifact-version}'
+}
+----
+
+[source,scala]
+[subs="specialcharacters,attributes"]
+.Declaring the dependency in an SBT build file (e.g., build.sbt)
+----
+libraryDependencies += "org.asciidoctor" % "asciidoctorj-java" % "{artifact-version}"
+----
+
+[source,clojure]
+[subs="specialcharacters,attributes"]
+.Declaring the dependency in a Leiningen build file (e.g., project.clj)
+----
+:dependencies [[org.asciidoctor/asciidoctorj-java "{artifact-version}"]]
+----
+
+If you come from the JRuby implementation, see xref:guides:migrate-to-java-implementation.adoc[] for the features that are not supported and the changes of behavior.
+
+== Build tools
 
 [TIP]
 ====
 In addition to using AsciidoctorJ directly, you can invoke it as part of your build using the Maven or Gradle plugin.
 
-// TODO update links when final site is available
-- {url-maven-guide}[How to Install and Use the Asciidoctor Maven Plugin]
-- {url-gradle-guide}[How to Install and Use the Asciidoctor Gradle Plugin]
+- {url-maven-guide}[Asciidoctor Maven Tools]
+- {url-gradle-guide}[Asciidoctor Gradle Plugin]
 ====
-
-NOTE: The versions of Asciidoctor and AsciidoctorJ no longer align since version 1.6.0 of AsciidoctorJ.
-Please check the corresponding release notes to find out which version of Asciidoctor is packaged if you are embedding the library.
-If you use the distribution you can call `asciidoctorj --version` to get the version of Asciidoctor that is embedded in AsciidoctorJ.

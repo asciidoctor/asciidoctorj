@@ -1,11 +1,39 @@
 = Command Line Interface
 :url-sdkman: https://sdkman.io
 :url-chocolatey: https://chocolatey.org
-:url-sdkman: https://sdkman.io
 
-NOTE: This page describes the command line interface of the JRuby implementation (`asciidoctorj-jruby-cli`), which bundles the PDF converter (Asciidoctor PDF).
-The Java implementation has its own command line interface (`asciidoctorj-java-cli`), which doesn't support the `pdf` backend and loads Java classes with `-r` instead of Ruby libraries.
-See the xref:guides:migrate-to-java-implementation.adoc[migration guide] for the differences.
+Each implementation of AsciidoctorJ has its own command line interface.
+Both commands are named `asciidoctorj` and accept the options of the `asciidoctor` command.
+
+[cols="1,2,2"]
+|===
+| |JRuby implementation |Java implementation
+
+|Artifact
+|`asciidoctorj-jruby-cli`
+|`asciidoctorj-java-cli`
+
+|Minimum Java version
+|21
+|17
+
+|Backends
+|`html5`, `docbook5`, `manpage`, `pdf` (Asciidoctor PDF is bundled), and the converters provided by Ruby gems
+|`html5`, `docbook5`, `manpage`, and the converters written in Java
+
+|`-r`
+|Loads a Ruby library
+|Loads a Java class or a jar
+
+|Installation
+|Distribution (zip), SDKMAN, Chocolatey, JBang
+|Distribution (zip)
+|===
+
+The first sections of this page describe the command line interface of the JRuby implementation.
+See <<java-implementation>> for the command line interface of the Java implementation.
+
+== JRuby implementation
 
 There are three basic ways to make AsciidoctorJ available as a command line tool.
 
@@ -13,9 +41,9 @@ There are three basic ways to make AsciidoctorJ available as a command line tool
 * Automated installation using a package manager like {url-sdkman}[SDKMAN^] or {url-chocolatey}[Chocolatey^].
 * Directly running AsciidoctorJ using JBang.
 
-== Manual distribution installation
+=== Manual distribution installation
 
-If you download from a xref:distribution.adoc[distribution] (zip or tar), you can get started straight away from the command line.
+If you download the xref:distribution.adoc[distribution] (zip), you can get started straight away from the command line.
 
 First, extract the downloaded file.
 That puts everything in directory `asciidoctorj-jruby-{artifact-version}`.
@@ -53,9 +81,9 @@ Linux: asciidoctorj-jruby-{artifact-version}/bin/asciidoctorj -b pdf -o READTHIS
 Windows: asciidoctorj-jruby-{artifact-version}\bin\asciidoctorj.bat -b pdf -o READTHIS.pdf README.adoc
 ----
 
-== Automated distribution installation
+=== Automated distribution installation
 
-=== Linux and MacOS
+==== Linux and MacOS
 
 A {url-sdkman}[SDKMAN!] candidate is available for easy installation in Linux and MacOS.
 This will install the binary distribution and set up the PATH automatically.
@@ -63,7 +91,7 @@ This will install the binary distribution and set up the PATH automatically.
  $ sdk install asciidoctorj
  $ asciidoctorj -b pdf README.adoc
 
-=== Windows
+==== Windows
 
 A {url-chocolatey}[Chocolatey] package is available which installs the
 asciidoctorj-jruby-{artifact-version}-bin.zip Maven artifact along with a
@@ -75,7 +103,7 @@ from the command line.
   C:\ProgramData\chocolatey\bin\asciidoctorj.exe
   C:\> asciidoctorj -b pdf README.adoc
 
-== Running AsciidoctorJ using JBang
+=== Running AsciidoctorJ using JBang
 
 {url-jbang}[JBang] enables you to run AsciidoctorJ without needing to install it first. As an added benefit, JBang automatically uses the most recent version of AsciidoctorJ, updating it automatically on subsequent runs.
 
@@ -90,3 +118,69 @@ from the command line.
 ----
 C:\> jbang run asciidoctorj@asciidoctor -b pdf README.adoc
 ----
+
+[#java-implementation]
+== Java implementation
+
+The command line interface of the Java implementation is published as a xref:distribution.adoc[distribution] (zip), `asciidoctorj-java-cli-{artifact-version}-bin.zip`.
+It only needs Java 17 or newer.
+
+First, extract the downloaded file.
+That puts everything in the directory `asciidoctorj-java-cli-{artifact-version}`, which contains the `bin` and `lib` directories.
+
+* `bin` contains the executables -- `asciidoctorj` for Linux and macOS, and `asciidoctorj.bat` for Windows.
+* `lib` contains the jars of the command line interface, of the implementation and of the API.
+
+Verify that the application runs by displaying the help:
+
+[source]
+[subs="specialcharacters,attributes,callouts"]
+----
+Linux: asciidoctorj-java-cli-{artifact-version}/bin/asciidoctorj --help
+Windows: asciidoctorj-java-cli-{artifact-version}\bin\asciidoctorj.bat --help
+----
+
+Next, convert an AsciiDoc file to HTML:
+
+[source]
+[subs="specialcharacters,attributes,callouts"]
+----
+Linux: asciidoctorj-java-cli-{artifact-version}/bin/asciidoctorj README.adoc
+Windows: asciidoctorj-java-cli-{artifact-version}\bin\asciidoctorj.bat README.adoc
+----
+
+You can also run the jar directly, since its manifest references the other jars of the `lib` directory:
+
+[source]
+[subs="specialcharacters,attributes,callouts"]
+----
+java -jar asciidoctorj-java-cli-{artifact-version}/lib/asciidoctorj-java-cli-{artifact-version}.jar README.adoc
+----
+
+WARNING: The distributions of both implementations provide a command named `asciidoctorj`.
+If you install both, make sure that the one you expect comes first in your `PATH`.
+
+=== Loading extensions and converters
+
+Since there is no Ruby runtime, the `-r` and `-I` options work with Java classes instead of Ruby libraries.
+
+`-r`::
+Loads a Java class from the class path, or a jar.
+The class is a registry (`ExtensionRegistry`, `ConverterRegistry` or `SyntaxHighlighterRegistry`), a converter (annotated with `@ConverterFor`) or an extension (a processor, such as a `BlockProcessor` annotated with `@Name`).
+When the value is a jar, the services that it declares in `META-INF/services` are loaded.
+
+`-I`::
+Adds a directory or a jar to the class path.
+Its services are loaded, and its classes can be loaded with `-r`.
+
+For instance, the following command converts the document with the extensions that the jar registers as services (see xref:extensions:register-extensions-automatically.adoc[]):
+
+[source]
+----
+asciidoctorj -r my-extensions.jar README.adoc
+----
+
+=== Not supported
+
+The features that rely on Ruby are not available, in particular the `pdf` backend, Asciidoctor Diagram and the converter templates (`-T` and `-E`).
+See the xref:guides:migrate-to-java-implementation.adoc#not-supported[migration guide] for the complete list.

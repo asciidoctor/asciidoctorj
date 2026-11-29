@@ -40,7 +40,7 @@ asciidoctorJRuby.rubyExtensionRegistry()
     .block("yell", "YellRubyBlock");
 ----
 
-The `RubyExtensionRegistry` interface has moved from the `org.asciidoctor.extension` package (`asciidoctorj-api`) to the `org.asciidoctor.jruby.extension` package (`asciidoctorj`).
+The `RubyExtensionRegistry` interface has moved from the `org.asciidoctor.extension` package (`asciidoctorj-api`) to the `org.asciidoctor.jruby.extension` package (`asciidoctorj-jruby`).
 To migrate, update the import:
 
 [,java]

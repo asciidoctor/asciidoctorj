@@ -1,0 +1,12 @@
+== Java version requirements
+
+The JRuby implementation (`org.asciidoctor:asciidoctorj-jruby`) now embeds JRuby 10, which requires Java 21 or newer.
+AsciidoctorJ 3.0 required Java 11.
+
+If your application can't run on Java 21, you have two options:
+
+* stay on AsciidoctorJ 3.0;
+* use the Java implementation (`org.asciidoctor:asciidoctorj-java`), which requires Java 17 or newer.
+See xref:migrate-to-java-implementation.adoc[] for the features that it doesn't support.
+
+The API (`org.asciidoctor:asciidoctorj-api`) still targets Java 11, so a library that only depends on the API, such as an extension, doesn't have to raise its own requirement.

@@ -1,41 +1,83 @@
 = Distribution
 
 :asciidoctorj-group-id: org.asciidoctor
-:url-maven-artifact-query: https://central.sonatype.com/artifact/{asciidoctorj-group-id}/asciidoctorj-jruby/{artifact-version}/versions
-:url-maven-artifact-detail: https://central.sonatype.com/artifact/{asciidoctorj-group-id}/asciidoctorj-jruby/{artifact-version}
-:url-maven-artifact-file: https://search.maven.org/remotecontent?filepath=org/asciidoctor/asciidoctorj-jruby/{artifact-version}/asciidoctorj-jruby-{artifact-version}
+:url-maven-central: https://central.sonatype.com/artifact/{asciidoctorj-group-id}
+:url-maven-repo: https://repo1.maven.org/maven2/org/asciidoctor
 
-:url-maven-artifact-api-query: https://central.sonatype.com/artifact/{asciidoctorj-group-id}/asciidoctorj-api/{artifact-version}/versions
-:url-maven-artifact-api-detail: https://central.sonatype.com/artifact/{asciidoctorj-group-id}/asciidoctorj-api/{artifact-version}
-:url-maven-artifact-api-file: https://search.maven.org/remotecontent?filepath=org/asciidoctor/asciidoctorj-api/{artifact-version}/asciidoctorj-api-{artifact-version}
+:url-jruby-file: {url-maven-repo}/asciidoctorj-jruby/{artifact-version}/asciidoctorj-jruby-{artifact-version}
+:url-jruby-cli-file: {url-maven-repo}/asciidoctorj-jruby-cli/{artifact-version}/asciidoctorj-jruby-cli-{artifact-version}
+:url-java-file: {url-maven-repo}/asciidoctorj-java/{artifact-version}/asciidoctorj-java-{artifact-version}
+:url-java-cli-file: {url-maven-repo}/asciidoctorj-java-cli/{artifact-version}/asciidoctorj-java-cli-{artifact-version}
+:url-api-file: {url-maven-repo}/asciidoctorj-api/{artifact-version}/asciidoctorj-api-{artifact-version}
+:url-test-support-file: {url-maven-repo}/asciidoctorj-test-support/{artifact-version}/asciidoctorj-test-support-{artifact-version}
 
 AsciidoctorJ is published to Maven Central.
-The artifact information can be found in the tables below.
+All the artifacts have the group id `{asciidoctorj-group-id}` and the same version, {artifact-version}.
 
-[cols="2,2,^2,4"]
-.Artifact information for AsciidoctorJ in Maven Central
+== API
+
+The API is shared by both implementations, and is added transitively by each of them.
+
+[cols="2,3,4"]
 |===
-|Group Id |Artifact Id |Version |Download
+|Artifact Id |Description |Download
 
-|{asciidoctorj-group-id}
-|{url-maven-artifact-query}[asciidoctorj-jruby]
-|{url-maven-artifact-detail}[{artifact-version}]
-|{url-maven-artifact-file}.pom[pom] {url-maven-artifact-file}.jar[jar] {url-maven-artifact-file}-javadoc.jar[javadoc (jar)] {url-maven-artifact-file}-sources.jar[sources (jar)] {url-maven-artifact-file}-bin.zip[distribution (zip)]
+|{url-maven-central}/asciidoctorj-api/{artifact-version}[asciidoctorj-api]
+|The API of AsciidoctorJ
+|{url-api-file}.pom[pom] {url-api-file}.jar[jar] {url-api-file}-javadoc.jar[javadoc (jar)] {url-api-file}-sources.jar[sources (jar)]
 
-|{asciidoctorj-group-id}
-|{url-maven-artifact-api-query}[asciidoctorj-api]
-|{url-maven-artifact-api-detail}[{artifact-version}]
-|{url-maven-artifact-api-file}.pom[pom] {url-maven-artifact-api-file}.jar[jar] {url-maven-artifact-api-file}-javadoc.jar[javadoc (jar)] {url-maven-artifact-api-file}-sources.jar[sources (jar)]
+|{url-maven-central}/asciidoctorj-test-support/{artifact-version}[asciidoctorj-test-support]
+|JUnit 5 extensions to test applications and extensions (e.g., inject an `Asciidoctor` instance)
+|{url-test-support-file}.pom[pom] {url-test-support-file}.jar[jar] {url-test-support-file}-javadoc.jar[javadoc (jar)] {url-test-support-file}-sources.jar[sources (jar)]
+|===
 
-|{asciidoctorj-group-id}
-|asciidoctorj-epub3
-|{asciidoctorj-epub3-version}
-|{empty}
+== JRuby implementation
 
-|{asciidoctorj-group-id}
+[cols="2,3,4"]
+|===
+|Artifact Id |Description |Download
+
+|{url-maven-central}/asciidoctorj-jruby/{artifact-version}[asciidoctorj-jruby]
+|The implementation, which runs Asciidoctor (Ruby) on JRuby
+|{url-jruby-file}.pom[pom] {url-jruby-file}.jar[jar] {url-jruby-file}-javadoc.jar[javadoc (jar)] {url-jruby-file}-sources.jar[sources (jar)] {url-jruby-file}-bin.zip[distribution (zip)]
+
+|{url-maven-central}/asciidoctorj-jruby-cli/{artifact-version}[asciidoctorj-jruby-cli]
+|The command line interface
+|{url-jruby-cli-file}.pom[pom] {url-jruby-cli-file}.jar[jar] {url-jruby-cli-file}-javadoc.jar[javadoc (jar)] {url-jruby-cli-file}-sources.jar[sources (jar)]
+|===
+
+The following artifacts bundle Ruby gems, so they only work with the JRuby implementation.
+They have their own versions.
+
+[cols="2,2"]
+|===
+|Artifact Id |Version bundled in the distribution
+
 |asciidoctorj-pdf
 |{asciidoctorj-pdf-version}
-|{empty}
+
+|asciidoctorj-epub3
+|{asciidoctorj-epub3-version}
 |===
 
-CAUTION: The artifactId changed to `asciidoctorj` starting in 1.5.0.
+== Java implementation
+
+[cols="2,3,4"]
+|===
+|Artifact Id |Description |Download
+
+|{url-maven-central}/asciidoctorj-java/{artifact-version}[asciidoctorj-java]
+|The implementation, a pure Java port of Asciidoctor
+|{url-java-file}.pom[pom] {url-java-file}.jar[jar] {url-java-file}-javadoc.jar[javadoc (jar)] {url-java-file}-sources.jar[sources (jar)]
+
+|{url-maven-central}/asciidoctorj-java-cli/{artifact-version}[asciidoctorj-java-cli]
+|The command line interface
+|{url-java-cli-file}.pom[pom] {url-java-cli-file}.jar[jar] {url-java-cli-file}-javadoc.jar[javadoc (jar)] {url-java-cli-file}-sources.jar[sources (jar)] {url-java-cli-file}-bin.zip[distribution (zip)]
+|===
+
+[NOTE]
+====
+Before 4.0, the JRuby implementation was published as `org.asciidoctor:asciidoctorj` and `org.asciidoctor:asciidoctorj-cli`.
+These artifacts are not published anymore.
+See xref:guides:api-migration-guide-v3x-to-v40.adoc[].
+====
