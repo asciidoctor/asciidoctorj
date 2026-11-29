@@ -27,7 +27,6 @@ dependencies {
 
   runtimeGems "rubygems:asciidoctor:$asciidoctorGemVersion"
   runtimeGems "rubygems:asciimath:$asciimathGemVersion"
-  runtimeGems "rubygems:logger:$loggerGemVersion"
   runtimeGems "rubygems:coderay:$coderayGemVersion"
   runtimeGems "rubygems:rouge:$rougeGemVersion"
   runtimeGems "rubygems:erubis:$erubisGemVersion"
@@ -111,12 +110,10 @@ processResources {
 
 
 jar {
-   bundle {
-    bnd(
-      'Bundle-Name': 'asciidoctorj',
-      'Bundle-SymbolicName': 'org.asciidoctor.asciidoctorj'
-    )
-  }
+  bnd(
+    ('Bundle-Name'): 'asciidoctorj',
+    ('Bundle-SymbolicName'): 'org.asciidoctor.asciidoctorj'
+  )
   manifest {
     attributes(
       'Automatic-Module-Name': 'org.asciidoctor.asciidoctorj'
@@ -126,10 +123,5 @@ jar {
 
 test {
   useJUnitPlatform()
-  jvmArgs(
-          // required for junitpioneer for the test WhenAnAsciidoctorClassIsInstantiatedInAnEnvironmentWithGemPath
-          '--add-opens', 'java.base/java.lang=ALL-UNNAMED',
-          '--add-opens', 'java.base/java.util=ALL-UNNAMED',
-  )
 }
 
