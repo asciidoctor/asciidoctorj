@@ -63,7 +63,7 @@ If you use the distribution you can call `asciidoctorj --version` to get the ver
 The Java implementation requires Java 17 or newer and has no dependency other than the API.
 
 [source,xml]
-[subs="specialcharacters,attributes"]
+[subs="+attributes"]
 .Declaring the dependency in a Maven build file (i.e., pom.xml)
 ----
 <dependencies>
@@ -76,7 +76,7 @@ The Java implementation requires Java 17 or newer and has no dependency other th
 ----
 
 [source,groovy]
-[subs="specialcharacters,attributes"]
+[subs="+attributes"]
 .Declaring the dependency in a Gradle build file (e.g., build.gradle)
 ----
 dependencies {
@@ -85,14 +85,14 @@ dependencies {
 ----
 
 [source,scala]
-[subs="specialcharacters,attributes"]
+[subs="+attributes"]
 .Declaring the dependency in an SBT build file (e.g., build.sbt)
 ----
 libraryDependencies += "org.asciidoctor" % "asciidoctorj-java" % "{artifact-version}"
 ----
 
 [source,clojure]
-[subs="specialcharacters,attributes"]
+[subs="+attributes"]
 .Declaring the dependency in a Leiningen build file (e.g., project.clj)
 ----
 :dependencies [[org.asciidoctor/asciidoctorj-java "{artifact-version}"]]

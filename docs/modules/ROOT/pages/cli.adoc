@@ -134,7 +134,7 @@ That puts everything in the directory `asciidoctorj-java-cli-{artifact-version}`
 Verify that the application runs by displaying the help:
 
 [source]
-[subs="specialcharacters,attributes,callouts"]
+[subs="+attributes"]
 ----
 Linux: asciidoctorj-java-cli-{artifact-version}/bin/asciidoctorj --help
 Windows: asciidoctorj-java-cli-{artifact-version}\bin\asciidoctorj.bat --help
@@ -143,7 +143,7 @@ Windows: asciidoctorj-java-cli-{artifact-version}\bin\asciidoctorj.bat --help
 Next, convert an AsciiDoc file to HTML:
 
 [source]
-[subs="specialcharacters,attributes,callouts"]
+[subs="+attributes"]
 ----
 Linux: asciidoctorj-java-cli-{artifact-version}/bin/asciidoctorj README.adoc
 Windows: asciidoctorj-java-cli-{artifact-version}\bin\asciidoctorj.bat README.adoc
@@ -152,7 +152,7 @@ Windows: asciidoctorj-java-cli-{artifact-version}\bin\asciidoctorj.bat README.ad
 You can also run the jar directly, since its manifest references the other jars of the `lib` directory:
 
 [source]
-[subs="specialcharacters,attributes,callouts"]
+[subs="+attributes"]
 ----
 java -jar asciidoctorj-java-cli-{artifact-version}/lib/asciidoctorj-java-cli-{artifact-version}.jar README.adoc
 ----
