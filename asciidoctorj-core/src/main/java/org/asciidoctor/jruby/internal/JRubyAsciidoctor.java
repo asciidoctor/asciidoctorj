@@ -218,9 +218,7 @@ public class JRubyAsciidoctor implements AsciidoctorJRuby, LogHandler {
 
     /**
      * @return the version of Asciidoctor (Ruby) embedded in AsciidoctorJ.
-     * @deprecated Use {@link #getVersion()} to get the version of AsciidoctorJ instead.
      */
-    @Deprecated
     @Override
     public String asciidoctorVersion() {
         return RubyUtils.rubyToJava(rubyRuntime, getAsciidoctorModule().getConstant("VERSION"), String.class);

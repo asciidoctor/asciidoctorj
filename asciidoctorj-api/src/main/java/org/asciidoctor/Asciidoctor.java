@@ -280,6 +280,8 @@ public interface Asciidoctor extends AutoCloseable {
      * @deprecated This method returns the version of Asciidoctor (Ruby) embedded in AsciidoctorJ,
      * which only makes sense with an implementation that embeds Asciidoctor (Ruby) using JRuby.
      * Use {@link #getVersion()} to get the version of AsciidoctorJ instead.
+     * To get the version of Asciidoctor (Ruby), use the method of {@code AsciidoctorJRuby}, e.g.
+     * {@code asciidoctor.unwrap(AsciidoctorJRuby.class).asciidoctorVersion()}.
      * This method will be removed in AsciidoctorJ 4.0.
      */
     @Deprecated
