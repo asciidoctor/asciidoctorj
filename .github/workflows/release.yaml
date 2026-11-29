@@ -71,11 +71,13 @@ jobs:
           sed -i -e "s/^version=.*/version=$RELEASE_VERSION/" gradle.properties
           # roll the "Unreleased" section into "<version> (<date>)" and start a new "Unreleased" section
           npx --yes @bestikk/changelog@1.1.0 release "$RELEASE_VERSION" --release-heading "$CHANGELOG_RELEASE_HEADING"
-          # the documentation on main describes the latest final release
+          # the documentation on main describes the latest final release,
+          # so it's not a prerelease anymore (the prerelease key is kept by a pre-release such as 4.0.0-alpha.1)
           if [[ "$RELEASE_VERSION" != *-* ]]; then
             gradle_version() { sed -n "s/^ *$1 = '\(.*\)'/\1/p" build.gradle; }
             sed -i -E \
               -e "s/^version: .*/version: '${RELEASE_VERSION%.*}'/" \
+              -e "/^prerelease:/d" \
               -e "s/^(    (release|artifact)-version:).*/\1 $RELEASE_VERSION/" \
               -e "s/^(    asciidoctorj-pdf-version:).*/\1 $(gradle_version asciidoctorjPdfVersion)/" \
               -e "s/^(    asciidoctorj-epub3-version:).*/\1 $(gradle_version asciidoctorjEpub3Version)/" \
