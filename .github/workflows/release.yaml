@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       releaseVersion:
-        description: 'Version to release, e.g. 3.0.2'
+        description: 'Version to release, e.g. 3.1.0'
         required: true
       nextVersion:
-        description: 'Next development version, e.g. 3.0.3-SNAPSHOT (defaults to the next patch version)'
+        description: 'Next development version, e.g. 3.1.1-SNAPSHOT (defaults to the next patch version)'
         required: false
 
 concurrency: release
@@ -24,7 +24,8 @@ env:
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    # this workflow releases the 3.1.x line, it must be started from the v3.1.x branch
+    if: github.ref == 'refs/heads/v3.1.x'
     environment: release
     runs-on: ubuntu-latest
     permissions:
@@ -44,6 +45,10 @@ jobs:
         run: |
           if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || [[ "$RELEASE_VERSION" == *-SNAPSHOT ]]; then
             echo "::error::Invalid release version: $RELEASE_VERSION"
+            exit 1
+          fi
+          if [[ "$RELEASE_VERSION" != 3.1.* ]]; then
+            echo "::error::Only the 3.1.x versions are released from the v3.1.x branch: $RELEASE_VERSION"
             exit 1
           fi
           if [ -z "$NEXT_VERSION" ]; then
@@ -71,7 +76,7 @@ jobs:
           sed -i "s/^version=.*/version=$RELEASE_VERSION/" gradle.properties
           # roll the "Unreleased" section into "<version> (<date>)" and start a new "Unreleased" section
           npx --yes @bestikk/changelog@1.1.0 release "$RELEASE_VERSION" --release-heading "$CHANGELOG_RELEASE_HEADING"
-          # the documentation on main describes the latest final release
+          # the documentation on this branch describes the latest final release of the 3.1.x line
           if [[ "$RELEASE_VERSION" != *-* ]]; then
             gradle_version() { sed -n "s/^ *$1 = '\(.*\)'/\1/p" build.gradle; }
             sed -i -E \
@@ -92,9 +97,9 @@ jobs:
         run: |
           sed -i "s/^version=.*/version=$NEXT_VERSION/" gradle.properties
           git commit -am "Prepare next development iteration $NEXT_VERSION"
-      # push before publishing, so that a release that cannot be tagged on main is never published
+      # push before publishing, so that a release that cannot be tagged on the branch is never published
       - name: Push the commits and the tag
-        run: git push --atomic origin HEAD:main "refs/tags/v$RELEASE_VERSION"
+        run: git push --atomic origin "HEAD:refs/heads/$GITHUB_REF_NAME" "refs/tags/v$RELEASE_VERSION"
       - name: Publish to Maven Central
         run: |
           git checkout "v$RELEASE_VERSION"
