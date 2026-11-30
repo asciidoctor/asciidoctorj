@@ -4,8 +4,8 @@
 AsciidoctorJ v4.0.0 introduces breaking changes.
 This guide will provide the steps required to update a project currently using 3.x version.
 
-TIP: The methods removed in 4.0 are deprecated in AsciidoctorJ 3.1, which also provides their replacements.
-Updating to 3.1 first and fixing the deprecation warnings makes the update to 4.0 easier.
+TIP: The methods removed from the `Asciidoctor` interface in 4.0 are deprecated in AsciidoctorJ 3.1, which also provides their replacements.
+If you can't update to 4.0 yet, you can already fix the deprecation warnings on 3.1.
 
 include::partial$java-version-requirements.adoc[]
 
