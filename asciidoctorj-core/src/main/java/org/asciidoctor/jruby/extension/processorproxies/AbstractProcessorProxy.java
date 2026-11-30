@@ -1,6 +1,6 @@
 package org.asciidoctor.jruby.extension.processorproxies;
 
-import org.asciidoctor.ast.ContentModel;
+import org.asciidoctor.extension.ContentModel;
 import org.asciidoctor.extension.Contexts;
 import org.asciidoctor.extension.DefaultAttribute;
 import org.asciidoctor.extension.DefaultAttributes;
@@ -200,13 +200,28 @@ public class AbstractProcessorProxy<T extends Processor> extends RubyObject {
 
     private static void handleContentModelAnnotation(Class<? extends Processor> processor, RubyClass rubyClass) {
         Ruby rubyRuntime = rubyClass.getRuntime();
-        if (processor.isAnnotationPresent(ContentModel.class)) {
-            ContentModel contentModel = processor.getAnnotation(ContentModel.class);
+        String contentModel = getContentModel(processor);
+        if (contentModel != null) {
             rubyClass.callMethod(rubyRuntime.getCurrentContext(), "option", new IRubyObject[]{
                     rubyRuntime.newSymbol("content_model"),
-                    rubyRuntime.newSymbol(contentModel.value().substring(1))
+                    rubyRuntime.newSymbol(contentModel.substring(1))
             });
         }
+    }
+
+    /**
+     * Gets the content model from {@link ContentModel}, or from the deprecated annotation of the
+     * {@code org.asciidoctor.ast} package, which is still recognized until it is removed in AsciidoctorJ 4.0.
+     */
+    @SuppressWarnings("deprecation")
+    private static String getContentModel(Class<? extends Processor> processor) {
+        if (processor.isAnnotationPresent(ContentModel.class)) {
+            return processor.getAnnotation(ContentModel.class).value();
+        }
+        if (processor.isAnnotationPresent(org.asciidoctor.ast.ContentModel.class)) {
+            return processor.getAnnotation(org.asciidoctor.ast.ContentModel.class).value();
+        }
+        return null;
     }
 
     private static void handleNameAnnotation(Class<? extends Processor> processor, RubyClass rubyClass) {

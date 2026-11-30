@@ -4,7 +4,6 @@ import org.asciidoctor.Asciidoctor
 import org.asciidoctor.Options
 import org.asciidoctor.SafeMode
 import org.asciidoctor.ast.Block
-import org.asciidoctor.ast.ContentModel
 import org.asciidoctor.ast.Document
 import org.asciidoctor.ast.StructuralNode
 import spock.lang.Specification

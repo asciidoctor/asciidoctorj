@@ -20,8 +20,12 @@ import java.lang.annotation.Target;
  * <tr><td>Preprocessor</td><td></td></tr>
  * <tr><td>Treeprocessor</td><td></td></tr>
  * </table>
-
+ *
+ * @deprecated Use {@link org.asciidoctor.extension.ContentModel} instead, which is in the same package as the other
+ * annotations of the processors: update the import.
+ * This annotation will be removed from the {@code org.asciidoctor.ast} package in AsciidoctorJ 4.0.
  */
+@Deprecated
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)

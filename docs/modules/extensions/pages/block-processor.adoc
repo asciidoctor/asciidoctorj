@@ -34,6 +34,8 @@ Note that this annotation takes a list of block types, so that a block processor
 <3> The annotation `@ContentModel` defines what this processor produces.
 Constants for all contexts are also defined for the annotation class.
 In this case the block processor creates a simple paragraph, therefore the content model `ContentModel.SIMPLE` is defined.
+The annotation is `org.asciidoctor.extension.ContentModel`.
+`org.asciidoctor.ast.ContentModel` is deprecated and will be removed in AsciidoctorJ 4.0, so update the import.
 <4> All block processors must extend `org.asciidoctor.extension.BlockProcessor`.
 <5> A block processor must implement the method `process()`.
 Here the implementation gets the raw block content from the reader, transforms it and creates and returns a new block that contains the transformed content.
