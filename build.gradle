@@ -75,7 +75,6 @@ ext {
   jcommanderVersion = '2.0'
   jrubyVersion = '10.1.1.0'
   jsoupVersion = '1.20.1'
-  junit4Version = '4.13.2'
   junit5Version = '5.13.1'
   junitPioneerVersion = '2.3.0'
   assertjVersion = '3.27.3'
@@ -138,14 +137,12 @@ configure(subprojects.findAll { !isJavaImplementation(it) }) {
     testImplementation "org.assertj:assertj-core:$assertjVersion"
   }
 
-  if (usesJUnit5(it.project)) {
-    dependencies {
-      testImplementation(platform("org.junit:junit-bom:$junit5Version"))
-      testImplementation "org.junit.jupiter:junit-jupiter-api"
-      testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine"
-      testImplementation "org.junit.jupiter:junit-jupiter-params"
-      testImplementation "org.junit-pioneer:junit-pioneer:$junitPioneerVersion"
-    }
+  dependencies {
+    testImplementation(platform("org.junit:junit-bom:$junit5Version"))
+    testImplementation "org.junit.jupiter:junit-jupiter-api"
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine"
+    testImplementation "org.junit.jupiter:junit-jupiter-params"
+    testImplementation "org.junit-pioneer:junit-pioneer:$junitPioneerVersion"
   }
 
   test {
@@ -171,10 +168,6 @@ configure(subprojects.findAll { !isJavaImplementation(it) }) {
     systemProperty 'org.asciidoctor.asciidoctorj-test.version.asciidoctorj', asciidoctorGemVersion
   }
 
-}
-
-boolean usesJUnit5(def project) {
-  !(project.name in ['asciidoctorj-arquillian-extension'])
 }
 
 // apply JRuby and sources/javadocs packaging stuff for all subprojects except the distribution

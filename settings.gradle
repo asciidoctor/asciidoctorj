@@ -3,7 +3,6 @@ rootProject.name = 'asciidoctorj'
 // the JRuby implementation (Asciidoctor running on JRuby), published as org.asciidoctor:asciidoctorj-jruby
 include \
   'asciidoctorj-jruby',
-  'asciidoctorj-arquillian-extension',
   'asciidoctorj-api',
   'asciidoctorj-jruby-cli',
   'asciidoctorj-jruby-distribution',
