@@ -25,8 +25,16 @@ dependencies {
 
 java {
 	toolchain {
-		languageVersion.set(JavaLanguageVersion.of(21))
+		languageVersion.set(JavaLanguageVersion.of(getToolchainVersion()))
 	}
+}
+
+def getToolchainVersion() {
+	if (DefaultNativePlatform.getCurrentOperatingSystem().isWindows()) {
+		if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21))
+			return 21
+	}
+	return 17
 }
 
 bootJar {
