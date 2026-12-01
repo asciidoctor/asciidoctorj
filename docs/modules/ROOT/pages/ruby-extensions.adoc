@@ -15,6 +15,8 @@ String content = asciidoctor.convertFile(new File(
 ----
 <1> `rubyExtensionRegistry` method of `org.asciidoctor.jruby.AsciidoctorJRuby` is called to get a RubyExtensionRegistry instance.
 `Asciidoctor#rubyExtensionRegistry()` is deprecated and will be removed from the `Asciidoctor` interface in AsciidoctorJ 4.0, since Ruby extensions only make sense with an embedded Asciidoctor (Ruby).
+The registry is an `org.asciidoctor.jruby.extension.RubyExtensionRegistry`.
+`org.asciidoctor.extension.RubyExtensionRegistry` is deprecated too and will be removed from the API in AsciidoctorJ 4.0, so update the import.
 <2> Ruby file containing a class implementing a Block extension is loaded inside the Ruby runtime. Then the block is registered with a name (rubyyell), and we pass the name of the class to be instantiated.
 
 [source,ruby]

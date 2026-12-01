@@ -2,7 +2,9 @@ package org.asciidoctor.extension;
 
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
+import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.jruby.AsciidoctorJRuby;
+import org.asciidoctor.jruby.extension.RubyExtensionRegistry;
 import org.asciidoctor.test.AsciidoctorInstance;
 import org.asciidoctor.test.ClasspathResource;
 import org.asciidoctor.test.extension.AsciidoctorExtension;
@@ -39,6 +41,31 @@ public class WhenRubyExtensionIsRegistered {
     public void ruby_block_processor_should_be_registered_with_explicit_block_name() {
 
         RubyExtensionRegistry rubyExtensionRegistry = asciidoctor.rubyExtensionRegistry();
+        rubyExtensionRegistry.loadClass(getClass().getResourceAsStream("/ruby-extensions/YellRubyBlock.rb"))
+                .block("rubyyell", "YellRubyBlock");
+
+        String content = asciidoctor.convert(
+                "= Block Yell Example\n" +
+                        "\n" +
+                        "content\n" +
+                        "\n" +
+                        "[rubyyell]\n" +
+                        "The time is now. Get a move on.",
+                Options.builder().toFile(false).build());
+
+        Document doc = Jsoup.parse(content, "UTF-8");
+        Elements elements = doc.getElementsByClass("paragraph");
+        assertThat(elements.size(), is(2));
+        assertThat(elements.get(1).text(), is("THE TIME IS NOW! GET A MOVE ON!"));
+
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void ruby_block_processor_should_be_registered_with_the_deprecated_registry_of_the_api() {
+
+        Asciidoctor api = asciidoctor;
+        org.asciidoctor.extension.RubyExtensionRegistry rubyExtensionRegistry = api.rubyExtensionRegistry();
         rubyExtensionRegistry.loadClass(getClass().getResourceAsStream("/ruby-extensions/YellRubyBlock.rb"))
                 .block("rubyyell", "YellRubyBlock");
 

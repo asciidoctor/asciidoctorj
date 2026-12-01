@@ -1,7 +1,7 @@
 package org.asciidoctor.jruby;
 
 import org.asciidoctor.Asciidoctor;
-import org.asciidoctor.extension.RubyExtensionRegistry;
+import org.asciidoctor.jruby.extension.RubyExtensionRegistry;
 import org.asciidoctor.jruby.internal.JRubyAsciidoctor;
 
 import java.util.Collection;
@@ -32,6 +32,15 @@ public interface AsciidoctorJRuby extends Asciidoctor {
    */
   @Override
   RubyExtensionRegistry rubyExtensionRegistry();
+
+  /**
+   * Gets the version of Asciidoctor (Ruby) embedded in AsciidoctorJ.
+   * Use {@link #getVersion()} to get the version of AsciidoctorJ.
+   *
+   * @return the version of Asciidoctor (Ruby).
+   */
+  @Override
+  String asciidoctorVersion();
 
 
   /**
