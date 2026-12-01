@@ -7,7 +7,8 @@ An introductory <<getting-started>> example shows the first steps necessary to c
 == Getting started
 
 The very first step to integrate AsciidoctorJ is to add the required dependencies to your project.
-Depending on your build system you have to add a dependency on the artifact `asciidoctorj` with the group id `org.asciidoctor` to your build file.
+Depending on your build system you have to add a dependency on the artifact of one implementation, `asciidoctorj-jruby` or `asciidoctorj-java`, with the group id `org.asciidoctor` to your build file (see xref:installation.adoc[]).
+The snippets below use the JRuby implementation.
 The following snippets show what you have to add in case you use Maven, Gradle, Ivy or SBT.
 
 [source,xml]
@@ -28,7 +29,7 @@ The following snippets show what you have to add in case you use Maven, Gradle, 
 .Declaring the dependency in a Gradle build file (e.g., build.gradle)
 ----
 dependencies {
-  compile 'org.asciidoctor:asciidoctorj-jruby:{artifact-version}' // <1>
+  implementation 'org.asciidoctor:asciidoctorj-jruby:{artifact-version}' // <1>
 }
 ----
 
@@ -47,7 +48,8 @@ libraryDependencies += "org.asciidoctor" % "asciidoctorj-jruby" % "{artifact-ver
 ----
 <1> Specifying the version of AsciidoctorJ implicitly selects the version of Asciidoctor
 
-The dependency on AsciidoctorJ will transitively add a dependency on the module `jruby-complete` with the group id `org.jruby`.
+The dependency on the JRuby implementation will transitively add a dependency on the module `jruby-complete` with the group id `org.jruby`.
+The Java implementation has no dependency other than the API.
 
 The following Java program shows how to convert an arbitrary AsciiDoc file to an HTML file.
 AsciidoctorJ will already fully embedded in your Java program and it looks like any other Java library, so there is no need to fear Ruby.

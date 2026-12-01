@@ -4,6 +4,11 @@
 AsciidoctorJ v4.0.0 introduces breaking changes.
 This guide will provide the steps required to update a project currently using 3.x version.
 
+TIP: The methods removed from the `Asciidoctor` interface in 4.0 are deprecated in AsciidoctorJ 3.1, which also provides their replacements.
+If you can't update to 4.0 yet, you can already fix the deprecation warnings on 3.1.
+
+include::partial$java-version-requirements.adoc[]
+
 include::partial$renamed-artifacts.adoc[]
 
 include::partial$removal-of-ruby-specific-methods-in-asciidoctor.adoc[]
@@ -11,3 +16,5 @@ include::partial$removal-of-ruby-specific-methods-in-asciidoctor.adoc[]
 include::partial$renamed-methods-in-asciidoctor.adoc[]
 
 include::partial$move-of-content-model-annotation.adoc[]
+
+include::partial$deprecated-jruby-classes.adoc[]

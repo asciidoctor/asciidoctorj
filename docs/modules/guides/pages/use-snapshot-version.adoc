@@ -31,4 +31,7 @@ repositories {
 ----
 
 
-You can also download a snapshot version of the distribution ZIP from here: https://central.sonatype.com/repository/maven-snapshots/org/asciidoctor/asciidoctorj/{next-version}/.
+You can also download a snapshot version of the distribution ZIP of each implementation:
+
+* JRuby implementation: https://central.sonatype.com/repository/maven-snapshots/org/asciidoctor/asciidoctorj-jruby/{next-version}/
+* Java implementation: https://central.sonatype.com/repository/maven-snapshots/org/asciidoctor/asciidoctorj-java-cli/{next-version}/

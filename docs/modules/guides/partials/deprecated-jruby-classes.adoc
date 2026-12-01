@@ -1,0 +1,51 @@
+== Deprecated classes of the `org.asciidoctor.jruby` packages
+
+Several classes that applications and extensions use were part of the JRuby implementation, not of the API.
+They are now provided by the API (`asciidoctorj-api`), so that the same code works with both implementations.
+The former classes are deprecated.
+They still work in 4.0, with both implementations, so this migration is recommended but not required.
+
+[cols="1,1"]
+|===
+|Deprecated |Replacement (API)
+
+|`org.asciidoctor.jruby.extension.spi.ExtensionRegistry`
+|`org.asciidoctor.extension.spi.ExtensionRegistry`
+
+|`org.asciidoctor.jruby.converter.spi.ConverterRegistry`
+|`org.asciidoctor.converter.spi.ConverterRegistry`
+
+|`org.asciidoctor.jruby.syntaxhighlighter.spi.SyntaxHighlighterRegistry`
+|`org.asciidoctor.syntaxhighlighter.spi.SyntaxHighlighterRegistry`
+
+|`org.asciidoctor.jruby.DirectoryWalker`, `AbstractDirectoryWalker`, `AsciiDocDirectoryWalker` and `GlobDirectoryWalker`
+|The classes of the same names in `org.asciidoctor.util`
+|===
+
+=== Service provider interfaces
+
+To migrate a registry, update the import and rename the file that declares the service.
+For instance, for an `ExtensionRegistry`:
+
+[,java]
+----
+import org.asciidoctor.extension.spi.ExtensionRegistry;
+----
+
+Then rename `META-INF/services/org.asciidoctor.jruby.extension.spi.ExtensionRegistry` to `META-INF/services/org.asciidoctor.extension.spi.ExtensionRegistry`.
+
+NOTE: A library that must also work with AsciidoctorJ 3.0 has to keep the deprecated interface, since the interfaces of the API were added in 3.1.
+
+=== Exception
+
+`org.asciidoctor.jruby.internal.AsciidoctorCoreException`, which is thrown when a conversion fails, is an internal class of the JRuby implementation.
+Catch its superclass `org.asciidoctor.AsciidoctorException`, which is part of the API, instead:
+
+[,java]
+----
+try {
+    asciidoctor.convertFile(file, options);
+} catch (AsciidoctorException e) {
+    // the conversion failed
+}
+----
