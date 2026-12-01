@@ -4,7 +4,8 @@ import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.OptionsBuilder;
 import org.asciidoctor.SafeMode;
-import org.asciidoctor.jruby.internal.JRubyAsciidoctor;
+import org.asciidoctor.jruby.AsciidoctorJRuby;
+import org.asciidoctor.jruby.extension.RubyExtensionGroup;
 import org.asciidoctor.test.AsciidoctorInstance;
 import org.asciidoctor.test.ClasspathResource;
 import org.asciidoctor.test.extension.AsciidoctorExtension;
@@ -30,7 +31,7 @@ import static org.junit.Assert.assertTrue;
 public class WhenRubyExtensionGroupIsRegistered {
 
     @AsciidoctorInstance(scope = PER_METHOD)
-    private Asciidoctor asciidoctor;
+    private AsciidoctorJRuby asciidoctor;
 
     @ClasspathResource("sample-with-ruby-yell-block.ad")
     private File sampleWithRubyYellBlock;
@@ -85,9 +86,58 @@ public class WhenRubyExtensionGroupIsRegistered {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
+    public void ruby_extension_should_be_registered_with_the_deprecated_methods_of_the_api() {
+
+        Asciidoctor api = asciidoctor;
+        ExtensionGroup extensionGroup = api.createGroup();
+        extensionGroup.loadRubyClass(getClass().getResourceAsStream("/ruby-extensions/YellRubyBlock.rb"))
+                .rubyBlock("rubyyell", "YellRubyBlock")
+                .register();
+
+        String content = asciidoctor.convert(
+                "= Block Yell Example\n" +
+                        "\n" +
+                        "content\n" +
+                        "\n" +
+                        "[rubyyell]\n" +
+                        "The time is now. Get a move on.",
+                options().toFile(false).build());
+
+        Document doc = Jsoup.parse(content, "UTF-8");
+        Elements elements = doc.getElementsByClass("paragraph");
+        assertThat(elements.size(), is(2));
+        assertThat(elements.get(1).text(), is("THE TIME IS NOW! GET A MOVE ON!"));
+    }
+
+    @Test
+    public void ruby_extension_should_be_registered_after_a_java_extension_in_the_same_group() {
+
+        RubyExtensionGroup extensionGroup = this.asciidoctor.createGroup("mixed-extensions")
+                .block("javayell", YellBlock.class)
+                .loadRubyClass(getClass().getResourceAsStream("/ruby-extensions/YellRubyBlock.rb"))
+                .rubyBlock("rubyyell", "YellRubyBlock");
+        extensionGroup.register();
+
+        String content = asciidoctor.convert(
+                "[javayell]\n" +
+                        "Java block.\n" +
+                        "\n" +
+                        "[rubyyell]\n" +
+                        "The time is now. Get a move on.",
+                options().toFile(false).build());
+
+        Document doc = Jsoup.parse(content, "UTF-8");
+        Elements elements = doc.getElementsByClass("paragraph");
+        assertThat(elements.size(), is(2));
+        assertThat(elements.get(0).text(), is("JAVA BLOCK."));
+        assertThat(elements.get(1).text(), is("THE TIME IS NOW! GET A MOVE ON!"));
+    }
+
+    @Test
     public void ruby_extension_should_be_unregistered() {
 
-        ExtensionGroup extensionGroup = this.asciidoctor.createGroup()
+        RubyExtensionGroup extensionGroup = this.asciidoctor.createGroup()
                 .loadRubyClass(getClass().getResourceAsStream("/ruby-extensions/YellRubyBlock.rb"))
                 .rubyBlock("rubyyell", "YellRubyBlock");
 
@@ -235,7 +285,7 @@ public class WhenRubyExtensionGroupIsRegistered {
     public void ruby_postprocessor_should_be_registered() {
 
         final String rubyExtPath = rubyExtensionsDir.getAbsolutePath();
-        final Asciidoctor asciidoctor = JRubyAsciidoctor.create(singletonList(rubyExtPath));
+        final AsciidoctorJRuby asciidoctor = AsciidoctorJRuby.Factory.create(singletonList(rubyExtPath));
         asciidoctor.createGroup()
                 .requireRubyLibrary("xml-entity-postprocessor.rb")
                 .rubyPostprocessor("XmlEntityPostprocessor")
@@ -308,7 +358,7 @@ public class WhenRubyExtensionGroupIsRegistered {
     public void ruby_docinfoprocessor_should_be_registered() {
 
         final String rubyExtPath = rubyExtensionsDir.getAbsolutePath();
-        final Asciidoctor asciidoctor = JRubyAsciidoctor.create(singletonList(rubyExtPath));
+        final AsciidoctorJRuby asciidoctor = AsciidoctorJRuby.Factory.create(singletonList(rubyExtPath));
         asciidoctor.createGroup()
                 .requireRubyLibrary("view-result-docinfoprocessor.rb")
                 .rubyDocinfoProcessor("ViewResultDocinfoProcessor")
