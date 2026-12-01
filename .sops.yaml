@@ -1,0 +1,8 @@
+# After adding or removing a recipient, run: sops updatekeys secrets.yml
+keys:
+  - &guillaume age15uzhrntnj472ukf44wanzyysax60xsyr6g3ay6y2kyt9frdpnsysdkzy7z
+creation_rules:
+  - path_regex: secrets\.yml$
+    key_groups:
+      - age:
+          - *guillaume
