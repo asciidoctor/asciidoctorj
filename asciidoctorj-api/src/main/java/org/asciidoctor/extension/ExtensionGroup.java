@@ -66,21 +66,55 @@ public interface ExtensionGroup {
   ExtensionGroup inlineMacro(String name, String inlineMacroProcessor);
   ExtensionGroup inlineMacro(String inlineMacroProcessor);
 
+  /** @deprecated Use {@code RubyExtensionGroup#requireRubyLibrary(String)}. */
+  @Deprecated
   ExtensionGroup requireRubyLibrary(String requiredLibrary);
+
+  /** @deprecated Use {@code RubyExtensionGroup#loadRubyClass(InputStream)}. */
+  @Deprecated
   ExtensionGroup loadRubyClass(InputStream rubyClassStream);
 
+  /** @deprecated Use {@code RubyExtensionGroup#rubyPreprocessor(String)}. */
+  @Deprecated
   ExtensionGroup rubyPreprocessor(String preprocessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyPostprocessor(String)}. */
+  @Deprecated
   ExtensionGroup rubyPostprocessor(String postprocessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyDocinfoProcessor(String)}. */
+  @Deprecated
   ExtensionGroup rubyDocinfoProcessor(String docinfoProcessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyIncludeProcessor(String)}. */
+  @Deprecated
   ExtensionGroup rubyIncludeProcessor(String includeProcessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyTreeprocessor(String)}. */
+  @Deprecated
   ExtensionGroup rubyTreeprocessor(String treeProcessor);
 
+  /** @deprecated Use {@code RubyExtensionGroup#rubyBlock(String, String)}. */
+  @Deprecated
   ExtensionGroup rubyBlock(String blockName, String blockProcessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyBlock(String)}. */
+  @Deprecated
   ExtensionGroup rubyBlock(String blockProcessor);
 
+  /** @deprecated Use {@code RubyExtensionGroup#rubyBlockMacro(String, String)}. */
+  @Deprecated
   ExtensionGroup rubyBlockMacro(String blockName, String blockMacroProcessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyBlockMacro(String)}. */
+  @Deprecated
   ExtensionGroup rubyBlockMacro(String blockMacroProcessor);
 
+  /** @deprecated Use {@code RubyExtensionGroup#rubyInlineMacro(String, String)}. */
+  @Deprecated
   ExtensionGroup rubyInlineMacro(String macroName, String inlineMacroProcessor);
+
+  /** @deprecated Use {@code RubyExtensionGroup#rubyInlineMacro(String)}. */
+  @Deprecated
   ExtensionGroup rubyInlineMacro(String inlineMacroProcessor);
 }

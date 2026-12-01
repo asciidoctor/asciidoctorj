@@ -1,6 +1,7 @@
 package org.asciidoctor.jruby;
 
 import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.jruby.extension.RubyExtensionGroup;
 import org.asciidoctor.jruby.extension.RubyExtensionRegistry;
 import org.asciidoctor.jruby.internal.JRubyAsciidoctor;
 
@@ -41,6 +42,12 @@ public interface AsciidoctorJRuby extends Asciidoctor {
    */
   @Override
   String asciidoctorVersion();
+
+  @Override
+  RubyExtensionGroup createGroup();
+
+  @Override
+  RubyExtensionGroup createGroup(String groupName);
 
 
   /**
