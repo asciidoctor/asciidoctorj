@@ -63,7 +63,7 @@ ext {
 
   // jar versions
   arquillianVersion = '1.9.2.Final'
-  asciidoctorjPdfVersion = '2.3.23'
+  asciidoctorjPdfVersion = '2.3.28'
   asciidoctorjEpub3Version = '2.2.0'
   asciidoctorjDiagramVersion = '3.2.1'
   asciidoctorjDiagramDitaaMiniVersion = '1.0.3'
