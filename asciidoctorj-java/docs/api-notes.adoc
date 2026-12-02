@@ -11,8 +11,8 @@ The points that can be addressed without a breaking change are proposed to Ascii
 
 * [.line-through]#`Asciidoctor#rubyExtensionRegistry()`, `RubyExtensionRegistry`, `Asciidoctor#requireLibrary(String...)` and `Asciidoctor#requireLibraries(Collection)` only make sense with a Ruby runtime.#
 Deprecated in 3.1 and removed from the API in 4.0: they are declared by `AsciidoctorJRuby`, and `RubyExtensionRegistry` moved to the JRuby implementation ({url-issues}/1325[#1325]).
-* The `ruby*` methods of `ExtensionGroup` (`requireRubyLibrary`, `loadRubyClass`, `rubyBlock`, etc.) only make sense with a Ruby runtime.
-The implementation throws an `UnsupportedOperationException`.
+* [.line-through]#The `ruby*` methods of `ExtensionGroup` (`requireRubyLibrary`, `loadRubyClass`, `rubyBlock`, etc.) only make sense with a Ruby runtime.#
+Deprecated in 3.1 and removed from the API in 4.0: they are declared by `RubyExtensionGroup`, which is returned by `AsciidoctorJRuby#createGroup()` ({url-issues}/1325[#1325]).
 * [.line-through]#`Asciidoctor#shutdown()` tears down the Ruby runtime: there's nothing to shut down anymore (and `close()` already exists).#
 Deprecated in 3.1 and removed in 4.0: use `close()` instead.
 * [.line-through]#`Asciidoctor#asciidoctorVersion()` returns the version of Asciidoctor (Ruby) embedded in AsciidoctorJ.#

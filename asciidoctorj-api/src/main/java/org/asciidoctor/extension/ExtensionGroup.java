@@ -1,8 +1,5 @@
 package org.asciidoctor.extension;
 
-
-import java.io.InputStream;
-
 /**
  * An ExtensionGroup allows to collectively register and unregister extensions.
  * All extensions are registered lazily and are not effective before a call to {@link #register()}.
@@ -67,22 +64,4 @@ public interface ExtensionGroup {
   ExtensionGroup inlineMacro(Class<? extends InlineMacroProcessor> inlineMacroProcessor);
   ExtensionGroup inlineMacro(String name, String inlineMacroProcessor);
   ExtensionGroup inlineMacro(String inlineMacroProcessor);
-
-  ExtensionGroup requireRubyLibrary(String requiredLibrary);
-  ExtensionGroup loadRubyClass(InputStream rubyClassStream);
-
-  ExtensionGroup rubyPreprocessor(String preprocessor);
-  ExtensionGroup rubyPostprocessor(String postprocessor);
-  ExtensionGroup rubyDocinfoProcessor(String docinfoProcessor);
-  ExtensionGroup rubyIncludeProcessor(String includeProcessor);
-  ExtensionGroup rubyTreeprocessor(String treeProcessor);
-
-  ExtensionGroup rubyBlock(String blockName, String blockProcessor);
-  ExtensionGroup rubyBlock(String blockProcessor);
-
-  ExtensionGroup rubyBlockMacro(String blockName, String blockMacroProcessor);
-  ExtensionGroup rubyBlockMacro(String blockMacroProcessor);
-
-  ExtensionGroup rubyInlineMacro(String macroName, String inlineMacroProcessor);
-  ExtensionGroup rubyInlineMacro(String inlineMacroProcessor);
 }

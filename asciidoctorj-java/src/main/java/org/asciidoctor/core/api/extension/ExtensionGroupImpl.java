@@ -1,6 +1,5 @@
 package org.asciidoctor.core.api.extension;
 
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -244,75 +243,5 @@ public class ExtensionGroupImpl implements ExtensionGroup {
     public ExtensionGroup inlineMacro(String inlineMacroProcessor) {
         add(registrations.inlineMacro(null, inlineMacroProcessor));
         return this;
-    }
-
-    @Override
-    public ExtensionGroup requireRubyLibrary(String requiredLibrary) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup loadRubyClass(InputStream rubyClassStream) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyPreprocessor(String preprocessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyPostprocessor(String postprocessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyDocinfoProcessor(String docinfoProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyIncludeProcessor(String includeProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyTreeprocessor(String treeProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyBlock(String blockName, String blockProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyBlock(String blockProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyBlockMacro(String blockName, String blockMacroProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyBlockMacro(String blockMacroProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyInlineMacro(String macroName, String inlineMacroProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    @Override
-    public ExtensionGroup rubyInlineMacro(String inlineMacroProcessor) {
-        throw unsupportedRubyExtension();
-    }
-
-    private static UnsupportedOperationException unsupportedRubyExtension() {
-        return new UnsupportedOperationException("Ruby extensions are not supported by this implementation of "
-                + "AsciidoctorJ (there's no Ruby runtime)");
     }
 }
