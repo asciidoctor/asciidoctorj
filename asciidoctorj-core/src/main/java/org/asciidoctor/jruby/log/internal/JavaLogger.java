@@ -159,6 +159,7 @@ public class JavaLogger extends RubyObject {
   }
 
 
+  @SuppressWarnings("deprecation")
   private LogRecord createLogRecord(final ThreadContext threadContext,
                                     final Severity severity,
                                     final Cursor cursor,
