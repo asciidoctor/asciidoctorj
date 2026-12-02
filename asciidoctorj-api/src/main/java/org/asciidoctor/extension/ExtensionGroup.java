@@ -1,6 +1,5 @@
 package org.asciidoctor.extension;
 
-
 import java.io.InputStream;
 
 /**
@@ -66,55 +65,133 @@ public interface ExtensionGroup {
   ExtensionGroup inlineMacro(String name, String inlineMacroProcessor);
   ExtensionGroup inlineMacro(String inlineMacroProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#requireRubyLibrary(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#requireRubyLibrary(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup requireRubyLibrary(String requiredLibrary);
 
-  /** @deprecated Use {@code RubyExtensionGroup#loadRubyClass(InputStream)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#loadRubyClass(InputStream)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup loadRubyClass(InputStream rubyClassStream);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyPreprocessor(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyPreprocessor(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyPreprocessor(String preprocessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyPostprocessor(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyPostprocessor(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyPostprocessor(String postprocessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyDocinfoProcessor(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyDocinfoProcessor(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyDocinfoProcessor(String docinfoProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyIncludeProcessor(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyIncludeProcessor(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyIncludeProcessor(String includeProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyTreeprocessor(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyTreeprocessor(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyTreeprocessor(String treeProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyBlock(String, String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyBlock(String, String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyBlock(String blockName, String blockProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyBlock(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyBlock(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyBlock(String blockProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyBlockMacro(String, String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyBlockMacro(String, String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyBlockMacro(String blockName, String blockMacroProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyBlockMacro(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyBlockMacro(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyBlockMacro(String blockMacroProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyInlineMacro(String, String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyInlineMacro(String, String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyInlineMacro(String macroName, String inlineMacroProcessor);
 
-  /** @deprecated Use {@code RubyExtensionGroup#rubyInlineMacro(String)}. */
+  /**
+   * @deprecated Ruby extensions can only be registered with an implementation that embeds Asciidoctor (Ruby)
+   * using JRuby. This method is removed from the API in AsciidoctorJ 4.0.
+   * With the JRuby implementation, use {@code RubyExtensionGroup#rubyInlineMacro(String)} instead.
+   * The group is created with {@code AsciidoctorJRuby#createGroup()}
+   * (e.g., {@code asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()}).
+   */
   @Deprecated
   ExtensionGroup rubyInlineMacro(String inlineMacroProcessor);
 }

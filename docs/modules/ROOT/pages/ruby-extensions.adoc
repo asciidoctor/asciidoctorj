@@ -19,6 +19,28 @@ The registry is an `org.asciidoctor.jruby.extension.RubyExtensionRegistry`.
 `org.asciidoctor.extension.RubyExtensionRegistry` is deprecated too and will be removed from the API in AsciidoctorJ 4.0, so update the import.
 <2> Ruby file containing a class implementing a Block extension is loaded inside the Ruby runtime. Then the block is registered with a name (rubyyell), and we pass the name of the class to be instantiated.
 
+== Register a Ruby extension in an extension group
+
+Ruby extensions can also be added to an extension group (see xref:extensions:register-extensions-bulk.adoc[]), alongside extensions written in Java.
+To do so, create the group with the `createGroup` method of `org.asciidoctor.jruby.AsciidoctorJRuby`, which returns an `org.asciidoctor.jruby.extension.RubyExtensionGroup`.
+
+[source,java]
+.Register a Ruby extension in an extension group
+----
+RubyExtensionGroup extensionGroup = asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup() // <1>
+        .postprocessor(ByePostprocessor.class) // <2>
+        .loadRubyClass(getClass().getResourceAsStream("/YellRubyBlock.rb"))
+        .rubyBlock("rubyyell", "YellRubyBlock"); // <3>
+
+extensionGroup.register();
+----
+<1> `createGroup` method of `org.asciidoctor.jruby.AsciidoctorJRuby` is called to get a `RubyExtensionGroup` instance.
+<2> The methods of `ExtensionGroup` return a `RubyExtensionGroup`, so extensions written in Java and in Ruby can be chained.
+<3> The Ruby file is loaded inside the Ruby runtime, then the block is added to the group.
+
+The methods of `org.asciidoctor.extension.ExtensionGroup` that register Ruby extensions (`requireRubyLibrary`, `loadRubyClass` and the `ruby*` methods) are deprecated and will be removed from the API in AsciidoctorJ 4.0, since Ruby extensions only make sense with an embedded Asciidoctor (Ruby).
+Use the methods of `RubyExtensionGroup` instead.
+
 [source,ruby]
 .YellBlock.rb
 ----
