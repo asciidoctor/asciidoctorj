@@ -17,8 +17,8 @@ The implementation throws an `UnsupportedOperationException`.
 Deprecated in 3.1 and removed in 4.0: use `close()` instead.
 * [.line-through]#`Asciidoctor#asciidoctorVersion()` returns the version of Asciidoctor (Ruby) embedded in AsciidoctorJ.#
 Replaced in 4.0 by `Asciidoctor#getVersion()`, which returns the version of AsciidoctorJ. `AsciidoctorJRuby#asciidoctorVersion()` still returns the version of Asciidoctor (Ruby).
-* `LogRecord#getSourceFileName()` and `LogRecord#getSourceMethodName()` are extracted from the Ruby backtrace.
-They are always null (they could report the Java class and method that logged the message, but it's costly).
+* [.line-through]#`LogRecord#getSourceFileName()` and `LogRecord#getSourceMethodName()` are extracted from the Ruby backtrace.#
+Deprecated in 3.1 and removed in 4.0: use `LogRecord#getCursor()` to get the location of the event ({url-issues}/1325[#1325]).
 
 == Classes outside of the API
 

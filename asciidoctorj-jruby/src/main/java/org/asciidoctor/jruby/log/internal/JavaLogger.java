@@ -15,11 +15,9 @@ import org.jruby.runtime.Block;
 import org.jruby.runtime.Helpers;
 import org.jruby.runtime.ObjectAllocator;
 import org.jruby.runtime.ThreadContext;
-import org.jruby.runtime.backtrace.BacktraceElement;
 import org.jruby.runtime.builtin.IRubyObject;
 
 import java.util.Objects;
-import java.util.Optional;
 
 public class JavaLogger extends RubyObject {
 
@@ -85,7 +83,7 @@ public class JavaLogger extends RubyObject {
     final String message = formatMessage(rubyMessage);
     final Severity severity = mapRubyLogLevel(args[0]);
 
-    final LogRecord record = createLogRecord(threadContext, severity, cursor, message);
+    final LogRecord record = new LogRecord(severity, cursor, message);
 
     rootLogHandler.log(record);
     return getRuntime().getNil();
@@ -152,25 +150,10 @@ public class JavaLogger extends RubyObject {
     final Cursor cursor = getSourceLocation(rubyMessage);
     final String message = formatMessage(rubyMessage);
 
-    final LogRecord record = createLogRecord(threadContext, severity, cursor, message);
+    final LogRecord record = new LogRecord(severity, cursor, message);
 
     rootLogHandler.log(record);
     return getRuntime().getNil();
-  }
-
-
-  private LogRecord createLogRecord(final ThreadContext threadContext,
-                                    final Severity severity,
-                                    final Cursor cursor,
-                                    final String message) {
-    final Optional<BacktraceElement> elem = threadContext.getBacktrace(0)
-            .skip(1)
-            .findFirst();
-
-    final String sourceFileName = elem.map(BacktraceElement::getFilename).orElse(null);
-    final String sourceMethodName = elem.map(BacktraceElement::getMethod).orElse(null);
-    final LogRecord record = new LogRecord(severity, cursor, message, sourceFileName, sourceMethodName);
-    return record;
   }
 
   private Severity mapRubyLogLevel(IRubyObject arg) {

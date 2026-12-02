@@ -1,0 +1,22 @@
+== Removal of `getSourceFileName()` and `getSourceMethodName()` in `org.asciidoctor.log.LogRecord`
+
+`getSourceFileName()` and `getSourceMethodName()` returned the Ruby file and the Ruby method that logged the message.
+Both values were extracted from the Ruby backtrace, which only makes sense with an implementation that embeds Asciidoctor (Ruby) using JRuby.
+They were deprecated in AsciidoctorJ 3.1 and have been removed, as well as the constructor `LogRecord(Severity, Cursor, String, String, String)` that sets them.
+
+There is no replacement for these values.
+To get the location of the event in the source document, use `getCursor()`:
+
+[,java]
+----
+Cursor cursor = logRecord.getCursor();
+if (cursor != null) {
+    String file = cursor.getFile();
+    int lineNumber = cursor.getLineNumber();
+}
+----
+
+To create a log record (e.g., in an extension), use `LogRecord(Severity, String)` or `LogRecord(Severity, Cursor, String)`.
+
+The default log handler, which logs to `java.util.logging`, doesn't set the source class name and the source method name of the records anymore.
+A formatter such as `java.util.logging.SimpleFormatter` prints the name of the logger (`asciidoctor`) instead.

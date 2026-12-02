@@ -19,8 +19,9 @@ public class JULLogHandler implements LogHandler {
                 mapSeverity(logRecord.getSeverity()),
                 logRecord.getCursor() != null ? logRecord.getCursor().toString() + ": " + logRecord.getMessage() : logRecord.getMessage());
 
-        julLogRecord.setSourceClassName(logRecord.getSourceFileName());
-        julLogRecord.setSourceMethodName(logRecord.getSourceMethodName());
+        // the caller is the log handler itself, so don't let java.util.logging infer it from the stack
+        julLogRecord.setSourceClassName(null);
+        julLogRecord.setSourceMethodName(null);
         julLogRecord.setParameters(new Object[] { logRecord.getCursor() });
         julLogRecord.setLoggerName(LOGGER_NAME);
         LOGGER.log(julLogRecord);
