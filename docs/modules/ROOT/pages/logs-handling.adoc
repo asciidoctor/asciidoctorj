@@ -80,10 +80,12 @@ Descriptive message about the event.
 
 String sourceFileName::
 Contains the value `<script>`. +
-For the source filename see `Cursor` above.
+For the source filename see `Cursor` above. +
+Deprecated since 3.1 and removed in 4.0, use `Cursor` instead.
 
 String sourceMethodName::
-The Asciidoctor Ruby engine method used to convert the file; `convertFile` or `convert` whether you are converting a File or a String.
+The Asciidoctor Ruby engine method used to convert the file; `convertFile` or `convert` whether you are converting a File or a String. +
+Deprecated since 3.1 and removed in 4.0, there is no replacement.
 
 == Logs Handling SPI
 

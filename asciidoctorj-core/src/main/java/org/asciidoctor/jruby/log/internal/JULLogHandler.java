@@ -13,6 +13,7 @@ public class JULLogHandler implements LogHandler {
     private final static Logger LOGGER = Logger.getLogger(LOGGER_NAME);
 
     @Override
+    @SuppressWarnings("deprecation")
     public void log(LogRecord logRecord) {
         final java.util.logging.LogRecord julLogRecord =
             new java.util.logging.LogRecord(
