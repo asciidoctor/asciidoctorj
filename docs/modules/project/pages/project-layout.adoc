@@ -3,14 +3,29 @@
 The project is structured as a multimodule {url-gradle}[Gradle] build.
 
 The root folder is the root project and there are several subproject folders, each prefixed with _asciidoctorj-_.
-Each subproject produces a primary artifact (e.g., jar or zip) and its supporting artifacts (e.g., javadoc, sources, etc).
+Most subprojects produce a primary artifact (e.g., jar or zip) and its supporting artifacts (e.g., javadoc, sources, etc).
 
-The subprojects are as follows:
+== Shared modules
 
 asciidoctorj-api::
-  The common API for AsciidoctorJ.
-  Other implementations for different platforms than JRuby may reuse and implement this API.
-  Produces the asciidoctorj-api.jar
+  The API of AsciidoctorJ, which both implementations implement.
+  Produces the asciidoctorj-api jar.
+
+asciidoctorj-test-support::
+  JUnit 5 extensions that are used by the tests of the other subprojects, and that applications can use to test their extensions (e.g., to inject an `Asciidoctor` instance or a classpath resource).
+  Produces the asciidoctorj-test-support jar.
+
+asciidoctorj-fixtures::
+  The AsciiDoc documents and other files used by the tests of both implementations.
+  Each module works on its own copy, made by `gradle/fixtures.gradle`.
+  Not published.
+
+asciidoctorj-documentation-common::
+  Contains the code examples used for documentation that only rely on the AsciidoctorJ API.
+  They are run and tested against both the JRuby and the Java implementations.
+  It has no build file, since its sources are added to the two documentation modules below.
+
+== JRuby implementation
 
 asciidoctorj-jruby::
   The JRuby implementation: the Java bindings for the Asciidoctor RubyGem (asciidoctor) running on JRuby.
@@ -22,28 +37,43 @@ asciidoctorj-jruby-cli::
   Produces the asciidoctorj-jruby-cli jar.
 
 asciidoctorj-jruby-distribution::
-  Produces the distribution zip that provides the standalone `asciidoctorj` command.
-
-asciidoctorj-documentation-common::
-  Contains the code examples used for documentation that only rely on the AsciidoctorJ API.
-  They are run and tested against both the JRuby and the Java implementations.
+  Produces the distribution zip that provides the standalone `asciidoctorj` command, published with the `bin` classifier of asciidoctorj-jruby.
 
 asciidoctorj-jruby-documentation::
   Contains the code examples used for documentation that are specific to the JRuby implementation, and runs the common examples against it.
-
-asciidoctorj-java-documentation::
-  Runs the common examples against the Java implementation.
-+
-IMPORTANT: When tests are modified the gradle task `copyAllExamplesToDocs` must be executed to update documentation required files in under `/docs`.
-
-asciidoctorj-test-support::
-  Contains some common test classes that are used by multiple other subprojects.
 
 asciidoctorj-wildfly-integration-test::
   WildFly integration tests.
 
 asciidoctorj-springboot-integration-test::
   Spring Boot example app and integration tests.
+
+== Java implementation
+
+asciidoctorj-java::
+  The Java implementation: a port of Asciidoctor in pure Java (`org.asciidoctor.core`) and the implementation of the API on top of it (`org.asciidoctor.core.api`).
+  Its tests include the test suite of Asciidoctor, translated to JUnit 5.
+  Produces the asciidoctorj-java jar.
+
+asciidoctorj-java-cli::
+  The command line interface of the Java implementation.
+  Produces the asciidoctorj-java-cli jar, the distribution zip (`bin` classifier) and, with GraalVM, a native executable.
+
+asciidoctorj-java-documentation::
+  Runs the common examples against the Java implementation.
+
+asciidoctorj-native-metadata::
+  Annotations and an annotation processor that write the GraalVM reachability metadata needed by the tests that run in a native image.
+  Not published.
+
+== Documentation
+
+The documentation is in the `docs` folder and is published with Antora.
+The code examples of the documentation are symbolic links to the sources of the documentation modules, so that an example shown in the documentation is always compiled and tested.
+
+IMPORTANT: When you add an example, add its symbolic link to the `examples` folder of the corresponding module of the documentation.
+
+== Build files
 
 The Gradle build is partitioned into the following files:
 
@@ -54,29 +84,16 @@ settings.gradle
 gradle/
   wrapper/
     ...
-  deploy.gradle
-  deploySnapshot.gradle
   eclipse.gradle
-  providedConfiguration.gradle
+  fixtures.gradle
+  implementation-capability.gradle
+  libs.versions.toml
   publish.gradle
-  sign.gradle
-asciidoctorj-api/
-  build.gradle
-asciidoctorj-jruby/
-  build.gradle
-asciidoctorj-jruby-cli/
-  build.gradle
-asciidoctorj-jruby-distribution/
-  build.gradle
-asciidoctorj-jruby-documentation/
-  build.gradle
-asciidoctorj-documentation-common/
-asciidoctorj-java-documentation/
-  build.gradle
-asciidoctorj-test-support/
-  build.gradle
-asciidoctorj-wildfly-integration-test
+  sdkman.gradle
+  signing.gradle
+  versioncheck.gradle
+asciidoctorj-*/
   build.gradle
 ....
 
-This will publish the all artifacts that have a snapshot version number to https://oss.jfrog.org.
+`gradle/implementation-capability.gradle` declares the capability `org.asciidoctor:asciidoctorj`, which both implementations provide, so that Gradle reports a conflict when two implementations are on the same class path.

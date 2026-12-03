@@ -8,9 +8,9 @@ The port follows Asciidoctor Ruby at commit `52871a02` (main branch, 2026-10-11)
 == Summary
 
 * Gradle multi-project build: `asciidoctorj-api` (the AsciidoctorJ API, unchanged), `asciidoctorj-java` (`org.asciidoctor:asciidoctorj-java`), `asciidoctorj-java-cli` (`org.asciidoctor:asciidoctorj-java-cli`), `asciidoctorj-test-support`, `asciidoctorj-java-documentation`; `options.release` 17, no runtime dependency.
-* JDK: `export JAVA_HOME=~/.sdkman/candidates/java/25.0.4-tem` (not the default JDK).
-* Build: `./gradlew --offline build`, a single test class: `./gradlew --offline :asciidoctorj-java:test --tests DocumentTest`, compile only: `./gradlew -q --offline testClasses`.
-* CI: GitHub Actions (`.github/workflows/ci.yml`) on Linux, Windows and macOS.
+* JDK: 21 (a Gradle toolchain); GraalVM (JDK 25) to build the native executable.
+* Build: `./gradlew build`, a single test class: `./gradlew :asciidoctorj-java:test --tests DocumentTest`, compile only: `./gradlew -q testClasses`.
+* CI: GitHub Actions (`.github/workflows/continuous-integration.yaml`) on Linux, Windows and macOS.
 * Size: ~29,000 lines (main), ~44,500 lines (test).
 * Test suite: *2847 tests translated from Ruby* (2725 in `asciidoctorj-java`, 122 in `asciidoctorj-java-cli`) and *422 tests of AsciidoctorJ* (`asciidoctorj-java`, package `org.asciidoctor`; the Groovy tests are converted to Java, the tests that rely on JRuby are removed and the tests that rely on Ruby gems are disabled), 0 failures (all the skipped tests have an explicit `@Disabled` reason).
 
@@ -82,7 +82,6 @@ Known upstream bug not reproduced: when the style of an ordered list is implied 
 * Ruby extensions / `requireLibrary`.
 * Tilt templates (`template_dirs`).
 * Rouge, CodeRay and Pygments syntax highlighter adapters (the `SyntaxHighlighter` API remains extensible; highlight.js is ported).
-* `convertDirectory` / `convertFiles`.
 
 == Improvement backlog
 
