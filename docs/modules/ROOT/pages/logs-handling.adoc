@@ -78,13 +78,6 @@ These will point to the correct source file, even when this is included from ano
 String message::
 Descriptive message about the event.
 
-String sourceFileName::
-Contains the value `<script>`. +
-For the source filename see `Cursor` above.
-
-String sourceMethodName::
-The Asciidoctor Ruby engine method used to convert the file; `convertFile` or `convert` whether you are converting a File or a String.
-
 == Logs Handling SPI
 
 Similarly to AsciidoctorJ extensions, the Log Handling API provides an alternate method to register Handlers without accessing `Asciidoctor` instance.
