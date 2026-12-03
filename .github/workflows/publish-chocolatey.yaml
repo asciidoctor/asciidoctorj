@@ -1,0 +1,112 @@
+name: Publish to Chocolatey
+
+on:
+  # called by the Release workflow
+  workflow_call:
+    inputs:
+      version:
+        description: 'Released version to publish, e.g. 3.1.0'
+        type: string
+        required: true
+      push:
+        description: 'Push the package to the Chocolatey Community Repository'
+        type: boolean
+        default: false
+  # publish (again) a version which is already released, or check its package without pushing it
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released version to publish, e.g. 3.1.0'
+        required: true
+      push:
+        description: 'Push the package to the Chocolatey Community Repository'
+        type: boolean
+        default: true
+  # check the package of the latest release, without pushing it
+  pull_request:
+    branches:
+      - v3.1.x
+    paths:
+      - 'chocolatey/**'
+      - '.github/workflows/publish-chocolatey.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Create and test the package
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+      - name: Resolve the version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = $env:VERSION
+          if (-not $version) {
+            # the latest final release of this branch
+            $version = (git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*').TrimStart('v')
+          }
+          Write-Host "Packaging AsciidoctorJ $version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Create the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./chocolatey/pack.ps1 -Version $env:VERSION
+      - name: Test the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          choco install asciidoctorj --version $env:VERSION --source "$PWD\chocolatey\build" --yes --no-progress
+          $output = asciidoctorj --version | Out-String
+          Write-Host $output
+          if (-not $output.Contains("AsciidoctorJ $env:VERSION")) {
+            throw "asciidoctorj --version does not report the version $env:VERSION"
+          }
+          "= Hello`n`nChocolatey" | Set-Content "$env:RUNNER_TEMP\hello.adoc"
+          asciidoctorj "$env:RUNNER_TEMP\hello.adoc"
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\hello.html" -Pattern '<h1>Hello</h1>' -Quiet)) {
+            throw 'asciidoctorj did not convert the document'
+          }
+          choco uninstall asciidoctorj --yes
+          if (Get-Command asciidoctorj -ErrorAction SilentlyContinue) {
+            throw 'asciidoctorj is still available after the package is uninstalled'
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chocolatey-package
+          path: chocolatey/build/*.nupkg
+          if-no-files-found: error
+  push:
+    name: Push the package
+    # this workflow publishes the 3.1.x line, it must be started from the v3.1.x branch
+    if: inputs.push && github.ref == 'refs/heads/v3.1.x'
+    needs: package
+    environment: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: chocolatey-package
+      - name: Push the package to the Chocolatey Community Repository
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (-not $env:CHOCOLATEY_API_KEY) {
+            throw 'The secret CHOCOLATEY_API_KEY is not available in the release environment'
+          }
+          choco push "asciidoctorj.$env:VERSION.nupkg" --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
