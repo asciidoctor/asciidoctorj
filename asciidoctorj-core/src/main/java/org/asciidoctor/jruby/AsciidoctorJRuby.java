@@ -1,6 +1,7 @@
 package org.asciidoctor.jruby;
 
 import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.jruby.extension.RubyExtensionGroup;
 import org.asciidoctor.jruby.extension.RubyExtensionRegistry;
 import org.asciidoctor.jruby.internal.JRubyAsciidoctor;
 
@@ -41,6 +42,23 @@ public interface AsciidoctorJRuby extends Asciidoctor {
    */
   @Override
   String asciidoctorVersion();
+
+  /**
+   * Creates an extension group, which can contain extensions written in Java and extensions written in Ruby.
+   *
+   * @return a new extension group with a random unique name.
+   */
+  @Override
+  RubyExtensionGroup createGroup();
+
+  /**
+   * Creates an extension group, which can contain extensions written in Java and extensions written in Ruby.
+   *
+   * @param groupName the name of the group
+   * @return a new extension group with the given name.
+   */
+  @Override
+  RubyExtensionGroup createGroup(String groupName);
 
 
   /**
