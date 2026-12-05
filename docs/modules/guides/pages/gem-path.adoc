@@ -12,8 +12,10 @@ Note that `org.asciidoctor.jruby.AsciidoctorJRuby` directly extends `org.asciido
 .Example of setting GEM_PATH
 ----
 import static org.asciidoctor.jruby.AsciidoctorJRuby.Factory.create;
-import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.jruby.AsciidoctorJRuby;
 
-Asciidoctor asciidoctor = create("/my/gem/path"); // <1>
+AsciidoctorJRuby asciidoctor = create("/my/gem/path"); // <1>
 ----
-<1> Creates an `Asciidoctor` instance with given `GEM_PATH` location.
+<1> Creates an `AsciidoctorJRuby` instance with given `GEM_PATH` location.
+The factory returns an `AsciidoctorJRuby`, so the methods that are specific to JRuby (e.g., `requireLibrary`) can be called directly.
+If you store the instance as an `Asciidoctor`, call `asciidoctor.unwrap(AsciidoctorJRuby.class)` to use them.

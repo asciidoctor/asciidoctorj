@@ -4,6 +4,7 @@ include::ROOT:partial$jruby-only.adoc[]
 
 You can even register extensions written in Ruby using AsciidoctorJ.
 To register a _Ruby_ extension you must get a `RubyExtensionRegistry` class instead of `JavaExtensionRegistry`.
+The `org.asciidoctor.Asciidoctor` interface does not declare the `rubyExtensionRegistry` method, so you must first call `unwrap(AsciidoctorJRuby.class)` to get the `org.asciidoctor.jruby.AsciidoctorJRuby` instance.
 
 [source,java]
 .Register a Ruby extension in Java
@@ -15,13 +16,14 @@ String content = asciidoctor.convertFile(new File(
                 "target/test-classes/sample-with-ruby-yell-block.ad"),
                 Opions.builder().toFile(false).build());
 ----
-<1> `rubyExtensionRegistry` method of `org.asciidoctor.jruby.AsciidoctorJRuby` is called to get a `org.asciidoctor.jruby.extension.RubyExtensionRegistry` instance.
+<1> The instance is unwrapped to an `org.asciidoctor.jruby.AsciidoctorJRuby`, then its `rubyExtensionRegistry` method is called to get a `org.asciidoctor.jruby.extension.RubyExtensionRegistry` instance.
 <2> Ruby file containing a class implementing a Block extension is loaded inside the Ruby runtime. Then the block is registered with a name (rubyyell), and we pass the name of the class to be instantiated.
 
 == Register a Ruby extension in an extension group
 
 Ruby extensions can also be added to an extension group (see xref:extensions:register-extensions-bulk.adoc[]), alongside extensions written in Java.
 To do so, create the group with the `createGroup` method of `org.asciidoctor.jruby.AsciidoctorJRuby`, which returns an `org.asciidoctor.jruby.extension.RubyExtensionGroup`.
+Unwrapping is necessary here too, because the `createGroup` method of `org.asciidoctor.Asciidoctor` returns an `ExtensionGroup`, which cannot register Ruby extensions.
 
 [source,java]
 .Register a Ruby extension in an extension group
@@ -33,7 +35,7 @@ RubyExtensionGroup extensionGroup = asciidoctor.unwrap(AsciidoctorJRuby.class).c
 
 extensionGroup.register();
 ----
-<1> `createGroup` method of `org.asciidoctor.jruby.AsciidoctorJRuby` is called to get a `RubyExtensionGroup` instance.
+<1> The instance is unwrapped to an `org.asciidoctor.jruby.AsciidoctorJRuby`, then its `createGroup` method is called to get a `RubyExtensionGroup` instance.
 <2> The methods of `ExtensionGroup` return a `RubyExtensionGroup`, so extensions written in Java and in Ruby can be chained.
 <3> The Ruby file is loaded inside the Ruby runtime, then the block is added to the group.
 

@@ -15,5 +15,6 @@ Outside of an extension, use `org.asciidoctor.jruby.AsciidoctorJRuby#requireLibr
 [source,java]
 ----
 Asciidoctor asciidoctor = Asciidoctor.Factory.create();
-asciidoctor.unwrap(AsciidoctorJRuby.class).requireLibrary("asciidoctor-diagram");
+asciidoctor.unwrap(AsciidoctorJRuby.class).requireLibrary("asciidoctor-diagram"); // <1>
 ----
+<1> The `org.asciidoctor.Asciidoctor` interface does not declare `requireLibrary`, so the instance must be unwrapped to an `AsciidoctorJRuby` first.

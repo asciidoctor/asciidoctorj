@@ -36,3 +36,6 @@ In case you want to have direct access to the Ruby runtime instance that is used
 Asciidoctor asciidoctor = Asciidoctor.Factory.create();
 Ruby ruby = JRubyRuntimeContext.get(asciidoctor);
 ----
+
+`JRubyRuntimeContext.get` accepts a plain `Asciidoctor`, so you do not need to unwrap it.
+It throws an `IllegalArgumentException` if the instance was not created by the JRuby implementation (e.g., an instance of the Java implementation).
