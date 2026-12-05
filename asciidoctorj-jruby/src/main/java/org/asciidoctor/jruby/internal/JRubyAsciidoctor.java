@@ -4,10 +4,10 @@ import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
 import org.asciidoctor.ast.Document;
 import org.asciidoctor.converter.JavaConverterRegistry;
-import org.asciidoctor.extension.ExtensionGroup;
 import org.asciidoctor.extension.JavaExtensionRegistry;
 import org.asciidoctor.jruby.AsciidoctorJRuby;
 import org.asciidoctor.jruby.ast.impl.NodeConverter;
+import org.asciidoctor.jruby.extension.RubyExtensionGroup;
 import org.asciidoctor.jruby.extension.RubyExtensionRegistry;
 import org.asciidoctor.jruby.converter.internal.ConverterRegistryExecutor;
 import org.asciidoctor.jruby.extension.internal.ExtensionRegistryExecutor;
@@ -376,12 +376,12 @@ public class JRubyAsciidoctor implements AsciidoctorJRuby, LogHandler {
     }
 
     @Override
-    public ExtensionGroup createGroup() {
+    public RubyExtensionGroup createGroup() {
         return createGroup(UUID.randomUUID().toString());
     }
 
     @Override
-    public ExtensionGroup createGroup(String groupName) {
+    public RubyExtensionGroup createGroup(String groupName) {
         return new ExtensionGroupImpl(groupName, this, getExtensionGroupClass());
     }
 

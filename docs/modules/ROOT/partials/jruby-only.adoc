@@ -3,4 +3,7 @@
 This page only applies to the JRuby implementation (`org.asciidoctor:asciidoctorj-jruby`).
 It is not supported by the Java implementation (`org.asciidoctor:asciidoctorj-java`).
 See the xref:guides:migrate-to-java-implementation.adoc#not-supported[migration guide] for the list of features that are not supported.
+
+The methods that are specific to JRuby are declared by `org.asciidoctor.jruby.AsciidoctorJRuby`, not by `org.asciidoctor.Asciidoctor`.
+To use them from an `Asciidoctor` instance, call `asciidoctor.unwrap(AsciidoctorJRuby.class)`.
 ====

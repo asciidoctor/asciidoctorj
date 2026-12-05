@@ -1,0 +1,45 @@
+== Ruby methods of `ExtensionGroup` moved to `RubyExtensionGroup`
+
+The methods of `org.asciidoctor.extension.ExtensionGroup` that register Ruby extensions only make sense with an implementation that embeds Asciidoctor (Ruby) using JRuby.
+They were deprecated in AsciidoctorJ 3.1 and have been removed from the interface.
+They are now declared by `org.asciidoctor.jruby.extension.RubyExtensionGroup` (`asciidoctorj-jruby`), which extends `ExtensionGroup`:
+
+[,java]
+.Moved methods
+----
+requireRubyLibrary(String requiredLibrary)
+loadRubyClass(InputStream rubyClassStream)
+rubyPreprocessor(String preprocessor)
+rubyPostprocessor(String postprocessor)
+rubyDocinfoProcessor(String docinfoProcessor)
+rubyIncludeProcessor(String includeProcessor)
+rubyTreeprocessor(String treeProcessor)
+rubyBlock(String blockName, String blockProcessor)
+rubyBlock(String blockProcessor)
+rubyBlockMacro(String blockName, String blockMacroProcessor)
+rubyBlockMacro(String blockMacroProcessor)
+rubyInlineMacro(String macroName, String inlineMacroProcessor)
+rubyInlineMacro(String inlineMacroProcessor)
+----
+
+`AsciidoctorJRuby#createGroup()` and `AsciidoctorJRuby#createGroup(String)` return a `RubyExtensionGroup`, so unwrap the instance to register Ruby extensions in a group:
+
+[,java]
+----
+asciidoctor.unwrap(AsciidoctorJRuby.class)
+    .createGroup()
+    .loadRubyClass(getClass().getResourceAsStream("/YellRubyBlock.rb"))
+    .rubyBlock("yell", "YellRubyBlock")
+    .register();
+----
+
+The methods inherited from `ExtensionGroup` return a `RubyExtensionGroup`, so extensions written in Java and in Ruby can still be chained in the same group.
+If the group is stored in a variable, declare it as a `RubyExtensionGroup`:
+
+[,java]
+----
+RubyExtensionGroup extensionGroup = asciidoctor.unwrap(AsciidoctorJRuby.class)
+    .createGroup("my-extensions")
+    .postprocessor(ByePostprocessor.class)
+    .rubyBlock("yell", "YellRubyBlock");
+----
