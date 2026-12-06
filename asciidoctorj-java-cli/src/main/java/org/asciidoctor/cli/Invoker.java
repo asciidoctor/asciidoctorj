@@ -19,7 +19,7 @@ import java.util.logging.Level;
 
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.ast.Document;
-import org.asciidoctor.core.Timings;
+import org.asciidoctor.java.Timings;
 import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 import org.asciidoctor.log.Severity;

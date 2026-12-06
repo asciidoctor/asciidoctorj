@@ -29,5 +29,6 @@ Improvements::
 
 * Pure Java implementation of Asciidoctor (port of Asciidoctor 2.0.x, main branch), with no runtime dependency
 * The command line interface has no dependency (JCommander is not used anymore)
+* `AsciidoctorJava.Factory.create()` (`org.asciidoctor.java.AsciidoctorJava`) explicitly creates an instance of the Java implementation, like `AsciidoctorJRuby.Factory.create()` does for the JRuby implementation
 * Load the services of the service provider interfaces of the API (`org.asciidoctor.extension.spi.ExtensionRegistry`, `org.asciidoctor.converter.spi.ConverterRegistry` and `org.asciidoctor.syntaxhighlighter.spi.SyntaxHighlighterRegistry`), as well as the deprecated ones of the `org.asciidoctor.jruby` packages
 * A failed conversion throws `AsciidoctorException` of the API (there's no `AsciidoctorCoreException`)

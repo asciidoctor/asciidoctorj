@@ -35,7 +35,8 @@ The class is an `ExtensionRegistry`, a `ConverterRegistry`, a `SyntaxHighlighter
 == API
 
 The API (`org.asciidoctor.Asciidoctor`, `org.asciidoctor.ast`, `org.asciidoctor.extension`, `org.asciidoctor.converter`, `org.asciidoctor.log`, `org.asciidoctor.syntaxhighlighter`) is the API of the JRuby implementation.
-`Asciidoctor.Factory.create()` creates an instance of the implementation (`org.asciidoctor.core.api.CoreAsciidoctor`), which is registered as a service.
+`Asciidoctor.Factory.create()` creates an instance of the implementation, which is registered as a service.
+When both implementations are on the classpath, `AsciidoctorJava.Factory.create()` (`org.asciidoctor.java.AsciidoctorJava`) explicitly creates an instance of the Java implementation, like `AsciidoctorJRuby.Factory.create()` does for the JRuby implementation.
 
 Like in the JRuby implementation, each `Asciidoctor` instance has its own extensions, converters, syntax highlighters and log handlers.
 Creating an instance is cheap since there's no Ruby runtime to start.
@@ -70,5 +71,5 @@ This includes the gems wrapped by AsciidoctorJ (e.g., Asciidoctor PDF, Asciidoct
 
 == Implementation
 
-The implementation itself (`org.asciidoctor.core`) is a port of Asciidoctor (Ruby) that follows its structure (one Java class per Ruby class) and has a static API similar to the API of Asciidoctor (e.g., `org.asciidoctor.core.Asciidoctor.convert(input, options)`).
+The implementation itself (`org.asciidoctor.java`) is a port of Asciidoctor (Ruby) that follows its structure (one Java class per Ruby class) and has a static API similar to the API of Asciidoctor (e.g., `org.asciidoctor.java.Asciidoctor.convert(input, options)`).
 It's not part of the API of AsciidoctorJ: applications should use the API, which is stable.

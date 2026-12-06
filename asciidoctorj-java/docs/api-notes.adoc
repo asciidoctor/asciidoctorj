@@ -26,7 +26,7 @@ Applications depend on classes of the JRuby implementation (`asciidoctorj-jruby`
 
 * [.line-through]#the service provider interfaces `org.asciidoctor.jruby.extension.spi.ExtensionRegistry`, `org.asciidoctor.jruby.converter.spi.ConverterRegistry` and `org.asciidoctor.jruby.syntaxhighlighter.spi.SyntaxHighlighterRegistry` (used to register extensions, converters and syntax highlighters automatically).#
 Added to the API in 3.x as `org.asciidoctor.extension.spi.ExtensionRegistry`, `org.asciidoctor.converter.spi.ConverterRegistry` and `org.asciidoctor.syntaxhighlighter.spi.SyntaxHighlighterRegistry`; the interfaces of the `org.asciidoctor.jruby` packages extend them and are deprecated ({url-issues}/1333[#1333], {url-issues}/1332[#1332]).
-Like the JRuby implementation, `CoreAsciidoctor` loads the services of the API, and still loads the deprecated ones (once if a class is declared with both services);
+Like the JRuby implementation, `AsciidoctorJavaImpl` loads the services of the API, and still loads the deprecated ones (once if a class is declared with both services);
 * [.line-through]#the exception `org.asciidoctor.jruby.internal.AsciidoctorCoreException`, thrown when a conversion fails (the API doesn't define an exception, so the applications catch this internal class).#
 Added to the API in 3.x as `org.asciidoctor.AsciidoctorException`, the superclass of `AsciidoctorCoreException` ({url-issues}/1330[#1330], {url-issues}/1331[#1331]), and thrown as is by the Java implementation;
 * [.line-through]#the directory walkers `org.asciidoctor.jruby.AsciiDocDirectoryWalker` and `org.asciidoctor.jruby.GlobDirectoryWalker` (used with `Asciidoctor#convertDirectory`).#
@@ -96,7 +96,7 @@ Asciidoctor PDF adds `attr_unspecified?` to `Document` for this (`show-link-uri`
 
 Asciidoctor EPUB3 was ported to Java (https://github.com/ggrossetie/asciidoctor-epub3/tree/java-impl[branch `java-impl`]).
 Ideally, the converter would only depend on the API, so that it works with both the JRuby and the pure Java implementations.
-It currently depends on the implementation (`org.asciidoctor.core`) because the API doesn't cover what the Ruby converter uses.
+It currently depends on the implementation (`org.asciidoctor.java`) because the API doesn't cover what the Ruby converter uses.
 
 === Missing, no clean workaround
 
