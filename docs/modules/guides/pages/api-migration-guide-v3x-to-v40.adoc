@@ -11,14 +11,14 @@ include::partial$java-version-requirements.adoc[]
 
 include::partial$renamed-artifacts.adoc[]
 
-include::partial$removal-of-ruby-specific-methods-in-asciidoctor.adoc[]
-
-include::partial$ruby-methods-of-extension-group.adoc[]
-
 include::partial$renamed-methods-in-asciidoctor.adoc[]
+
+include::partial$move-of-content-model-annotation.adoc[]
 
 include::partial$removal-of-source-getters-in-log-record.adoc[]
 
-include::partial$move-of-content-model-annotation.adoc[]
+include::partial$removal-of-ruby-specific-methods-in-asciidoctor.adoc[]
+
+include::partial$ruby-methods-of-extension-group.adoc[]
 
 include::partial$deprecated-jruby-classes.adoc[]
