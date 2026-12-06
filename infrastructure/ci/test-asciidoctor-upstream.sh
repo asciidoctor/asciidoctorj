@@ -18,7 +18,7 @@ pushd $WORKING_DIR
 ## Install gem
 wget --quiet -O $SRC_DIR.zip https://github.com/asciidoctor/asciidoctor/archive/$REF.zip
 unzip -q $SRC_DIR.zip
-cp ../../ci/asciidoctor-gem-installer.pom $SRC_DIR/pom.xml
+cp ../../infrastructure/ci/asciidoctor-gem-installer.pom $SRC_DIR/pom.xml
 cd $SRC_DIR
 # force SNAPSHOT trailing to keep always consistency, gem-maven-plugin adds it depending on version format, breaking the build
 readonly ASCIIDOCTOR_VERSION="$(grep 'VERSION' ./lib/asciidoctor/version.rb | sed "s/.*'\(.*\)'.*/\1/" | sed "s/[.]dev$/.dev-SNAPSHOT/")-SNAPSHOT"
