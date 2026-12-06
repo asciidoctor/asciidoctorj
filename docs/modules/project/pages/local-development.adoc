@@ -27,11 +27,6 @@ To only execute the tests, run:
 
  $ ./gradlew check
 
-You can also run tests for a single module:
-
- $ ./gradlew :asciidoctorj-jruby:check
- $ ./gradlew :asciidoctorj-java:check
-
 To run a single test class, use:
 
  $ ./gradlew :asciidoctorj-java:test --tests NameOfTestClass

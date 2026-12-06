@@ -19,4 +19,31 @@ The documentation of a pre-release is the documentation of the next version.
 
 NOTE: On SDKMAN, a pre-release is published but it is not made the default version, so you have to install it by its version, e.g. `sdk install asciidoctorj 4.0.0-alpha.1`.
 
-To try the changes that are not part of a release yet, see xref:use-snapshot-version.adoc[].
+== Snapshot versions
+
+A snapshot is published on every commit to the `main` branch, so it contains the changes that are not part of a release yet.
+Unlike the pre-releases, the snapshots are not published to Maven Central but to the Maven Central snapshot repository, which you have to add to your build:
+
+[source,xml,subs="attributes+"]
+----
+<repositories>
+  <repository>
+    <id>snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases>
+      <enabled>false</enabled>
+    </releases>
+    <snapshots>
+      <enabled>true</enabled>
+    </snapshots>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>org.asciidoctor</groupId>
+  <artifactId>asciidoctorj-jruby</artifactId>
+  <version>{next-version}</version>
+</dependency>
+----
+
+See xref:use-snapshot-version.adoc[] for the Gradle configuration and the snapshots of the distributions.
