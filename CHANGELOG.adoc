@@ -15,6 +15,8 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 
 === Improvements
 
+* Add the Java implementation, a pure Java port of Asciidoctor that doesn't require JRuby, published as `org.asciidoctor:asciidoctorj-java` and `org.asciidoctor:asciidoctorj-java-cli`. It implements the same API (`asciidoctorj-api`), requires Java 17 and supports GraalVM native compilation (#1324)
+* Publish the distribution (zip) of the command line interface of the Java implementation, `asciidoctorj-java-cli-<version>-bin.zip` (#1370)
 * BREAKING: Upgrade to JRuby 10.1.1.0. Requires Java 21 (#1308)
 * BREAKING: Rename the artifacts of the JRuby implementation: `org.asciidoctor:asciidoctorj` is now `org.asciidoctor:asciidoctorj-jruby` and `org.asciidoctor:asciidoctorj-cli` is now `org.asciidoctor:asciidoctorj-jruby-cli`. The distribution is published as `org.asciidoctor:asciidoctorj-jruby:<version>:bin@zip`. `org.asciidoctor:asciidoctorj` and `org.asciidoctor:asciidoctorj-cli` are not published anymore, so that the choice of the implementation is explicit. With Gradle, both implementations provide the capability `org.asciidoctor:asciidoctorj`, so the build fails when two implementations, or an implementation and `org.asciidoctor:asciidoctorj` 3.x, are on the class path (#1357)
 * BREAKING: Remove `Asciidoctor#shutdown()`, use `Asciidoctor#close()` instead (#1325)
@@ -40,11 +42,9 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 * `ExtensionGroup` class-based block, block macro, and inline macro registrations now recognize `@Name` annotations declared on processor meta-annotations
 * `BaseProcessor#createList(StructuralNode, String, Map)` ignored the options
 
-Build Improvement::
+=== Build Improvement
 
 * Upgrade build to Gradle 9.4.1 (#1308)
-* Add the Java implementation, a pure Java port of Asciidoctor published as `org.asciidoctor:asciidoctorj-java` and `org.asciidoctor:asciidoctorj-java-cli` (see asciidoctorj-java/README.adoc)
-* Publish the distribution (zip) of the command line interface of the Java implementation, `asciidoctorj-java-cli-<version>-bin.zip`
 * Migrate the tests to JUnit 5 and AssertJ, and remove Spock, Groovy, CodeNarc, Hamcrest and xml-matchers from the build (#1347)
 * Share the documentation examples that only rely on the API between the JRuby and the Java implementations (#1357)
 * Reactivate the WildFly integration test, upgraded to WildFly 42 (Jakarta EE) and Java 21 (#1342)

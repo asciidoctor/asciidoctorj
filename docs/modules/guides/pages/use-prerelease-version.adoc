@@ -1,21 +1,49 @@
 = Using a pre-release version
 
-Pre-release versions of `AsciidoctorJ` are published to oss.sonatype.org.
-The exact location of the repository will be announced.
-Final releases are released to both Maven Central.
+Pre-release versions of AsciidoctorJ (alpha, beta and release candidate versions, such as `4.0.0-alpha.1`) are published to Maven Central, like the final releases.
+You don't need to add a repository to your build.
+Declare the dependency with the version of the pre-release:
 
-Here's how to use a pre-release version in Maven:
+[source,xml]
+----
+<dependency>
+  <groupId>org.asciidoctor</groupId>
+  <artifactId>asciidoctorj-jruby</artifactId> <!--1-->
+  <version>4.0.0-alpha.1</version>
+</dependency>
+----
+<1> Or `asciidoctorj-java` for the Java implementation
 
-[source, xml]
+The pre-releases are listed on the {url-repo}/releases[releases page], with their release notes.
+The documentation of a pre-release is the documentation of the next version.
+
+NOTE: On SDKMAN, a pre-release is published but it is not made the default version, so you have to install it by its version, e.g. `sdk install asciidoctorj 4.0.0-alpha.1`.
+
+== Snapshot versions
+
+A snapshot is published on every commit to the `main` branch, so it contains the changes that are not part of a release yet.
+Unlike the pre-releases, the snapshots are not published to Maven Central but to the Maven Central snapshot repository, which you have to add to your build:
+
+[source,xml,subs="attributes+"]
 ----
-    <repositories>
-        <repository>
-            <id>staging</id>
-            <url>https://oss.sonatype.org/content/repositories/orgasciidoctor-1234</url> <1>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-        </repository>
-    </repositories>
+<repositories>
+  <repository>
+    <id>snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases>
+      <enabled>false</enabled>
+    </releases>
+    <snapshots>
+      <enabled>true</enabled>
+    </snapshots>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>org.asciidoctor</groupId>
+  <artifactId>asciidoctorj-jruby</artifactId>
+  <version>{next-version}</version>
+</dependency>
 ----
-<1> The exact URL differs for every build
+
+See xref:use-snapshot-version.adoc[] for the Gradle configuration and the snapshots of the distributions.
