@@ -187,7 +187,7 @@ Run the tests on Java 17 (the minimum supported version, which must be installed
 
 [horizontal]
 `asciidoctorj-api`:: the API (`org.asciidoctor:asciidoctorj-api`)
-`asciidoctorj-java`:: the implementation (`org.asciidoctor:asciidoctorj-java`): the port of Asciidoctor in `org.asciidoctor.core` (a flat package mirroring `lib/asciidoctor`, plus `converter`, `extension`, `syntaxhighlighter` and `log`), the implementation of the API in `org.asciidoctor.core.api`, the test suite of Asciidoctor translated to JUnit 5 (`org.asciidoctor.core`) and the tests of the API (`org.asciidoctor`)
+`asciidoctorj-java`:: the implementation (`org.asciidoctor:asciidoctorj-java`): the port of Asciidoctor in `org.asciidoctor.java` (a flat package mirroring `lib/asciidoctor`, plus `converter`, `extension`, `syntaxhighlighter` and `log`), the implementation of the API in `org.asciidoctor.java.api` (behind the public interface `org.asciidoctor.java.AsciidoctorJava`), the test suite of Asciidoctor translated to JUnit 5 (`org.asciidoctor.java`) and the tests of the API (`org.asciidoctor`)
 `asciidoctorj-java-cli`:: the command line interface (`org.asciidoctor:asciidoctorj-java-cli`), and its tests (which use the test helpers and fixtures of `asciidoctorj-java`)
 `asciidoctorj-test-support`:: JUnit 5 extensions to test AsciidoctorJ and its extensions (e.g., inject an `Asciidoctor` instance or a classpath resource)
 `asciidoctorj-java-documentation`:: the tests that back the code snippets of the documentation

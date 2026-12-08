@@ -89,7 +89,7 @@ graalvmNative {
     }
 }
 
-// ./gradlew :asciidoctorj-java:nativeTest -PnativeTestClass=org.asciidoctor.core.Html5ConverterTest: run only one test class
+// ./gradlew :asciidoctorj-java:nativeTest -PnativeTestClass=org.asciidoctor.java.Html5ConverterTest: run only one test class
 // (the native tests are the tests that the JVM test task runs)
 test {
     if (project.hasProperty('nativeTestClass')) {

@@ -51,7 +51,7 @@ asciidoctorj-springboot-integration-test::
 == Java implementation
 
 asciidoctorj-java::
-  The Java implementation: a port of Asciidoctor in pure Java (`org.asciidoctor.core`) and the implementation of the API on top of it (`org.asciidoctor.core.api`).
+  The Java implementation: a port of Asciidoctor in pure Java (`org.asciidoctor.java`) and the implementation of the API on top of it (`org.asciidoctor.java.api`).
   Its tests include the test suite of Asciidoctor, translated to JUnit 5.
   Produces the asciidoctorj-java jar.
 
