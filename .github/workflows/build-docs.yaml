@@ -1,0 +1,23 @@
+name: Build Docs
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'docs/**'
+      - 'asciidoctorj-documentation-common/**'
+      - 'asciidoctorj-java-documentation/**'
+      - 'asciidoctorj-jruby-documentation/**'
+      - '.github/workflows/build-docs.yaml'
+
+concurrency:
+  group: build-docs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Builds docs.asciidoctor.org with the branch of the pull request in place of the branch it targets
+  review-content:
+    uses: asciidoctor/docs.asciidoctor.org/.github/workflows/review-content.yml@main
