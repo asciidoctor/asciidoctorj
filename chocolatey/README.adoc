@@ -1,48 +1,34 @@
-= AsciidoctorJ Chocolatey package.
+= AsciidoctorJ Chocolatey package
 
-This directory contains the necessary configuration files for
-creating a https://chocolatey.org/[Chocolatey] package based on a
-designated "asciidoctorj-x.y.z-bin.zip" file.
+This directory contains the files of the https://community.chocolatey.org/packages/asciidoctorj[Chocolatey package] of AsciidoctorJ, which installs the `asciidoctorj-x.y.z-bin.zip` distribution published to Maven Central.
 
-Complete instructions on creating Chocolatey packages can be found at
-https://chocolatey.org/docs/create-packages.
+`asciidoctorj.nuspec` and the scripts of the `tools` directory are templates.
+The tokens `@VERSION@` and `@CHECKSUM@` are replaced by `pack.ps1`, which creates the package of a released version in the `build` directory.
 
-== Quick Instructions
+== Automated publication
 
-. Set the desired package version in 'asciidoctorj.nuspec' and
-  'tools\chocolateyinstall.ps1'.
+The package is published by the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which is called by the Release workflow for every release, pre-releases included.
+It creates the package, installs it on a Windows runner to check that `asciidoctorj` runs, then pushes it to the Chocolatey Community Repository with the API key of the `releases@asciidoctor.org` account (secret `CHOCOLATEY_API_KEY` of the `release` environment).
 
-. Commit your changes.
+The workflow can also be started by hand from the `v3.1.x` branch to publish a version which is already released, for example when the push failed during the release.
+Uncheck `push` to only create and test the package.
 
-. Chocolatey doesn't like whitespace in its packaging files. In PowerShell, run the following from the current directory:
+A new version is not available right away, since it first goes through the https://docs.chocolatey.org/en-us/community-repository/moderation/[moderation] of the Chocolatey Community Repository.
 
-----
-foreach ($f in @('tools\chocolateyinstall.ps1', 'tools\chocolateyinstall.ps1')) {
-  gc $f | ? {$_ -notmatch "^\s*#"} | % {$_ -replace '(^.*?)\s*?[^``]#.*','$1'} | Out-File $f+".~" -en utf8; mv -fo $f+".~" $f
-}
-----
+== Publish by hand
 
-. Run the following commands:
+In PowerShell, run the following commands from this directory:
 
 ----
 # Create the package
-> cd c:\to\this\directory
-> choco pack
+> .\pack.ps1 -Version x.y.z
 
 # Test the package. You'll probably have to run this as administrator.
-> choco install asciidoctorj --version="x.y.z" --source="C:\Users\gerald\Development\asciidoctorj\chocolatey"
+> choco install asciidoctorj --version="x.y.z" --source="build" # add --pre for a pre-release
 > where asciidoctorj
-> asciidoctorj --help
-> asciidoctorj ...other test commands
+> asciidoctorj --version
+> choco uninstall asciidoctorj
 
-# Log into https://chocolatey.org/account and copy your API key.
-# (This assumes you don't have a key set in your Chocolatey config.)
-# Push the package to chocolatey.org.
-> choco push --source="'https://push.chocolatey.org/'" --api-key=your-api-key asciidoctorj.x.y.z.nupkg
-----
-
-. Add back whitespace:
-
-----
-git checkout -- tools
+# Log into https://community.chocolatey.org/account and copy the API key, then push the package.
+> choco push build\asciidoctorj.x.y.z.nupkg --source="https://push.chocolatey.org/" --api-key=your-api-key
 ----
