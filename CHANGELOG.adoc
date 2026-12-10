@@ -36,6 +36,7 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 * Upgrade to asciidoctorj-pdf 2.3.28 (#1399)
 * Upgrade to asciidoctorj-diagram 3.2.1 (#1308)
 * Upgrade to asciidoctorj-diagram-plantuml 1.2026.2 (#1308)
+* Improve the structure and navigation of the v4.0 migration guide (#1408)
 
 === Bug Fixes
 
