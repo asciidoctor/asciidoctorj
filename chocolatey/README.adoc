@@ -7,7 +7,7 @@ The tokens `@VERSION@` and `@CHECKSUM@` are replaced by `pack.ps1`, which create
 
 == Automated publication
 
-The package is published by the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which is called by the Release workflow for every final release (the pre-releases are not published to Chocolatey).
+The package is published by the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which is called by the Release workflow for every release, pre-releases included.
 It creates the package, installs it on a Windows runner to check that `asciidoctorj` runs, then pushes it to the Chocolatey Community Repository with the API key of the `releases@asciidoctor.org` account (secret `CHOCOLATEY_API_KEY` of the `release` environment).
 
 The workflow can also be started by hand from the `v3.1.x` branch to publish a version which is already released, for example when the push failed during the release.
@@ -24,7 +24,7 @@ In PowerShell, run the following commands from this directory:
 > .\pack.ps1 -Version x.y.z
 
 # Test the package. You'll probably have to run this as administrator.
-> choco install asciidoctorj --version="x.y.z" --source="build"
+> choco install asciidoctorj --version="x.y.z" --source="build" # add --pre for a pre-release
 > where asciidoctorj
 > asciidoctorj --version
 > choco uninstall asciidoctorj

@@ -19,9 +19,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# the pre-releases are not published to Chocolatey
-if ($Version -notmatch '^\d+\.\d+\.\d+$') {
-  throw "Invalid version: $Version (expected a final version such as 3.1.0)"
+if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
+  throw "Invalid version: $Version (expected a version such as 3.1.0 or 3.1.0-rc.1)"
 }
 
 $url = "https://repo1.maven.org/maven2/org/asciidoctor/asciidoctorj/$Version/asciidoctorj-$Version-bin.zip"

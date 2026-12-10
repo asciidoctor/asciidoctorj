@@ -131,8 +131,6 @@ jobs:
           task=$([[ "$RELEASE_VERSION" == *-* ]] && echo sdkMinorRelease || echo sdkMajorRelease)
           ./gradlew --no-daemon ":asciidoctorj-distribution:$task"
   chocolatey:
-    # a pre-release is not published to Chocolatey
-    if: ${{ !contains(inputs.releaseVersion, '-') }}
     needs: release
     uses: ./.github/workflows/publish-chocolatey.yaml
     with:

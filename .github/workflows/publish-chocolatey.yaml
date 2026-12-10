@@ -69,7 +69,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          choco install asciidoctorj --version $env:VERSION --source "$PWD\chocolatey\build" --yes --no-progress
+          # --prerelease is needed to install a pre-release, it has no effect on a final release
+          choco install asciidoctorj --version $env:VERSION --prerelease --source "$PWD\chocolatey\build" --yes --no-progress
           $output = asciidoctorj --version | Out-String
           Write-Host $output
           if (-not $output.Contains("AsciidoctorJ $env:VERSION")) {

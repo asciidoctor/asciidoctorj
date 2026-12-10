@@ -25,7 +25,7 @@ The workflow:
 . publishes the artifacts to Maven Central with `./gradlew publishToSonatype closeAndReleaseSonatypeStagingRepository`
 . creates the GitHub release, using the section of `CHANGELOG.adoc` converted to Markdown by bestikk-changelog as release notes
 . waits until the distribution is available on Maven Central and publishes it to SDKMAN with `./gradlew asciidoctorj-distribution:sdkMajorRelease` (`sdkMinorRelease` for a pre-release, so that it is not made the default version)
-. for a final release, calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which creates the Chocolatey package with `chocolatey/pack.ps1`, installs it on a Windows runner to check that `asciidoctorj` runs, and pushes it to the Chocolatey Community Repository
+. calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which creates the Chocolatey package with `chocolatey/pack.ps1`, installs it on a Windows runner to check that `asciidoctorj` runs, and pushes it to the Chocolatey Community Repository
 
 The workflow runs in the `release` environment, which provides the following secrets:
 
