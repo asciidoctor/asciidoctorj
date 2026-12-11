@@ -1,7 +1,4 @@
 * Help & Guides
-** Updating to New Releases
-*** xref:prepare-migration-to-v40.adoc[]
-*** xref:api-migration-guide-v25x-to-v30.adoc[]
 ** Running in Frameworks
 *** xref:run-in-osgi.adoc[]
 *** xref:run-in-wildfly.adoc[]

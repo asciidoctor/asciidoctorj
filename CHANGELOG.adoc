@@ -16,6 +16,7 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 === Documentation
 
 * Add a guide to prepare the migration to AsciidoctorJ 4.0, which gathers the deprecations of 3.1 and their replacements
+* Add a "What's New" page for the 3.1 release line and move the migration guides to the root of the navigation
 * Remove the extension migration guides for 1.5.x to 1.6.x and 1.6.x to 2.0.x, which remain available in the documentation of the previous versions
 
 == 3.1.0-rc.1 (2026-12-10)
