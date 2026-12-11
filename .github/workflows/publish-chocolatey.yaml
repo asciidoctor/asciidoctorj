@@ -22,7 +22,7 @@ on:
         description: 'Push the package to the Chocolatey Community Repository'
         type: boolean
         default: true
-  # check the package of the latest release, without pushing it
+  # check the package of the latest release (or pre-release), without pushing it
   pull_request:
     branches:
       - main
@@ -54,10 +54,10 @@ jobs:
         run: |
           $version = $env:VERSION
           if (-not $version) {
-            # the latest final release of this branch (the versions before 4.0.0 are published from the v3.1.x branch)
-            $tag = git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*' --exclude 'v[0-3].*' 2>$null
+            # the latest release of this branch, pre-releases included (the versions before 4.0.0 are published from the v3.1.x branch)
+            $tag = git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v[0-3].*' 2>$null
             if ($LASTEXITCODE -ne 0) {
-              Write-Host '::notice::No final release of this branch yet, the package is not checked'
+              Write-Host '::notice::No release of this branch yet, the package is not checked'
               exit 0
             }
             $version = $tag.TrimStart('v')
