@@ -26,12 +26,17 @@ A pre-release, such as `4.0.0-alpha.1`, doesn't change `docs/antora.yml`.
 . publishes the artifacts to Maven Central with `./gradlew publishToSonatype closeAndReleaseSonatypeStagingRepository`
 . creates the GitHub release, using the section of `CHANGELOG.adoc` converted to Markdown by bestikk-changelog as release notes
 . waits until the distribution is available on Maven Central and publishes it to SDKMAN with `./gradlew asciidoctorj-jruby-distribution:sdkMajorRelease` (`sdkMinorRelease` for a pre-release, so that it is not made the default version)
+. calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which creates the Chocolatey package with `infrastructure/chocolatey/pack.ps1`, installs it on a Windows runner to check that `asciidoctorj` runs, and pushes it to the Chocolatey Community Repository
 
 The workflow runs in the `release` environment, which provides the following secrets:
 
 * `GPG_KEY_ID`, `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE` to sign the artifacts
 * `OSS_SONATYPE_USERNAME` and `OSS_SONATYPE_PASSWORD` to publish the artifacts to Maven Central
 * `SDKMAN_CONSUMER_KEY` and `SDKMAN_CONSUMER_TOKEN` to publish the release to SDKMAN
+* `CHOCOLATEY_API_KEY`, the API key of the `releases@asciidoctor.org` account, to push the package to the Chocolatey Community Repository
+
+If the publication to Chocolatey fails, the Publish to Chocolatey workflow can be started again by hand with the released version, without making a new release.
+The new version is listed on Chocolatey once it has passed the moderation of the Chocolatey Community Repository.
 
 === Release by hand
 
@@ -81,6 +86,7 @@ Roll the `== Unreleased` section of `CHANGELOG.adoc` into `== 3.0.2 (<date>)`, t
 ----
 # ./gradlew asciidoctorj-jruby-distribution:sdkMajorRelease
 ----
+. Publish the Chocolatey package as described in https://github.com/asciidoctor/asciidoctorj/blob/main/infrastructure/chocolatey/README.adoc[infrastructure/chocolatey/README.adoc].
 . Upgrade the version to the next version by changing the version property in gradle.properties to `version=3.0.3-SNAPSHOT` and the `next-version` attribute in `docs/antora.yml` to `3.0.3-SNAPSHOT`, commit and push the commits and the tag:
 +
 ----

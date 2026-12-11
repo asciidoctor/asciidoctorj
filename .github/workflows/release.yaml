@@ -128,3 +128,11 @@ jobs:
           # a pre-release is not made the default version
           task=$([[ "$RELEASE_VERSION" == *-* ]] && echo sdkMinorRelease || echo sdkMajorRelease)
           ./gradlew --no-daemon ":asciidoctorj-jruby-distribution:$task"
+  chocolatey:
+    needs: release
+    uses: ./.github/workflows/publish-chocolatey.yaml
+    with:
+      version: ${{ inputs.releaseVersion }}
+      push: true
+    # the secrets of the release environment are not available in a called workflow without this
+    secrets: inherit
