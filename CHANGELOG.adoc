@@ -13,6 +13,8 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 
 == Unreleased
 
+== 3.1.0 (2026-12-11)
+
 === Documentation
 
 * Add a guide to prepare the migration to AsciidoctorJ 4.0, which gathers the deprecations of 3.1 and their replacements
