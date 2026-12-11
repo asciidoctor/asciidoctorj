@@ -1,0 +1,124 @@
+= Prepare the migration to AsciidoctorJ v4.0.x
+:navtitle: Prepare the migration to v4.0.x
+
+AsciidoctorJ 4.0 removes or renames several methods and classes of the API.
+Most of them only make sense with an embedded Asciidoctor (Ruby), and 4.0 no longer assumes that a Ruby runtime is available.
+
+All of them are deprecated in AsciidoctorJ 3.1, which already provides their replacements.
+Update to 3.1 first, then fix the deprecation warnings reported by the compiler.
+Your code will then be ready for 4.0, and it still runs on 3.1.
+
+TIP: Compile with `-Xlint:deprecation` to list every use of a deprecated method or class.
+
+The replacements that are specific to Asciidoctor (Ruby) are available from `org.asciidoctor.jruby.AsciidoctorJRuby`.
+Call `asciidoctor.unwrap(AsciidoctorJRuby.class)` to get it from an `Asciidoctor` instance.
+
+== Asciidoctor interface
+
+[cols="1,1"]
+|===
+|Deprecated in 3.1 |Replacement
+
+|`Asciidoctor#shutdown()`
+|`Asciidoctor#close()`
+
+|`Asciidoctor#asciidoctorVersion()`
+|`Asciidoctor#getVersion()` for the version of AsciidoctorJ, `AsciidoctorJRuby#asciidoctorVersion()` for the version of Asciidoctor (Ruby)
+
+|`Asciidoctor#javaExtensionRegistry()`
+|`Asciidoctor#getExtensionRegistry()`
+
+|`Asciidoctor#javaConverterRegistry()`
+|`Asciidoctor#getConverterRegistry()`
+
+|`Asciidoctor#syntaxHighlighterRegistry()`
+|`Asciidoctor#getSyntaxHighlighterRegistry()`
+
+|`Asciidoctor#requireLibrary(String...)` and `Asciidoctor#requireLibraries(Collection)`
+|`AsciidoctorJRuby#requireLibrary(String...)` and `AsciidoctorJRuby#requireLibraries(Collection)`
+
+|`Asciidoctor#rubyExtensionRegistry()`
+|`AsciidoctorJRuby#rubyExtensionRegistry()`
+|===
+
+[source,java]
+.Before
+----
+asciidoctor.requireLibrary("asciidoctor-diagram");
+asciidoctor.javaExtensionRegistry().preprocessor(MyPreprocessor.class);
+asciidoctor.shutdown();
+----
+
+[source,java]
+.After
+----
+asciidoctor.unwrap(AsciidoctorJRuby.class).requireLibrary("asciidoctor-diagram");
+asciidoctor.getExtensionRegistry().preprocessor(MyPreprocessor.class);
+asciidoctor.close();
+----
+
+See xref:ROOT:asciidoctor-interface.adoc[] and xref:load-ruby-library.adoc[] for more details.
+
+== Ruby extensions
+
+`org.asciidoctor.extension.RubyExtensionRegistry` is deprecated and removed from the API in 4.0.
+`AsciidoctorJRuby#rubyExtensionRegistry()` returns an `org.asciidoctor.jruby.extension.RubyExtensionRegistry`, so update the import.
+
+[source,java]
+----
+import org.asciidoctor.jruby.AsciidoctorJRuby;
+import org.asciidoctor.jruby.extension.RubyExtensionRegistry;
+
+RubyExtensionRegistry registry = asciidoctor.unwrap(AsciidoctorJRuby.class).rubyExtensionRegistry();
+----
+
+The methods of `org.asciidoctor.extension.ExtensionGroup` that register Ruby extensions are deprecated too, namely `requireRubyLibrary`, `loadRubyClass` and the `ruby*` methods.
+Create the group with `AsciidoctorJRuby#createGroup()` or `AsciidoctorJRuby#createGroup(String)` instead.
+They return an `org.asciidoctor.jruby.extension.RubyExtensionGroup`, which provides the same methods.
+
+[source,java]
+----
+asciidoctor.unwrap(AsciidoctorJRuby.class).createGroup()
+        .loadRubyClass(getClass().getResourceAsStream("/YellRubyBlock.rb"))
+        .rubyBlock("rubyyell", "YellRubyBlock")
+        .register();
+----
+
+See xref:ROOT:ruby-extensions.adoc[] for more details.
+
+== Log records
+
+`LogRecord#getSourceFileName()`, `LogRecord#getSourceMethodName()` and the constructor `LogRecord(Severity, Cursor, String, String, String)` are deprecated.
+These values are extracted from the Ruby backtrace.
+
+Use `LogRecord#getCursor()` to get the location of the event, and the constructor `LogRecord(Severity, Cursor, String)` to create a record.
+There is no replacement for the name of the method.
+
+See xref:ROOT:logs-handling.adoc[] for more details.
+
+== Service provider interfaces
+
+The interfaces used to register extensions, converters and syntax highlighters with the Java service loader are now part of the API.
+The interfaces of the `org.asciidoctor.jruby` packages are deprecated.
+
+[cols="1,1"]
+|===
+|Deprecated in 3.1 |Replacement
+
+|`org.asciidoctor.jruby.extension.spi.ExtensionRegistry`
+|`org.asciidoctor.extension.spi.ExtensionRegistry`
+
+|`org.asciidoctor.jruby.converter.spi.ConverterRegistry`
+|`org.asciidoctor.converter.spi.ConverterRegistry`
+
+|`org.asciidoctor.jruby.syntaxhighlighter.spi.SyntaxHighlighterRegistry`
+|`org.asciidoctor.syntaxhighlighter.spi.SyntaxHighlighterRegistry`
+|===
+
+Update the `implements` clause of your registry, then rename the file in `META-INF/services` after the new interface.
+AsciidoctorJ 3.1 still loads the implementations of the deprecated interfaces.
+
+== Exceptions
+
+`org.asciidoctor.AsciidoctorException` is added to the API.
+It's the superclass of `org.asciidoctor.jruby.internal.AsciidoctorCoreException`, so catch `AsciidoctorException` instead of the internal class when a conversion fails.
