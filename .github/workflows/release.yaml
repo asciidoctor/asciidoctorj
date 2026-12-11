@@ -136,3 +136,5 @@ jobs:
     with:
       version: ${{ inputs.releaseVersion }}
       push: true
+    # the secrets of the release environment are not available in a called workflow without this
+    secrets: inherit

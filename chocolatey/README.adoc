@@ -10,6 +10,9 @@ The tokens `@VERSION@` and `@CHECKSUM@` are replaced by `pack.ps1`, which create
 The package is published by the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which is called by the Release workflow for every release, pre-releases included.
 It creates the package, installs it on a Windows runner to check that `asciidoctorj` runs, then pushes it to the Chocolatey Community Repository with the API key of the `releases@asciidoctor.org` account (secret `CHOCOLATEY_API_KEY` of the `release` environment).
 
+The Chocolatey Community Repository does not accept a dot in the pre-release label of a version, so the dots of the label are removed from the version of the package.
+The package of AsciidoctorJ 3.1.0-rc.1 gets the version 3.1.0-rc1 (it still installs the distribution 3.1.0-rc.1).
+
 The workflow can also be started by hand from the `v3.1.x` branch to publish a version which is already released, for example when the push failed during the release.
 Uncheck `push` to only create and test the package.
 

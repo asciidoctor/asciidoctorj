@@ -69,8 +69,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          # the version of the package differs from the released version for a pre-release (3.1.0-rc.1 -> 3.1.0-rc1)
+          $packageVersion = (Get-Item chocolatey\build\asciidoctorj.*.nupkg).BaseName -replace '^asciidoctorj\.'
           # --prerelease is needed to install a pre-release, it has no effect on a final release
-          choco install asciidoctorj --version $env:VERSION --prerelease --source "$PWD\chocolatey\build" --yes --no-progress
+          choco install asciidoctorj --version $packageVersion --prerelease --source "$PWD\chocolatey\build" --yes --no-progress
           $output = asciidoctorj --version | Out-String
           Write-Host $output
           if (-not $output.Contains("AsciidoctorJ $env:VERSION")) {
@@ -104,10 +106,9 @@ jobs:
       - name: Push the package to the Chocolatey Community Repository
         env:
           CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
-          VERSION: ${{ needs.package.outputs.version }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           if (-not $env:CHOCOLATEY_API_KEY) {
             throw 'The secret CHOCOLATEY_API_KEY is not available in the release environment'
           }
-          choco push "asciidoctorj.$env:VERSION.nupkg" --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
+          choco push (Get-Item asciidoctorj.*.nupkg).Name --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
