@@ -7,6 +7,9 @@
   copies the packaging files to the output directory with the version and the checksum filled in,
   and runs "choco pack" there (unless -SkipPack is set).
 
+  The Chocolatey Community Repository does not accept a dot in the pre-release label of a version,
+  so the package of the version 3.1.0-rc.1 gets the version 3.1.0-rc1.
+
 .EXAMPLE
   .\pack.ps1 -Version 3.1.0
 #>
@@ -22,6 +25,11 @@ $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
   throw "Invalid version: $Version (expected a version such as 3.1.0 or 3.1.0-rc.1)"
 }
+
+# 3.1.0-rc.1 -> 3.1.0-rc1
+$release, $preRelease = $Version -split '-', 2
+$packageVersion = if ($preRelease) { "$release-$($preRelease.Replace('.', ''))" } else { $release }
+Write-Host "Package version: $packageVersion"
 
 $url = "https://repo1.maven.org/maven2/org/asciidoctor/asciidoctorj/$Version/asciidoctorj-$Version-bin.zip"
 $distribution = Join-Path ([System.IO.Path]::GetTempPath()) "asciidoctorj-$Version-bin.zip"
@@ -39,7 +47,7 @@ New-Item -ItemType Directory -Path (Join-Path $OutputDirectory 'tools') | Out-Nu
 $utf8 = New-Object System.Text.UTF8Encoding $false
 foreach ($file in 'asciidoctorj.nuspec', 'tools/chocolateyinstall.ps1', 'tools/chocolateyuninstall.ps1') {
   $content = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot $file))
-  $content = $content.Replace('@VERSION@', $Version).Replace('@CHECKSUM@', $checksum)
+  $content = $content.Replace('@PACKAGE_VERSION@', $packageVersion).Replace('@VERSION@', $Version).Replace('@CHECKSUM@', $checksum)
   [System.IO.File]::WriteAllText((Join-Path $OutputDirectory $file), $content, $utf8)
 }
 

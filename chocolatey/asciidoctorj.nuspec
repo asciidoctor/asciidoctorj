@@ -3,7 +3,7 @@
   <metadata>
     <id>asciidoctorj</id>
     <title>AsciidoctorJ (Install)</title>
-    <version>@VERSION@</version>
+    <version>@PACKAGE_VERSION@</version>
     <authors>Dan Allen, Alex Soto, Ryan Waldron, et al</authors>
     <owners>Asciidoctor Project</owners>
     <summary>Java bindings and command line interface for Asciidoctor.</summary>
