@@ -37,6 +37,7 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 * Upgrade to asciidoctorj-diagram 3.2.1 (#1308)
 * Upgrade to asciidoctorj-diagram-plantuml 1.2026.2 (#1308)
 * Improve the structure and navigation of the v4.0 migration guide (#1408)
+* Add a "What's New" page to the documentation, move the migration guides to the root of the navigation and remove the extension migration guides for 1.5.x to 1.6.x and 1.6.x to 2.0.x
 
 === Bug Fixes
 
