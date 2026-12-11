@@ -1,0 +1,90 @@
+= What's New in AsciidoctorJ 4.0
+:description: The new features and fixes available in AsciidoctorJ 4.0.
+:navtitle: What's New
+
+This page presents the changes made in the AsciidoctorJ 4.0 release line.
+For a complete list of changes, see the {url-repo}/blob/main/CHANGELOG.adoc[CHANGELOG^].
+
+AsciidoctorJ 4.0 introduces breaking changes.
+See xref:guides:api-migration-guide-v3x-to-v40.adoc[] for the steps required to update a project that uses AsciidoctorJ 3.x.
+
+== Java implementation
+
+AsciidoctorJ now has two implementations of the same API (`org.asciidoctor:asciidoctorj-api`).
+
+* The JRuby implementation runs Asciidoctor (Ruby) on JRuby, like the previous versions.
+* The Java implementation is a pure Java port of Asciidoctor that doesn't require JRuby.
+It's published as `org.asciidoctor:asciidoctorj-java` and `org.asciidoctor:asciidoctorj-java-cli`, requires Java 17 and supports GraalVM native compilation.
+
+The distribution of the command line interface of the Java implementation is published as `asciidoctorj-java-cli-<version>-bin.zip`.
+
+See xref:guides:migrate-to-java-implementation.adoc[] for what changes when an application switches from the JRuby implementation to the Java implementation.
+
+== Renamed artifacts
+
+The artifacts of the JRuby implementation are renamed, so that the choice of the implementation is explicit.
+
+[cols="1,1"]
+|===
+|3.x |4.0
+
+|`org.asciidoctor:asciidoctorj`
+|`org.asciidoctor:asciidoctorj-jruby`
+
+|`org.asciidoctor:asciidoctorj-cli`
+|`org.asciidoctor:asciidoctorj-jruby-cli`
+|===
+
+`org.asciidoctor:asciidoctorj` and `org.asciidoctor:asciidoctorj-cli` are not published anymore.
+The Arquillian extension (`org.asciidoctor:asciidoctorj-arquillian-extension`) is not published anymore either.
+
+== Java and JRuby versions
+
+The JRuby implementation is upgraded to JRuby {jruby-version} and requires Java 21.
+The Java implementation requires Java 17.
+
+== API less tied to Ruby
+
+The methods that only make sense with an embedded Asciidoctor (Ruby) are removed from the API.
+They are available from `org.asciidoctor.jruby.AsciidoctorJRuby` in the JRuby implementation.
+
+* `Asciidoctor#requireLibrary(String...)`, `Asciidoctor#requireLibraries(Collection)` and `Asciidoctor#rubyExtensionRegistry()` are removed, use the methods of `AsciidoctorJRuby` instead.
+* `RubyExtensionRegistry` moves from `org.asciidoctor.extension` to `org.asciidoctor.jruby.extension`.
+* The methods of `ExtensionGroup` that register Ruby extensions are removed.
+They are declared by `org.asciidoctor.jruby.extension.RubyExtensionGroup`, returned by `AsciidoctorJRuby#createGroup()` and `AsciidoctorJRuby#createGroup(String)`.
+* `Asciidoctor#shutdown()` is removed, use `Asciidoctor#close()` instead.
+* `LogRecord#getSourceFileName()`, `LogRecord#getSourceMethodName()` and the constructor `LogRecord(Severity, Cursor, String, String, String)` are removed.
+Use `LogRecord#getCursor()` to get the location of the event.
+
+[source,java]
+----
+asciidoctor.unwrap(AsciidoctorJRuby.class).requireLibrary("asciidoctor-diagram");
+----
+
+== Renamed methods and moved classes
+
+* `Asciidoctor#javaExtensionRegistry()`, `Asciidoctor#javaConverterRegistry()` and `Asciidoctor#syntaxHighlighterRegistry()` are renamed to `getExtensionRegistry()`, `getConverterRegistry()` and `getSyntaxHighlighterRegistry()`, to follow the Java naming conventions.
+* `Asciidoctor#getVersion()` replaces `Asciidoctor#asciidoctorVersion()` and returns the version of AsciidoctorJ.
+The version of Asciidoctor (Ruby) is still available with `AsciidoctorJRuby#asciidoctorVersion()`.
+* The `@ContentModel` annotation moves from `org.asciidoctor.ast` to `org.asciidoctor.extension`, like the other annotations of the processors.
+* The directory walkers (`DirectoryWalker`, `AbstractDirectoryWalker`, `AsciiDocDirectoryWalker` and `GlobDirectoryWalker`) move to the API (`org.asciidoctor.util`).
+The classes of the `org.asciidoctor.jruby` package are deprecated.
+* The service provider interfaces `org.asciidoctor.extension.spi.ExtensionRegistry`, `org.asciidoctor.converter.spi.ConverterRegistry` and `org.asciidoctor.syntaxhighlighter.spi.SyntaxHighlighterRegistry` are part of the API.
+The interfaces of the `org.asciidoctor.jruby` packages are deprecated, and their implementations are still loaded.
+
+== Additions to the API
+
+* `Document#isAttributeSpecified(String)` tells an attribute that has never been set from one that has been explicitly set or unset.
+* `ExtensionGroup#blockMacro(String, BlockMacroProcessor)` and `ExtensionGroup#inlineMacro(String, InlineMacroProcessor)` are added, like in `JavaExtensionRegistry`.
+* `org.asciidoctor.AsciidoctorException` is the superclass of `AsciidoctorCoreException`, so applications don't have to catch an internal class when a conversion fails.
+
+== Bug fixes
+
+* The class-based block, block macro and inline macro registrations of `ExtensionGroup` now recognize the `@Name` annotations declared on processor meta-annotations.
+* `BaseProcessor#createList(StructuralNode, String, Map)` no longer ignores the options.
+
+== Upgraded dependencies
+
+* asciidoctorj-pdf 2.3.28
+* asciidoctorj-diagram 3.2.1
+* asciidoctorj-diagram-plantuml 1.2026.2
