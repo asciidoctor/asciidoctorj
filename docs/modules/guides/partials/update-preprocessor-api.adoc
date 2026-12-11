@@ -13,13 +13,13 @@ The following example shows how to update a Preprocessor to return a new `Reader
 .Preprocessor for AsciidoctorJ 2.5.x
 [,java]
 ----
-    public static class MyPreprocessor extends Preprocessor {
+public static class MyPreprocessor extends Preprocessor {
 
-        @Override
-        public void process(Document document, PreprocessorReader reader) {
-            // Do something with the reader
-        }
+    @Override
+    public void process(Document document, PreprocessorReader reader) {
+        // Do something with the reader
     }
+}
 ----
 
 To ensure compatibility with AsciidoctorJ 3.0.0, the process method of the Preprocessor needs to be modified to return a `Reader`.
@@ -28,14 +28,14 @@ However, if you wish to maintain the same behavior as before, the method can sim
 .Preprocessor for AsciidoctorJ 3.x.x
 [,java]
 ----
-    public static class MyPreprocessor extends Preprocessor {
+public static class MyPreprocessor extends Preprocessor {
 
-        @Override
-        public Reader process(Document document, PreprocessorReader reader) {
-            // Do something with the reader
-            return null;
-        }
+    @Override
+    public Reader process(Document document, PreprocessorReader reader) {
+        // Do something with the reader
+        return null;
     }
+}
 ----
 
 You may find it helpful to review the methods `Processor::newReader` and `PreprocessorReader::read` to simplify your code when creating a new `Reader` and reading the content of the existing `Reader`.
