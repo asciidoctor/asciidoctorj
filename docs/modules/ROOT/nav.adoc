@@ -1,7 +1,12 @@
 // == ROOT module
+* xref:whats-new.adoc[]
 * xref:distribution.adoc[]
 // Moved here to aggregate installation as dependency and as CLI (sdkman, choco)
 * xref:installation.adoc[]
+
+* Migration Guides
+** xref:guides:prepare-migration-to-v40.adoc[]
+** xref:guides:api-migration-guide-v25x-to-v30.adoc[]
 
 // Moved content from Integrator's guide here
 * Usage

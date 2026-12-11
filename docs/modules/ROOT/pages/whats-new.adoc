@@ -1,0 +1,64 @@
+= What's New in AsciidoctorJ 3.1
+:description: The new features and fixes available in AsciidoctorJ 3.1.
+:navtitle: What's New
+
+This page presents the changes made in the AsciidoctorJ 3.1 release line.
+For a complete list of changes, see the {url-repo}/blob/v3.1.x/CHANGELOG.adoc[CHANGELOG^].
+
+AsciidoctorJ 3.1 is a transition release towards AsciidoctorJ 4.0.
+It deprecates the parts of the API that are removed or renamed in 4.0 and it already provides their replacements, so that you can update your code before you update to 4.0.
+See xref:guides:prepare-migration-to-v40.adoc[] for the steps to follow.
+
+== API less tied to Ruby
+
+Several methods of the `Asciidoctor` interface only make sense with an embedded Asciidoctor (Ruby).
+They are deprecated, and their replacements are available from `org.asciidoctor.jruby.AsciidoctorJRuby`.
+
+* `Asciidoctor#requireLibrary(String...)` and `Asciidoctor#requireLibraries(Collection)` are deprecated, use the methods of `AsciidoctorJRuby` instead.
+* `Asciidoctor#rubyExtensionRegistry()` is deprecated, use `AsciidoctorJRuby#rubyExtensionRegistry()` instead.
+It returns the new `org.asciidoctor.jruby.extension.RubyExtensionRegistry`, which replaces `org.asciidoctor.extension.RubyExtensionRegistry`.
+* The methods of `ExtensionGroup` that register Ruby extensions are deprecated.
+Use the new `org.asciidoctor.jruby.extension.RubyExtensionGroup`, returned by `AsciidoctorJRuby#createGroup()` and `AsciidoctorJRuby#createGroup(String)`.
+* `Asciidoctor#shutdown()` is deprecated in favor of `Asciidoctor#close()`.
+* `LogRecord#getSourceFileName()`, `LogRecord#getSourceMethodName()` and the constructor `LogRecord(Severity, Cursor, String, String, String)` are deprecated.
+Use `LogRecord#getCursor()` to get the location of the event.
+
+[source,java]
+----
+asciidoctor.unwrap(AsciidoctorJRuby.class).requireLibrary("asciidoctor-diagram");
+----
+
+== Java-style getters
+
+The following methods are added to the `Asciidoctor` interface to follow the Java naming conventions.
+
+* `Asciidoctor#getExtensionRegistry()` replaces `Asciidoctor#javaExtensionRegistry()`.
+* `Asciidoctor#getConverterRegistry()` replaces `Asciidoctor#javaConverterRegistry()`.
+* `Asciidoctor#getSyntaxHighlighterRegistry()` replaces `Asciidoctor#syntaxHighlighterRegistry()`.
+* `Asciidoctor#getVersion()` returns the version of AsciidoctorJ.
+`Asciidoctor#asciidoctorVersion()` is deprecated, and the version of Asciidoctor (Ruby) is still available with `AsciidoctorJRuby#asciidoctorVersion()`.
+
+== Service provider interfaces in the API
+
+The interfaces used to register extensions, converters and syntax highlighters with the Java service loader are now part of the API.
+
+* `org.asciidoctor.extension.spi.ExtensionRegistry`
+* `org.asciidoctor.converter.spi.ConverterRegistry`
+* `org.asciidoctor.syntaxhighlighter.spi.SyntaxHighlighterRegistry`
+
+The interfaces of the `org.asciidoctor.jruby` packages are deprecated.
+Their implementations are still loaded.
+
+== AsciidoctorException
+
+`org.asciidoctor.AsciidoctorException` is added to the API.
+It's the superclass of `AsciidoctorCoreException`, so applications don't have to catch an internal class when a conversion fails.
+
+== Bug fixes
+
+* The class-based block, block macro and inline macro registrations of `ExtensionGroup` now recognize the `@Name` annotations declared on processor meta-annotations.
+* `BaseProcessor#createList(StructuralNode, String, Map)` no longer ignores the options.
+
+== Distribution
+
+* The https://community.chocolatey.org/packages/asciidoctorj[Chocolatey package] is published by the release workflow, so it follows the releases again.
