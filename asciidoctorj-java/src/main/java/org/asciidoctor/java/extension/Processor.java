@@ -18,13 +18,10 @@ import org.asciidoctor.java.Document;
 import org.asciidoctor.java.Helpers;
 import org.asciidoctor.java.Inline;
 import org.asciidoctor.java.ListItem;
-import org.asciidoctor.java.LoggerManager;
-import org.asciidoctor.java.Logging;
 import org.asciidoctor.java.Parser;
 import org.asciidoctor.java.Reader;
 import org.asciidoctor.java.Section;
 import org.asciidoctor.java.Strings;
-import org.asciidoctor.java.log.LogRecord;
 
 /**
  * An abstract base class for document and syntax processors.
@@ -469,15 +466,6 @@ public abstract class Processor {
     public Inline createPhraseNode(AbstractNode parent, String context, List<String> text,
             Map<String, Object> attributes, Map<String, Object> options) {
         return createPhraseNode(parent, context, String.join(Asciidoctor.LF, text), attributes, options);
-    }
-
-    /**
-     * Logs the record using the logger of the processor (for compatibility with AsciidoctorJ).
-     */
-    public void log(LogRecord logRecord) {
-        Object message = logRecord.cursor() == null ? logRecord.message()
-                : Logging.messageWithContext(logRecord.message(), logRecord.cursor());
-        LoggerManager.getLogger().add(logRecord.severity(), message);
     }
 
     public Inline createAnchor(AbstractNode parent, String text, Map<String, Object> opts) {

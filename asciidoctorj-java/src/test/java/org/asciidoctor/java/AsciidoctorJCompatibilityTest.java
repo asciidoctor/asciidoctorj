@@ -2,7 +2,6 @@ package org.asciidoctor.java;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -22,8 +21,6 @@ import org.asciidoctor.java.extension.Location;
 import org.asciidoctor.java.extension.LocationType;
 import org.asciidoctor.java.extension.Name;
 import org.asciidoctor.java.extension.PositionalAttributes;
-import org.asciidoctor.java.log.LogHandlerLogger;
-import org.asciidoctor.java.log.LogRecord;
 
 /**
  * Tests of the API that mirrors AsciidoctorJ (which is not covered by the tests of the Ruby implementation).
@@ -119,22 +116,6 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
         assertXpath("//p[text()=\"HI?\"]", output, 1);
         assertXpath("//p[text()=\"[smile]\"]", output, 1);
         assertTrue(output.contains("<!-- footer -->\n</body>"));
-    }
-
-    @Test
-    void shouldForwardMessagesToLogHandlers() {
-        var records = new ArrayList<LogRecord>();
-        var oldLogger = LoggerManager.getLogger();
-        try {
-            LoggerManager.setLogger(new LogHandlerLogger(List.of(records::add)));
-            Asciidoctor.convert("[#a]\nfirst\n\n[#a]\nsecond", Options.builder().build());
-        } finally {
-            LoggerManager.setLogger(oldLogger);
-        }
-        assertEquals(1, records.size());
-        assertEquals(Logger.Severity.WARN, records.get(0).getSeverity());
-        assertEquals("id assigned to block already in use: a", records.get(0).getMessage());
-        assertEquals(5, records.get(0).getCursor().getLineNumber());
     }
 
     @Test
