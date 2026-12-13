@@ -39,11 +39,11 @@ The API is shared by both implementations, and is added transitively by each of 
 
 |{url-maven-central}/asciidoctorj-jruby/{artifact-version}[asciidoctorj-jruby]
 |The implementation, which runs Asciidoctor (Ruby) on JRuby
-|{url-jruby-file}.pom[pom] {url-jruby-file}.jar[jar] {url-jruby-file}-javadoc.jar[javadoc (jar)] {url-jruby-file}-sources.jar[sources (jar)] {url-jruby-file}-bin.zip[distribution (zip)]
+|{url-jruby-file}.pom[pom] {url-jruby-file}.jar[jar] {url-jruby-file}-javadoc.jar[javadoc (jar)] {url-jruby-file}-sources.jar[sources (jar)]
 
 |{url-maven-central}/asciidoctorj-jruby-cli/{artifact-version}[asciidoctorj-jruby-cli]
 |The command line interface
-|{url-jruby-cli-file}.pom[pom] {url-jruby-cli-file}.jar[jar] {url-jruby-cli-file}-javadoc.jar[javadoc (jar)] {url-jruby-cli-file}-sources.jar[sources (jar)]
+|{url-jruby-cli-file}.pom[pom] {url-jruby-cli-file}.jar[jar] {url-jruby-cli-file}-javadoc.jar[javadoc (jar)] {url-jruby-cli-file}-sources.jar[sources (jar)] {url-jruby-cli-file}-bin.zip[distribution (zip)]
 |===
 
 The following artifacts bundle Ruby gems, so they only work with the JRuby implementation.

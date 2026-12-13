@@ -14,7 +14,7 @@ The artifacts of the JRuby implementation are renamed, so that the name tells wh
 |`org.asciidoctor:asciidoctorj-jruby-cli`
 
 |`org.asciidoctor:asciidoctorj:<version>:bin@zip` (distribution)
-|`org.asciidoctor:asciidoctorj-jruby:<version>:bin@zip`
+|`org.asciidoctor:asciidoctorj-jruby-cli:<version>:bin@zip`
 |===
 
 `org.asciidoctor:asciidoctorj-api` is not renamed, since it's shared by both implementations.
