@@ -41,11 +41,6 @@ import org.asciidoctor.java.syntaxhighlighter.SyntaxHighlighter;
 public abstract class Substitutors implements Logging {
     private static final Pattern SPECIAL_CHARS_RX = Rx.compile("[<&>]");
 
-    /** Detects if text is a possible candidate for the quotes substitution. */
-    private static final Map<Boolean, Pattern> QUOTED_TEXT_SNIFF_RX = Map.of(
-            false, Rx.compile("[*_`#^~]"),
-            true, Rx.compile("[*'_+#^~]"));
-
     public static final List<Substitution> BASIC_SUBS = List.of(SPECIAL_CHARACTERS);
     public static final List<Substitution> HEADER_SUBS = List.of(SPECIAL_CHARACTERS, ATTRIBUTES);
     public static final List<Substitution> NO_SUBS = List.of();
@@ -318,9 +313,10 @@ public abstract class Substitutors implements Logging {
      * @return The converted String text
      */
     public String subQuotes(String text) {
-        boolean compat = getDocument().isCompatMode();
-        if (QUOTED_TEXT_SNIFF_RX.get(compat).matcher(text).find()) {
-            for (QuoteSub quoteSub : Asciidoctor.QUOTE_SUBS.get(compat)) {
+        for (QuoteSub quoteSub : Asciidoctor.QUOTE_SUBS.get(getDocument().isCompatMode())) {
+            // a pattern can only match if the text contains its marker, which is much cheaper to check than to run
+            // the pattern over the whole text
+            if (text.contains(quoteSub.marker())) {
                 text = Rx.gsub(quoteSub.pattern(), text, m -> convertQuotedText(m, quoteSub.type(), quoteSub.scope()));
             }
         }
@@ -478,8 +474,9 @@ public abstract class Substitutors implements Logging {
      * @return The String text with the replacement characters substituted
      */
     public String subReplacements(String text) {
-        if (Rx.REPLACEABLE_TEXT_RX.matcher(text).find()) {
-            for (Replacement replacement : Asciidoctor.REPLACEMENTS) {
+        for (Replacement replacement : Asciidoctor.REPLACEMENTS) {
+            // a pattern can only match if the text contains its marker (see subQuotes)
+            if (text.contains(replacement.marker())) {
                 text = Rx.gsub(replacement.pattern(), text,
                         m -> doReplacement(m, replacement.replacement(), replacement.restore()));
             }

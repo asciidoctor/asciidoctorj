@@ -73,10 +73,11 @@ public class AttributeList {
         this.scanner = new Scanner(source);
         this.block = block;
         this.delimiter = delimiter;
-        this.delimiterSkipPattern = SKIP_RX.getOrDefault(delimiter,
-                Rx.compile("[ \\t]*(" + Rx.escape(delimiter) + "|$)"));
-        this.delimiterBoundaryPattern = BOUNDARY_RX.getOrDefault(delimiter,
-                Rx.compile(".*?(?=[ \\t]*(" + Rx.escape(delimiter) + "|$))"));
+        Pattern skip = SKIP_RX.get(delimiter);
+        this.delimiterSkipPattern = skip != null ? skip : Rx.compile("[ \\t]*(" + Rx.escape(delimiter) + "|$)");
+        Pattern boundary = BOUNDARY_RX.get(delimiter);
+        this.delimiterBoundaryPattern = boundary != null ? boundary
+                : Rx.compile(".*?(?=[ \\t]*(" + Rx.escape(delimiter) + "|$))");
     }
 
     public Map<String, Object> parseInto(Map<String, Object> attributes, List<String> positionalAttrs) {
