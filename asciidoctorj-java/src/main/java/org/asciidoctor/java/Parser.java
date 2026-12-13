@@ -2245,8 +2245,17 @@ public final class Parser {
         return buffer;
     }
 
+    // a description list item always contains one of the delimiters (::, :::, :::: or ;;), which is much cheaper to
+    // check than to run the (lazy) description list patterns over the whole line
+    private static boolean mayBeDescriptionListItem(String line) {
+        return line != null && (line.contains("::") || line.contains(";;"));
+    }
+
     private static String findNestedListType(List<String> contexts, String line) {
         for (String ctx : contexts) {
+            if ("dlist".equals(ctx) && !mayBeDescriptionListItem(line)) {
+                continue;
+            }
             if (Rx.matches(Rx.LIST_RX_MAP.get(ctx), line)) {
                 return ctx;
             }
@@ -3197,6 +3206,9 @@ public final class Parser {
      * @return a Boolean indicating whether this line is a sibling list item given the criteria provided
      */
     public static boolean isSiblingListItem(String line, String listType, Object siblingTrait) {
+        if ("dlist".equals(listType) && !mayBeDescriptionListItem(line)) {
+            return false;
+        }
         if (siblingTrait instanceof Pattern pattern) {
             return Rx.matches(pattern, line);
         }

@@ -294,54 +294,57 @@ public final class Asciidoctor {
         CONSTRAINED
     }
 
-    /** Describes a quoted text substitution. */
-    public record QuoteSub(String type, QuoteScope scope, Pattern pattern) {
+    /**
+     * Describes a quoted text substitution. The marker is a literal that any text matched by the pattern contains,
+     * which is used to skip the pattern when the text cannot match.
+     */
+    public record QuoteSub(String type, QuoteScope scope, String marker, Pattern pattern) {
     }
 
     // NOTE these substitutions are processed in the order they appear here and the order in which they are replaced is
     // important
     private static final List<QuoteSub> NORMAL_QUOTE_SUBS = List.of(
             // **strong**
-            new QuoteSub("strong", QuoteScope.UNCONSTRAINED,
+            new QuoteSub("strong", QuoteScope.UNCONSTRAINED, "**",
                     compileMultiline("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?\\*\\*(" + CC_ALL + "+?)\\*\\*")),
             // *strong*
-            new QuoteSub("strong", QuoteScope.CONSTRAINED,
+            new QuoteSub("strong", QuoteScope.CONSTRAINED, "*",
                     compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?\\*(\\S|\\S" + CC_ALL
                             + "*?\\S)\\*(?!" + CG_WORD + ")")),
             // "`double-quoted`"
-            new QuoteSub("double", QuoteScope.CONSTRAINED,
+            new QuoteSub("double", QuoteScope.CONSTRAINED, "\"`",
                     compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?\"`(\\S|\\S" + CC_ALL
                             + "*?\\S)`\"(?!" + CG_WORD + ")")),
             // '`single-quoted`'
-            new QuoteSub("single", QuoteScope.CONSTRAINED,
+            new QuoteSub("single", QuoteScope.CONSTRAINED, "'`",
                     compileMultiline("(^|[^" + CC_WORD + ";:`}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?'`(\\S|\\S" + CC_ALL
                             + "*?\\S)`'(?!" + CG_WORD + ")")),
             // ``monospaced``
-            new QuoteSub("monospaced", QuoteScope.UNCONSTRAINED,
+            new QuoteSub("monospaced", QuoteScope.UNCONSTRAINED, "``",
                     compileMultiline("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?``(" + CC_ALL + "+?)``")),
             // `monospaced`
-            new QuoteSub("monospaced", QuoteScope.CONSTRAINED,
+            new QuoteSub("monospaced", QuoteScope.CONSTRAINED, "`",
                     compileMultiline("(^|[^" + CC_WORD + ";:\"'`}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?`(\\S|\\S" + CC_ALL
                             + "*?\\S)`(?![" + CC_WORD + "\"'`])")),
             // __emphasis__
-            new QuoteSub("emphasis", QuoteScope.UNCONSTRAINED,
+            new QuoteSub("emphasis", QuoteScope.UNCONSTRAINED, "__",
                     compileMultiline("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?__(" + CC_ALL + "+?)__")),
             // _emphasis_
-            new QuoteSub("emphasis", QuoteScope.CONSTRAINED,
+            new QuoteSub("emphasis", QuoteScope.CONSTRAINED, "_",
                     compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?_(\\S|\\S" + CC_ALL
                             + "*?\\S)_(?!" + CG_WORD + ")")),
             // ##mark## (referred to in AsciiDoc.py as unquoted)
-            new QuoteSub("mark", QuoteScope.UNCONSTRAINED,
+            new QuoteSub("mark", QuoteScope.UNCONSTRAINED, "##",
                     compileMultiline("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?##(" + CC_ALL + "+?)##")),
             // #mark# (referred to in AsciiDoc.py as unquoted)
-            new QuoteSub("mark", QuoteScope.CONSTRAINED,
+            new QuoteSub("mark", QuoteScope.CONSTRAINED, "#",
                     compileMultiline("(^|[^" + CC_WORD + "&;:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?#(\\S|\\S" + CC_ALL
                             + "*?\\S)#(?!" + CG_WORD + ")")),
             // ^superscript^
-            new QuoteSub("superscript", QuoteScope.UNCONSTRAINED,
+            new QuoteSub("superscript", QuoteScope.UNCONSTRAINED, "^",
                     compile("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?\\^(\\S+?)\\^")),
             // ~subscript~
-            new QuoteSub("subscript", QuoteScope.UNCONSTRAINED,
+            new QuoteSub("subscript", QuoteScope.UNCONSTRAINED, "~",
                     compile("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?~(\\S+?)~")));
 
     private static final List<QuoteSub> COMPAT_QUOTE_SUBS = createCompatQuoteSubs();
@@ -355,41 +358,45 @@ public final class Asciidoctor {
         NONE, LEADING, BOUNDING
     }
 
-    /** Describes a character replacement substitution. */
-    public record Replacement(Pattern pattern, String replacement, ReplacementRestore restore) {
+    /**
+     * Describes a character replacement substitution. The marker is a literal that any text matched by the pattern
+     * contains, which is used to skip the pattern when the text cannot match.
+     */
+    public record Replacement(String marker, Pattern pattern, String replacement, ReplacementRestore restore) {
     }
 
     // NOTE order of replacements is significant
     public static final List<Replacement> REPLACEMENTS = List.of(
             // (C)
-            new Replacement(compile("\\\\?\\(C\\)"), "&#169;", ReplacementRestore.NONE),
+            new Replacement("(C)", compile("\\\\?\\(C\\)"), "&#169;", ReplacementRestore.NONE),
             // (R)
-            new Replacement(compile("\\\\?\\(R\\)"), "&#174;", ReplacementRestore.NONE),
+            new Replacement("(R)", compile("\\\\?\\(R\\)"), "&#174;", ReplacementRestore.NONE),
             // (TM)
-            new Replacement(compile("\\\\?\\(TM\\)"), "&#8482;", ReplacementRestore.NONE),
+            new Replacement("(TM)", compile("\\\\?\\(TM\\)"), "&#8482;", ReplacementRestore.NONE),
             // foo -- bar (where either space character can be a newline)
             // NOTE this necessarily drops the newline if replacement appears at end of line
-            new Replacement(compile("(?: |\\n|^|\\\\)--(?: |\\n|$)"), "&#8201;&#8212;&#8201;", ReplacementRestore.NONE),
+            new Replacement("--", compile("(?: |\\n|^|\\\\)--(?: |\\n|$)"), "&#8201;&#8212;&#8201;",
+                    ReplacementRestore.NONE),
             // foo--bar
-            new Replacement(compile("(" + CG_WORD + ")\\\\?--(?=" + CG_WORD + ")"), "&#8212;&#8203;",
+            new Replacement("--", compile("(" + CG_WORD + ")\\\\?--(?=" + CG_WORD + ")"), "&#8212;&#8203;",
                     ReplacementRestore.LEADING),
             // ellipsis
-            new Replacement(compile("\\\\?\\.\\.\\."), "&#8230;&#8203;", ReplacementRestore.NONE),
+            new Replacement("...", compile("\\\\?\\.\\.\\."), "&#8230;&#8203;", ReplacementRestore.NONE),
             // right single quote
-            new Replacement(compile("\\\\?`'"), "&#8217;", ReplacementRestore.NONE),
+            new Replacement("`'", compile("\\\\?`'"), "&#8217;", ReplacementRestore.NONE),
             // apostrophe (inside a word)
-            new Replacement(compile("(" + CG_ALNUM + ")\\\\?'(?=" + CG_ALPHA + ")"), "&#8217;",
+            new Replacement("'", compile("(" + CG_ALNUM + ")\\\\?'(?=" + CG_ALPHA + ")"), "&#8217;",
                     ReplacementRestore.LEADING),
             // right arrow ->
-            new Replacement(compile("\\\\?-&gt;"), "&#8594;", ReplacementRestore.NONE),
+            new Replacement("-&gt;", compile("\\\\?-&gt;"), "&#8594;", ReplacementRestore.NONE),
             // right double arrow =>
-            new Replacement(compile("\\\\?=&gt;"), "&#8658;", ReplacementRestore.NONE),
+            new Replacement("=&gt;", compile("\\\\?=&gt;"), "&#8658;", ReplacementRestore.NONE),
             // left arrow <-
-            new Replacement(compile("\\\\?&lt;-"), "&#8592;", ReplacementRestore.NONE),
+            new Replacement("&lt;-", compile("\\\\?&lt;-"), "&#8592;", ReplacementRestore.NONE),
             // left double arrow <=
-            new Replacement(compile("\\\\?&lt;="), "&#8656;", ReplacementRestore.NONE),
+            new Replacement("&lt;=", compile("\\\\?&lt;="), "&#8656;", ReplacementRestore.NONE),
             // restore entities
-            new Replacement(compile(
+            new Replacement("&amp;", compile(
                     "\\\\?(&)amp;((?:[a-zA-Z][a-zA-Z]+\\d{0,2}|#\\d\\d\\d{0,4}|#x[\\da-fA-F][\\da-fA-F][\\da-fA-F]{0,3});)"),
                     "", ReplacementRestore.BOUNDING));
 
@@ -400,22 +407,22 @@ public final class Asciidoctor {
     private static List<QuoteSub> createCompatQuoteSubs() {
         List<QuoteSub> compat = new ArrayList<>(NORMAL_QUOTE_SUBS);
         // ``quoted''
-        compat.set(2, new QuoteSub("double", QuoteScope.CONSTRAINED,
+        compat.set(2, new QuoteSub("double", QuoteScope.CONSTRAINED, "``",
                 compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?``(\\S|\\S" + CC_ALL
                         + "*?\\S)''(?!" + CG_WORD + ")")));
         // `quoted'
-        compat.set(3, new QuoteSub("single", QuoteScope.CONSTRAINED,
+        compat.set(3, new QuoteSub("single", QuoteScope.CONSTRAINED, "`",
                 compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?`(\\S|\\S" + CC_ALL
                         + "*?\\S)'(?!" + CG_WORD + ")")));
         // ++monospaced++
-        compat.set(4, new QuoteSub("monospaced", QuoteScope.UNCONSTRAINED,
+        compat.set(4, new QuoteSub("monospaced", QuoteScope.UNCONSTRAINED, "++",
                 compileMultiline("\\\\?(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?\\+\\+(" + CC_ALL + "+?)\\+\\+")));
         // +monospaced+
-        compat.set(5, new QuoteSub("monospaced", QuoteScope.CONSTRAINED,
+        compat.set(5, new QuoteSub("monospaced", QuoteScope.CONSTRAINED, "+",
                 compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?\\+(\\S|\\S" + CC_ALL
                         + "*?\\S)\\+(?!" + CG_WORD + ")")));
         // 'emphasis'
-        compat.add(3, new QuoteSub("emphasis", QuoteScope.CONSTRAINED,
+        compat.add(3, new QuoteSub("emphasis", QuoteScope.CONSTRAINED, "'",
                 compileMultiline("(^|[^" + CC_WORD + ";:}])(?:" + QUOTE_ATTRIBUTE_LIST_RXT + ")?'(\\S|\\S" + CC_ALL
                         + "*?\\S)'(?!" + CG_WORD + ")")));
         return List.copyOf(compat);
