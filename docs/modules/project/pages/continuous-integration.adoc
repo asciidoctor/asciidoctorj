@@ -25,18 +25,51 @@ A pre-release, such as `4.0.0-alpha.1`, doesn't change `docs/antora.yml`.
 . pushes the commits and the tag to `main`
 . publishes the artifacts to Maven Central with `./gradlew publishToSonatype closeAndReleaseSonatypeStagingRepository`
 . creates the GitHub release, using the section of `CHANGELOG.adoc` converted to Markdown by bestikk-changelog as release notes
-. waits until the distribution is available on Maven Central and publishes it to SDKMAN with `./gradlew asciidoctorj-jruby-distribution:sdkMajorRelease` (`sdkMinorRelease` for a pre-release, so that it is not made the default version)
+. calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-sdkman.yaml[Publish to SDKMAN] workflow, which waits until the distributions of both implementations are available on Maven Central and publishes them to SDKMAN with https://github.com/sdkman/sdkman-release-action[sdkman-release-action], as two versions of the `asciidoctorj` candidate (see <<sdkman>>)
 . calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which creates the Chocolatey package with `infrastructure/chocolatey/pack.ps1`, installs it on a Windows runner to check that `asciidoctorj` runs, and pushes it to the Chocolatey Community Repository
 
 The workflow runs in the `release` environment, which provides the following secrets:
 
 * `GPG_KEY_ID`, `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE` to sign the artifacts
 * `OSS_SONATYPE_USERNAME` and `OSS_SONATYPE_PASSWORD` to publish the artifacts to Maven Central
-* `SDKMAN_CONSUMER_KEY` and `SDKMAN_CONSUMER_TOKEN` to publish the release to SDKMAN
+* `SDKMAN_EMAIL` and `SDKMAN_PASSWORD`, the credentials of the SDKMAN vendor account (`releases@asciidoctor.org`), to publish the release to SDKMAN
 * `CHOCOLATEY_API_KEY`, the API key of the `releases@asciidoctor.org` account, to push the package to the Chocolatey Community Repository
 
-If the publication to Chocolatey fails, the Publish to Chocolatey workflow can be started again by hand with the released version, without making a new release.
+The publications to SDKMAN and to Chocolatey run once the release is tagged and published to Maven Central, so the Release workflow can't be run again when one of them fails.
+Instead, the Publish to SDKMAN workflow or the Publish to Chocolatey workflow can be started again by hand from the `main` branch with the released version, without making a new release.
 The new version is listed on Chocolatey once it has passed the moderation of the Chocolatey Community Repository.
+
+[#sdkman]
+=== SDKMAN
+
+Both implementations are published to the `asciidoctorj` candidate with the https://github.com/sdkman/sdkman-state/wiki[State API] of SDKMAN.
+The implementation is part of the version.
+
+[cols="1,1,2"]
+|===
+|Implementation |Version |Tags
+
+|JRuby
+|`<releaseVersion>-jruby`
+|`stable` and `latest` (only `latest` for a pre-release)
+
+|Java
+|`<releaseVersion>-java`
+|None
+|===
+
+The version that has the `stable` tag is the default version of the candidate, which `sdk install asciidoctorj` installs and `sdk upgrade asciidoctorj` upgrades to.
+The JRuby implementation remains the default version until the Java implementation is ready to take over.
+A pre-release doesn't get the `stable` tag, so it is never made the default version.
+
+The versions before 4.0.0 have no suffix and are distributions of the JRuby implementation.
+From 4.0.0, no version is published without a suffix, so that a script which installs a given version never switches to the other implementation silently.
+
+The Publish to SDKMAN workflow downloads both distributions to compute their SHA-256 checksum, and fails if a download is not a valid zip.
+It publishes the JRuby implementation first, then the Java implementation.
+If it fails, for example after the first publication, start it again by hand with the same version.
+SDKMAN replaces a version which is already published (URL, checksum and tags) instead of rejecting it, so a version that is published twice is not a problem.
+Only start it with the newest release, because the version it publishes gets the `latest` tag, and the `stable` tag unless it is a pre-release.
 
 === Release by hand
 
@@ -50,15 +83,11 @@ signing.keyId=...              # <1>
 signing.password=...
 signing.secretKeyRingFile=/home/YOUR_USERNAME/.gnupg/secring.gpg
 
-sdkman_consumer_key=...        # <2>
-sdkman_consumer_token=...
-
-sonatypeUsername=...           # <3>
+sonatypeUsername=...           # <2>
 sonatypePassword=...
 ----
 <1> Settings for signing the artifacts
-<2> Credentials for publishing a new release to sdkman
-<3> Credentials for publishing artifacts to Maven Central
+<2> Credentials for publishing artifacts to Maven Central
 
 Then run the same steps as the workflow:
 
@@ -81,10 +110,25 @@ Roll the `== Unreleased` section of `CHANGELOG.adoc` into `== 3.0.2 (<date>)`, t
 # ./gradlew publishToSonatype closeAndReleaseSonatypeStagingRepository
 ----
 . Create the GitHub release, using the output of `npx @bestikk/changelog notes 3.0.2 --release-heading "\{version} (\{date})"` as release notes.
-. Once the distribution is available on Maven Central, publish the new version to sdkman with
+. Once the distributions are available on Maven Central, publish the new versions to SDKMAN with the State API, using the credentials of the vendor account (`sdkman` in `infrastructure/secrets.yml`).
+The token is valid for 10 minutes.
+Remove `stable` from the tags for a pre-release.
 +
+[source,shell]
 ----
-# ./gradlew asciidoctorj-jruby-distribution:sdkMajorRelease
+version=3.0.2
+repository=https://repo1.maven.org/maven2/org/asciidoctor
+token=$(curl -sf -X POST https://state.sdkman.io/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"releases@asciidoctor.org","password":"..."}' | jq -r .token)
+# the JRuby implementation, as the default version
+curl -sf -X POST https://state.sdkman.io/versions \
+  -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+  -d "{\"candidate\":\"asciidoctorj\",\"version\":\"$version-jruby\",\"platform\":\"UNIVERSAL\",\"url\":\"$repository/asciidoctorj-jruby-cli/$version/asciidoctorj-jruby-cli-$version-bin.zip\",\"tags\":[\"stable\",\"latest\"]}"
+# the Java implementation
+curl -sf -X POST https://state.sdkman.io/versions \
+  -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+  -d "{\"candidate\":\"asciidoctorj\",\"version\":\"$version-java\",\"platform\":\"UNIVERSAL\",\"url\":\"$repository/asciidoctorj-java-cli/$version/asciidoctorj-java-cli-$version-bin.zip\"}"
 ----
 . Publish the Chocolatey package as described in https://github.com/asciidoctor/asciidoctorj/blob/main/infrastructure/chocolatey/README.adoc[infrastructure/chocolatey/README.adoc].
 . Upgrade the version to the next version by changing the version property in gradle.properties to `version=3.0.3-SNAPSHOT` and the `next-version` attribute in `docs/antora.yml` to `3.0.3-SNAPSHOT`, commit and push the commits and the tag:

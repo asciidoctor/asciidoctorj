@@ -17,7 +17,7 @@ Declare the dependency with the version of the pre-release:
 The pre-releases are listed on the {url-repo}/releases[releases page], with their release notes.
 The documentation of a pre-release is the documentation of the next version.
 
-NOTE: On SDKMAN, a pre-release is published but it is not made the default version, so you have to install it by its version, e.g. `sdk install asciidoctorj 4.0.0-alpha.1`.
+NOTE: On SDKMAN, a pre-release is published but it is not made the default version, so you have to install it by its version, e.g. `sdk install asciidoctorj 4.0.0-alpha.1-jruby` for the JRuby implementation and `sdk install asciidoctorj 4.0.0-alpha.1-java` for the Java implementation.
 
 == Snapshot versions
 

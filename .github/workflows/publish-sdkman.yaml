@@ -1,0 +1,91 @@
+name: Publish to SDKMAN
+run-name: Publish ${{ inputs.version }} to SDKMAN
+
+on:
+  # called by the Release workflow
+  workflow_call:
+    inputs:
+      version:
+        description: 'Released version to publish, e.g. 4.0.0'
+        type: string
+        required: true
+  # publish (again) the newest release, for example when the publication failed during the release
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released version to publish, e.g. 4.0.0 (it becomes the newest version, and the default one unless it is a pre-release)'
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish both implementations
+    # this workflow publishes the versions from 4.0.0, it must be started from the main branch
+    if: github.ref == 'refs/heads/main'
+    environment: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the distributions on Maven Central
+        id: distributions
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          repository=https://repo1.maven.org/maven2/org/asciidoctor
+          for implementation in jruby java; do
+            artifact="asciidoctorj-$implementation-cli"
+            url="$repository/$artifact/$VERSION/$artifact-$VERSION-bin.zip"
+            available=false
+            for _ in $(seq 120); do
+              if curl -sfI -o /dev/null "$url"; then
+                available=true
+                break
+              fi
+              sleep 30
+            done
+            if [ "$available" != true ]; then
+              echo "::error::$url is still not available"
+              exit 1
+            fi
+            # the checksum is computed from a downloaded file which is a valid zip,
+            # so that a failed download can never be published as the checksum of the distribution
+            file="$RUNNER_TEMP/$artifact-$VERSION-bin.zip"
+            curl -sfL --retry 3 -o "$file" "$url"
+            unzip -tq "$file"
+            sha256=$(sha256sum "$file" | cut -d ' ' -f 1)
+            if [[ ! "$sha256" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::Unexpected SHA-256 checksum of $url: $sha256"
+              exit 1
+            fi
+            echo "$url $sha256"
+            {
+              echo "$implementation-url=$url"
+              echo "$implementation-sha256=$sha256"
+            } >> "$GITHUB_OUTPUT"
+          done
+          # the JRuby implementation is the default version (stable), a pre-release is only the newest one (latest)
+          jruby_tags=$([[ "$VERSION" == *-* ]] && echo 'latest' || echo 'stable, latest')
+          echo "jruby-tags=$jruby_tags" >> "$GITHUB_OUTPUT"
+      # a version is published again without an error (upsert), so this workflow can be started again after a failure
+      # the default version is published first, so that it never points to an older release than the Java implementation
+      - name: Publish the JRuby implementation to SDKMAN (x.y.z-jruby)
+        uses: sdkman/sdkman-release-action@v1
+        with:
+          email: ${{ secrets.SDKMAN_EMAIL }}
+          password: ${{ secrets.SDKMAN_PASSWORD }}
+          candidate: asciidoctorj
+          version: ${{ inputs.version }}-jruby
+          url: ${{ steps.distributions.outputs.jruby-url }}
+          checksum-sha-256: ${{ steps.distributions.outputs.jruby-sha256 }}
+          tags: ${{ steps.distributions.outputs.jruby-tags }}
+      # no tag, so that it is not the default version
+      - name: Publish the Java implementation to SDKMAN (x.y.z-java)
+        uses: sdkman/sdkman-release-action@v1
+        with:
+          email: ${{ secrets.SDKMAN_EMAIL }}
+          password: ${{ secrets.SDKMAN_PASSWORD }}
+          candidate: asciidoctorj
+          version: ${{ inputs.version }}-java
+          url: ${{ steps.distributions.outputs.java-url }}
+          checksum-sha-256: ${{ steps.distributions.outputs.java-sha256 }}

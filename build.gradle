@@ -25,7 +25,6 @@ plugins {
   id 'org.ysb33r.jruby.resolver' version '2.3.2'
   id 'org.ysb33r.jruby.base'     version '2.3.2'
 
-  id "io.sdkman.vendors" version "3.0.0"
   id "signing"
   id "io.github.gradle-nexus.publish-plugin" version "2.0.0"
   // Moved to dependency in buildscript. See https://github.com/asciidoctor/asciidoctorj/issues/1275

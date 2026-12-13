@@ -123,10 +123,15 @@ In addition to using AsciidoctorJ directly, you can invoke it as part of your bu
 == Command line interface
 
 Each implementation provides a distribution (zip) with an `asciidoctorj` command, which accepts the options of the `asciidoctor` command.
-The distribution of the JRuby implementation is also available with SDKMAN, Chocolatey and JBang.
+Both distributions are available with SDKMAN, and the one of the JRuby implementation is also available with Chocolatey and JBang.
+On SDKMAN, the JRuby implementation is the default version.
 
  $ sdk install asciidoctorj
  $ asciidoctorj -b pdf README.adoc
+
+To install the Java implementation, specify its version, which ends with `-java` (the versions of the JRuby implementation end with `-jruby`).
+
+ $ sdk install asciidoctorj 4.0.0-java
 
 See {uri-asciidoctorj-docs}/cli/[Command Line Interface].
 

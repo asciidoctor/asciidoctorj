@@ -27,7 +27,7 @@ Both commands are named `asciidoctorj` and accept the options of the `asciidocto
 
 |Installation
 |Distribution (zip), SDKMAN, Chocolatey, JBang
-|Distribution (zip)
+|Distribution (zip), SDKMAN
 |===
 
 The first sections of this page describe the command line interface of the JRuby implementation.
@@ -90,6 +90,17 @@ This will install the binary distribution and set up the PATH automatically.
 
  $ sdk install asciidoctorj
  $ asciidoctorj -b pdf README.adoc
+
+The JRuby implementation is the default version of the `asciidoctorj` candidate, so this command installs it.
+Its versions have the `-jruby` suffix, which you have to add to install a specific version:
+
+[source,subs="+attributes"]
+----
+$ sdk install asciidoctorj {artifact-version}-jruby
+----
+
+NOTE: The versions before 4.0.0 don't have a suffix, e.g. `sdk install asciidoctorj 3.1.0`.
+From 4.0.0, every version has the suffix of its implementation (`-jruby` or `-java`).
 
 ==== Windows
 
@@ -159,6 +170,30 @@ java -jar asciidoctorj-java-cli-{artifact-version}/lib/asciidoctorj-java-cli-{ar
 
 WARNING: The distributions of both implementations provide a command named `asciidoctorj`.
 If you install both, make sure that the one you expect comes first in your `PATH`.
+
+=== Installation with SDKMAN
+
+On Linux and macOS, the distribution can be installed with {url-sdkman}[SDKMAN!].
+Both implementations are versions of the same `asciidoctorj` candidate.
+The versions of the Java implementation end with `-java`, whereas the ones of the JRuby implementation end with `-jruby`.
+Since the JRuby implementation is the default version, you have to specify the version to install the Java implementation:
+
+[source,subs="+attributes"]
+----
+$ sdk install asciidoctorj {artifact-version}-java
+$ asciidoctorj README.adoc
+----
+
+If both implementations are installed, select the one that the `asciidoctorj` command runs with `sdk use` (current shell) or `sdk default` (every shell):
+
+[source,subs="+attributes"]
+----
+$ sdk use asciidoctorj {artifact-version}-java
+$ sdk use asciidoctorj {artifact-version}-jruby
+----
+
+NOTE: `sdk upgrade asciidoctorj` upgrades to the default version, which is the JRuby implementation.
+To upgrade the Java implementation, install its new version, e.g. `sdk install asciidoctorj {artifact-version}-java`.
 
 === Loading extensions and converters
 
