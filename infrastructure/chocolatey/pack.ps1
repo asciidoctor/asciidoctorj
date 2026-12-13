@@ -26,7 +26,7 @@ if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') {
   throw "Invalid version: $Version (expected a version such as 4.0.0 or 4.0.0-alpha.1)"
 }
 if ([int] ($Version -split '\.')[0] -lt 4) {
-  throw "The package of the version $Version must be created from the v3.1.x branch (the distribution is named asciidoctorj-jruby since 4.0.0)"
+  throw "The package of the version $Version must be created from the v3.1.x branch (the distribution is named asciidoctorj-jruby-cli since 4.0.0)"
 }
 
 # 4.0.0-alpha.1 -> 4.0.0-alpha1
@@ -34,8 +34,8 @@ $release, $preRelease = $Version -split '-', 2
 $packageVersion = if ($preRelease) { "$release-$($preRelease.Replace('.', ''))" } else { $release }
 Write-Host "Package version: $packageVersion"
 
-$url = "https://repo1.maven.org/maven2/org/asciidoctor/asciidoctorj-jruby/$Version/asciidoctorj-jruby-$Version-bin.zip"
-$distribution = Join-Path ([System.IO.Path]::GetTempPath()) "asciidoctorj-jruby-$Version-bin.zip"
+$url = "https://repo1.maven.org/maven2/org/asciidoctor/asciidoctorj-jruby-cli/$Version/asciidoctorj-jruby-cli-$Version-bin.zip"
+$distribution = Join-Path ([System.IO.Path]::GetTempPath()) "asciidoctorj-jruby-cli-$Version-bin.zip"
 Write-Host "Downloading $url"
 $ProgressPreference = 'SilentlyContinue'
 Invoke-WebRequest -Uri $url -OutFile $distribution -UseBasicParsing

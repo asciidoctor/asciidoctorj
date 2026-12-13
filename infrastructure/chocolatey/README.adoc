@@ -1,6 +1,6 @@
 = AsciidoctorJ Chocolatey package
 
-This directory contains the files of the https://community.chocolatey.org/packages/asciidoctorj[Chocolatey package] of AsciidoctorJ, which installs the distribution of the JRuby implementation (`asciidoctorj-jruby-x.y.z-bin.zip`) published to Maven Central.
+This directory contains the files of the https://community.chocolatey.org/packages/asciidoctorj[Chocolatey package] of AsciidoctorJ, which installs the distribution of the JRuby implementation (`asciidoctorj-jruby-cli-x.y.z-bin.zip`) published to Maven Central.
 
 `asciidoctorj.nuspec` and the scripts of the `tools` directory are templates.
 The tokens `@VERSION@`, `@PACKAGE_VERSION@` and `@CHECKSUM@` are replaced by `pack.ps1`, which creates the package of a released version in the `build` directory.

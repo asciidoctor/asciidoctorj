@@ -37,7 +37,7 @@ asciidoctorj-jruby-cli::
   Produces the asciidoctorj-jruby-cli jar.
 
 asciidoctorj-jruby-distribution::
-  Produces the distribution zip that provides the standalone `asciidoctorj` command, published with the `bin` classifier of asciidoctorj-jruby.
+  Produces the distribution zip that provides the standalone `asciidoctorj` command, published with the `bin` classifier of asciidoctorj-jruby-cli.
 
 asciidoctorj-jruby-documentation::
   Contains the code examples used for documentation that are specific to the JRuby implementation, and runs the common examples against it.
