@@ -89,7 +89,6 @@ gradle/
   implementation-capability.gradle
   libs.versions.toml
   publish.gradle
-  sdkman.gradle
   signing.gradle
   versioncheck.gradle
 asciidoctorj-*/

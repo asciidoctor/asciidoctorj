@@ -1,9 +1,5 @@
 apply plugin: 'application'
 
-if (project.statusIsRelease && project.hasProperty("sdkman_consumer_key")) {
-    apply from: rootProject.file('gradle/sdkman.gradle')
-}
-
 dependencies {
   implementation(project(':asciidoctorj-jruby-cli')) {
     exclude group: 'org.jruby'
