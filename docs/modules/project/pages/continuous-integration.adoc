@@ -112,6 +112,7 @@ Roll the `== Unreleased` section of `CHANGELOG.adoc` into `== 3.0.2 (<date>)`, t
 . Create the GitHub release, using the output of `npx @bestikk/changelog notes 3.0.2 --release-heading "\{version} (\{date})"` as release notes.
 . Once the distributions are available on Maven Central, publish the new versions to SDKMAN with the State API, using the credentials of the vendor account (`sdkman` in `infrastructure/secrets.yml`).
 The token is valid for 10 minutes.
+As in the Publish to SDKMAN workflow, the SHA-256 checksum is computed from the downloaded distribution, after `unzip -t` checks that it is a valid zip.
 Remove `stable` from the tags for a pre-release.
 +
 [source,shell]
@@ -121,14 +122,21 @@ repository=https://repo1.maven.org/maven2/org/asciidoctor
 token=$(curl -sf -X POST https://state.sdkman.io/login \
   -H 'Content-Type: application/json' \
   -d '{"email":"releases@asciidoctor.org","password":"..."}' | jq -r .token)
-# the JRuby implementation, as the default version
-curl -sf -X POST https://state.sdkman.io/versions \
-  -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
-  -d "{\"candidate\":\"asciidoctorj\",\"version\":\"$version-jruby\",\"platform\":\"UNIVERSAL\",\"url\":\"$repository/asciidoctorj-jruby-cli/$version/asciidoctorj-jruby-cli-$version-bin.zip\",\"tags\":[\"stable\",\"latest\"]}"
-# the Java implementation
-curl -sf -X POST https://state.sdkman.io/versions \
-  -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
-  -d "{\"candidate\":\"asciidoctorj\",\"version\":\"$version-java\",\"platform\":\"UNIVERSAL\",\"url\":\"$repository/asciidoctorj-java-cli/$version/asciidoctorj-java-cli-$version-bin.zip\"}"
+# publish <implementation> [<tags as a JSON array>]
+publish() {
+  artifact="asciidoctorj-$1-cli"
+  url="$repository/$artifact/$version/$artifact-$version-bin.zip"
+  file=$(mktemp)
+  curl -sfL -o "$file" "$url" && unzip -tq "$file" >/dev/null || return 1
+  sha256=$(sha256sum "$file" | cut -d ' ' -f 1)
+  curl -sf -X POST https://state.sdkman.io/versions \
+    -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+    -d "{\"candidate\":\"asciidoctorj\",\"version\":\"$version-$1\",\"platform\":\"UNIVERSAL\",\"url\":\"$url\",\"sha256sum\":\"$sha256\"${2:+,\"tags\":$2}}"
+}
+# the JRuby implementation first, as the default version
+publish jruby '["stable","latest"]'
+# the Java implementation, without a tag
+publish java
 ----
 . Publish the Chocolatey package as described in https://github.com/asciidoctor/asciidoctorj/blob/main/infrastructure/chocolatey/README.adoc[infrastructure/chocolatey/README.adoc].
 . Upgrade the version to the next version by changing the version property in gradle.properties to `version=3.0.3-SNAPSHOT` and the `next-version` attribute in `docs/antora.yml` to `3.0.3-SNAPSHOT`, commit and push the commits and the tag:
