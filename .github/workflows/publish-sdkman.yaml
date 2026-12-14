@@ -26,7 +26,15 @@ jobs:
     environment: release
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Wait for the distributions on Maven Central
+        uses: ./.github/actions/wait-for-maven-central
+        with:
+          version: ${{ inputs.version }}
+          artifacts: 'asciidoctorj-jruby-cli asciidoctorj-java-cli'
+      - name: Compute the checksums of the distributions
         id: distributions
         env:
           VERSION: ${{ inputs.version }}
@@ -36,18 +44,6 @@ jobs:
           for implementation in jruby java; do
             artifact="asciidoctorj-$implementation-cli"
             url="$repository/$artifact/$VERSION/$artifact-$VERSION-bin.zip"
-            available=false
-            for _ in $(seq 120); do
-              if curl -sfI -o /dev/null "$url"; then
-                available=true
-                break
-              fi
-              sleep 30
-            done
-            if [ "$available" != true ]; then
-              echo "::error::$url is still not available"
-              exit 1
-            fi
             # the checksum is computed from a downloaded file which is a valid zip,
             # so that a failed download can never be published as the checksum of the distribution
             file="$RUNNER_TEMP/$artifact-$VERSION-bin.zip"

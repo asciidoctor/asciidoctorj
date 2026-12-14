@@ -29,6 +29,7 @@ on:
     paths:
       - 'infrastructure/chocolatey/**'
       - '.github/workflows/publish-chocolatey.yaml'
+      - '.github/actions/wait-for-maven-central/**'
 
 permissions:
   contents: read
@@ -64,6 +65,12 @@ jobs:
           }
           Write-Host "Packaging AsciidoctorJ $version"
           "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Wait for the distribution on Maven Central
+        if: steps.version.outputs.version
+        uses: ./.github/actions/wait-for-maven-central
+        with:
+          version: ${{ steps.version.outputs.version }}
+          artifacts: 'asciidoctorj-jruby-cli'
       - name: Create the package
         if: steps.version.outputs.version
         env:
