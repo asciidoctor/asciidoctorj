@@ -1,0 +1,54 @@
+name: Wait for Maven Central
+description: Wait until the distribution zips (-bin.zip) of a version are available on repo1.maven.org
+
+inputs:
+  version:
+    description: 'Version of the distributions, e.g. 4.0.0'
+    required: true
+  artifacts:
+    description: 'Artifact ids in the group org.asciidoctor, separated by spaces, e.g. "asciidoctorj-jruby-cli asciidoctorj-java-cli"'
+    required: true
+  attempts:
+    description: 'Maximum number of checks of each distribution'
+    default: '120'
+  interval:
+    description: 'Seconds between two checks (the default values wait 60 minutes at most)'
+    default: '30'
+
+runs:
+  using: composite
+  steps:
+    # bash is also available on the Windows runners, so the same script is used on all runners
+    # when a distribution is already available (e.g. a workflow is started again), the step stops after one request
+    - name: Wait for the distributions on Maven Central
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        ARTIFACTS: ${{ inputs.artifacts }}
+        ATTEMPTS: ${{ inputs.attempts }}
+        INTERVAL: ${{ inputs.interval }}
+      run: |
+        set -euo pipefail
+        if [ -z "$VERSION" ] || [ -z "${ARTIFACTS// /}" ]; then
+          echo "::error::The inputs version and artifacts are required"
+          exit 1
+        fi
+        if [[ ! "$ATTEMPTS" =~ ^[1-9][0-9]*$ ]] || [[ ! "$INTERVAL" =~ ^[0-9]+$ ]]; then
+          echo "::error::The input attempts must be a positive integer and interval must be an integer: '$ATTEMPTS', '$INTERVAL'"
+          exit 1
+        fi
+        repository=https://repo1.maven.org/maven2/org/asciidoctor
+        for artifact in $ARTIFACTS; do
+          url="$repository/$artifact/$VERSION/$artifact-$VERSION-bin.zip"
+          echo "Waiting for $url"
+          attempt=1
+          until curl -sfI -o /dev/null "$url"; do
+            if [ "$attempt" -ge "$ATTEMPTS" ]; then
+              echo "::error::$url is still not available after $ATTEMPTS checks"
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            sleep "$INTERVAL"
+          done
+          echo "$url is available"
+        done
