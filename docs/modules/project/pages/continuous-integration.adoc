@@ -26,14 +26,14 @@ A pre-release, such as `4.0.0-alpha.1`, doesn't change `docs/antora.yml`.
 . publishes the artifacts to Maven Central with `./gradlew publishToSonatype closeAndReleaseSonatypeStagingRepository`
 . creates the GitHub release, using the section of `CHANGELOG.adoc` converted to Markdown by bestikk-changelog as release notes
 . calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-sdkman.yaml[Publish to SDKMAN] workflow, which waits until the distributions of both implementations are available on Maven Central and publishes them to SDKMAN with https://github.com/sdkman/sdkman-release-action[sdkman-release-action], as two versions of the `asciidoctorj` candidate (see <<sdkman>>)
-. calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which creates the Chocolatey package with `infrastructure/chocolatey/pack.ps1`, installs it on a Windows runner to check that `asciidoctorj` runs, and pushes it to the Chocolatey Community Repository
+. calls the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which creates the Chocolatey package of each implementation (`asciidoctorj-jruby` for the JRuby implementation and `asciidoctorj-java` for the Java implementation) with `infrastructure/chocolatey/pack.ps1`, installs it on a Windows runner to check that `asciidoctorj` runs, and pushes it to the Chocolatey Community Repository
 
 The workflow runs in the `release` environment, which provides the following secrets:
 
 * `GPG_KEY_ID`, `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE` to sign the artifacts
 * `OSS_SONATYPE_USERNAME` and `OSS_SONATYPE_PASSWORD` to publish the artifacts to Maven Central
 * `SDKMAN_EMAIL` and `SDKMAN_PASSWORD`, the credentials of the SDKMAN vendor account (`releases@asciidoctor.org`), to publish the release to SDKMAN
-* `CHOCOLATEY_API_KEY`, the API key of the `releases@asciidoctor.org` account, to push the package to the Chocolatey Community Repository
+* `CHOCOLATEY_API_KEY`, the API key of the `releases@asciidoctor.org` account, to push the packages to the Chocolatey Community Repository
 
 The publications to SDKMAN and to Chocolatey run once the release is tagged and published to Maven Central, so the Release workflow can't be run again when one of them fails.
 Instead, the Publish to SDKMAN workflow or the Publish to Chocolatey workflow can be started again by hand from the `main` branch with the released version, without making a new release.
@@ -138,7 +138,7 @@ publish jruby '["stable","latest"]'
 # the Java implementation, without a tag
 publish java
 ----
-. Publish the Chocolatey package as described in https://github.com/asciidoctor/asciidoctorj/blob/main/infrastructure/chocolatey/README.adoc[infrastructure/chocolatey/README.adoc].
+. Publish the Chocolatey packages as described in https://github.com/asciidoctor/asciidoctorj/blob/main/infrastructure/chocolatey/README.adoc[infrastructure/chocolatey/README.adoc].
 . Upgrade the version to the next version by changing the version property in gradle.properties to `version=3.0.3-SNAPSHOT` and the `next-version` attribute in `docs/antora.yml` to `3.0.3-SNAPSHOT`, commit and push the commits and the tag:
 +
 ----

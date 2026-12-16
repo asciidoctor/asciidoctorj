@@ -3,6 +3,11 @@
 $adocjVersion = '@VERSION@'
 $toolsDir     = Split-Path -Parent $MyInvocation.MyCommand.Definition
 
+# both packages provide the asciidoctorj command
+if (Test-Path (Join-Path $env:ChocolateyInstall 'lib\asciidoctorj-java')) {
+  throw 'The package asciidoctorj-java (Java implementation) is installed and provides the asciidoctorj command. Uninstall it first: choco uninstall asciidoctorj-java'
+}
+
 $packageArgs = @{
   packageName   = $env:ChocolateyPackageName
   unzipLocation = $toolsDir
