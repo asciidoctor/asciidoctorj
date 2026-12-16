@@ -47,7 +47,7 @@ public class Html5ConverterTest extends TestHelper {
         var result = convertString("= Document Title\n\ncontent");
         assertXpath("//meta[@name=\"generator\"][@content=\"AsciidoctorJ " + Asciidoctor.VERSION + "\"]", result, 1);
         var manpage = (String) Asciidoctor.convert("= cmd(1)\n:doctype: manpage\n\n== Name\n\ncmd - does things\n",
-                Options.of("backend", "manpage", "standalone", true));
+                Maps.of("backend", "manpage", "standalone", true));
         assertIncludes(manpage, ".\\\" Generator: AsciidoctorJ " + Asciidoctor.VERSION + "\n");
     }
 }

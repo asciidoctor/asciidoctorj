@@ -460,7 +460,7 @@ public class ListsTest extends TestHelper {
                 var colist = last(((List) doc.getBlocks().get(0)).getItems().get(0).getBlocks());
                 assertEquals("colist", colist.getContext());
                 assertNotEquals("source", colist.getStyle());
-                var output = doc.convert(Options.of("standalone", false));
+                var output = doc.convert(Maps.of("standalone", false));
                 assertCss("ul", output, 1);
                 assertCss("ul > li", output, 1);
                 assertCss("ul > li > p", output, 1);
@@ -910,7 +910,7 @@ public class ListsTest extends TestHelper {
                 var refs = doc.getCatalog().getRefs();
                 assertTruthy(refs.containsKey("mount-evans"));
                 assertTruthy(refs.containsKey("grays-peak"));
-                var output = doc.convert(Options.of("standalone", false));
+                var output = doc.convert(Maps.of("standalone", false));
                 assertXpath("(//p)[1]/a[@href=\"#grays-peak\"][text()=\"Grays Peak\"]", output, 1);
                 assertXpath("(//p)[1]/a[@href=\"#mount-evans\"][text()=\"Mount Evans\"]", output, 1);
             }
@@ -931,7 +931,7 @@ public class ListsTest extends TestHelper {
                 var refs = doc.getCatalog().getRefs();
                 assertTruthy(refs.containsKey("step-2"));
                 assertTruthy(refs.containsKey("step-4"));
-                var output = doc.convert(Options.of("standalone", false));
+                var output = doc.convert(Maps.of("standalone", false));
                 assertXpath("(//p)[1]/a[@href=\"#step-2\"][text()=\"Step 2\"]", output, 1);
                 assertXpath("(//p)[1]/a[@href=\"#step-4\"][text()=\"Step 4\"]", output, 1);
             }
@@ -957,7 +957,7 @@ public class ListsTest extends TestHelper {
                 var doc = documentFromString(input);
                 var refs = doc.getCatalog().getRefs();
                 assertTruthy(refs.containsKey("url-mapping"));
-                var output = doc.convert(Options.of("standalone", false));
+                var output = doc.convert(Maps.of("standalone", false));
                 assertXpath("(//p)[1]/a[@href=\"#url-mapping\"][text()=\"url mapping\"]", output, 1);
             }
         }
@@ -2268,7 +2268,7 @@ public class ListsTest extends TestHelper {
                         . item 7
                         . item 8
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook5"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook5"));
                 assertXpath("//orderedlist", output, 1);
                 assertXpath("(//orderedlist)/listitem", output, 2);
                 assertXpath("(//orderedlist)[@startingnumber = \"7\"]", output, 1);
@@ -2744,7 +2744,7 @@ public class ListsTest extends TestHelper {
 
                         last::
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertXpath("//varlistentry", output, 2);
                 assertXpath("(//varlistentry)[1]/term", output, 2);
                 assertXpath("(//varlistentry)[2]/term", output, 1);
@@ -2827,7 +2827,7 @@ public class ListsTest extends TestHelper {
                 var refs = doc.getCatalog().getRefs();
                 assertTruthy(refs.containsKey("mount-evans"));
                 assertTruthy(refs.containsKey("grays-peak"));
-                var output = doc.convert(Options.of("standalone", false));
+                var output = doc.convert(Maps.of("standalone", false));
                 assertXpath("(//p)[1]/a[@href=\"#grays-peak\"][text()=\"Grays Peak\"]", output, 1);
                 assertXpath("(//p)[1]/a[@href=\"#mount-evans\"][text()=\"Mount Evans\"]", output, 1);
                 assertXpath("//dl", output, 1);
@@ -3562,7 +3562,7 @@ public class ListsTest extends TestHelper {
 
                         last::
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertXpath("/glossentry", output, 2);
                 assertXpath("(/glossentry)[1]/glossterm", output, 2);
                 assertXpath("(/glossentry)[2]/glossterm", output, 1);
@@ -3624,7 +3624,7 @@ public class ListsTest extends TestHelper {
                         [labelwidth="25", itemwidth="75"]
                         term:: def
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertCss("informaltable", output, 1);
                 assertCss("informaltable > tgroup", output, 1);
                 assertCss("informaltable > tgroup > colspec", output, 2);
@@ -3673,7 +3673,7 @@ public class ListsTest extends TestHelper {
 
                         last::
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertXpath("//row", output, 2);
                 assertXpath("(//row)[1]/entry", output, 2);
                 assertXpath("((//row)[1]/entry)[1]/simpara", output, 2);
@@ -3693,7 +3693,7 @@ public class ListsTest extends TestHelper {
 
                         second term:: description
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertXpath("/table", output, 1);
                 assertXpath("/table[@tabstyle=\"horizontal\"]", output, 1);
                 assertXpath("/table[@tabstyle=\"horizontal\"]/title[text()=\"Terms\"]", output, 1);
@@ -3741,7 +3741,7 @@ public class ListsTest extends TestHelper {
                         +
                         NOTE: A note about Answer 2.
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertCss("qandaset", output, 1);
                 assertCss("qandaset > qandaentry", output, 2);
                 for (var idx : range(1, 2)) {
@@ -3766,7 +3766,7 @@ public class ListsTest extends TestHelper {
 
                         last question::
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertXpath("//qandaentry", output, 2);
                 assertXpath("(//qandaentry)[1]/question", output, 1);
                 assertXpath("(//qandaentry)[1]/question/simpara", output, 2);
@@ -3807,7 +3807,7 @@ public class ListsTest extends TestHelper {
                           _DocBook - The Definitive Guide_. O'Reilly & Associates. 1999.
                           ISBN 1-56592-580-7.
                         """;
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertCss("bibliodiv", output, 1);
                 assertCss("bibliodiv > bibliomixed", output, 2);
                 assertCss("bibliodiv > bibliomixed > bibliomisc", output, 2);
@@ -3919,14 +3919,14 @@ public class ListsTest extends TestHelper {
                         * [[[TMMM]]] Brooks F. _The Mythical Man-Month_. Addison-Wesley. 1975.
                         * [[[Fowler_1997,1]]] Fowler M. _Analysis Patterns: Reusable Object Models_. Addison-Wesley. 1997.
                         """;
-                var doc = documentFromString(input, Options.of("standalone", false));
+                var doc = documentFromString(input, Maps.of("standalone", false));
                 var tmmmRef = get(doc.getCatalog().getRefs(), "TMMM");
                 assertNotNull(tmmmRef);
                 assertNull(tmmmRef.getReftext());
                 var fowler1997Ref = get(doc.getCatalog().getRefs(), "Fowler_1997");
                 assertNotNull(fowler1997Ref);
                 assertEquals("[1]", fowler1997Ref.getReftext());
-                var result = doc.convert(Options.of("standalone", false));
+                var result = doc.convert(Maps.of("standalone", false));
                 assertXpath("//a[@href=\"#Fowler_1997\"]", result, 1);
                 assertXpath("//a[@href=\"#Fowler_1997\"][text()=\"[1]\"]", result, 1);
                 assertXpath("//a[@id=\"Fowler_1997\"]", result, 1);
@@ -3944,7 +3944,7 @@ public class ListsTest extends TestHelper {
                         [bibliography]
                         * [[[Fowler_1997,1]]] Fowler M. _Analysis Patterns: Reusable Object Models_. Addison-Wesley. 1997.
                         """;
-                var result = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var result = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertIncludes(result, "<anchor xml:id=\"Fowler_1997\" xreflabel=\"[1]\"/>[1] Fowler");
             }
         }
@@ -5223,7 +5223,7 @@ public class ListsTest extends TestHelper {
                     <2> Describe the second line
                     <3> Describe the third line
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//programlisting", output, 1);
             assertXpath("//programlisting//co", output, 3);
             assertXpath("(//programlisting//co)[1][@xml:id=\"CO1-1\"]", output, 1);
@@ -5252,7 +5252,7 @@ public class ListsTest extends TestHelper {
                     <2> Describe the second line
                     <3> Describe the third line
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//programlisting", output, 1);
             assertXpath("//programlisting//co", output, 3);
             assertXpath("(//programlisting//co)[1][@xml:id=\"CO1-1\"]", output, 1);
@@ -5278,7 +5278,7 @@ public class ListsTest extends TestHelper {
                     <1> Import the library
                     <2> Where the magic happens
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//programlisting", output, 1);
             assertXpath("//programlisting//co", output, 3);
             assertXpath("(//programlisting//co)[1][@xml:id=\"CO1-1\"]", output, 1);
@@ -5303,7 +5303,7 @@ public class ListsTest extends TestHelper {
                     <2> Describe the second line
                     <3> Describe the third line
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//programlisting", output, 1);
             assertXpath("//programlisting//co", output, 3);
             assertXpath("(//programlisting//co)[1][@xml:id=\"CO1-1\"]", output, 1);
@@ -5336,7 +5336,7 @@ public class ListsTest extends TestHelper {
                     <2> Describe the second line
                     <3> Describe the third line
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//programlisting", output, 2);
             assertXpath("(//programlisting)[1]//co", output, 1);
             assertXpath("(//programlisting)[1]//co[@xml:id=\"CO1-1\"]", output, 1);
@@ -5368,7 +5368,7 @@ public class ListsTest extends TestHelper {
                     <1> Describe the second line
                     <2> Describe the third line
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//programlisting", output, 2);
             assertXpath("(//programlisting)[1]//co", output, 1);
             assertXpath("(//programlisting)[1]//co[@xml:id=\"CO1-1\"]", output, 1);
@@ -5429,7 +5429,7 @@ public class ListsTest extends TestHelper {
                     +
                     You can write this to file rather than printing to stdout.
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//calloutlist", output, 1);
             assertXpath("//calloutlist/callout", output, 3);
             assertXpath("(//calloutlist/callout)[1]/*", output, 1);
@@ -5449,8 +5449,8 @@ public class ListsTest extends TestHelper {
                     Asciidoctor.convert 'convert me!' \\<2>
                     ----
                     """;
-            for (var attributes : list(Options.of(), Options.of("source-highlighter", "coderay"))) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of(), Maps.of("source-highlighter", "coderay"))) {
+                var output = convertStringToEmbedded(input, Maps.of("attributes", attributes));
                 assertCss("pre b", output, 0);
                 assertIncludes(output, " # &lt;1&gt;");
                 assertIncludes(output, " &lt;2&gt;");
@@ -5636,8 +5636,8 @@ public class ListsTest extends TestHelper {
                     ----
                     <1> Haskell
                     """;
-            for (var attributes : list(Options.of(), Options.of("source-highlighter", "coderay"))) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of(), Maps.of("source-highlighter", "coderay"))) {
+                var output = convertStringToEmbedded(input, Maps.of("attributes", attributes));
                 assertXpath("//b", output, 4);
                 var nodes = xmlnodesAtCss("pre", output);
                 assertEquals("puts 'Hello, world!' # (1)", nodes.get(0).getText());
@@ -5676,8 +5676,8 @@ public class ListsTest extends TestHelper {
                     ----
                     <1> Haskell
                     """;
-            for (var attributes : list(Options.of(), Options.of("source-highlighter", "coderay"))) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", merge(attributes, Options.of("icons", "font"))));
+            for (var attributes : list(Maps.of(), Maps.of("source-highlighter", "coderay"))) {
+                var output = convertStringToEmbedded(input, Maps.of("attributes", merge(attributes, Maps.of("icons", "font"))));
                 assertCss("pre b", output, 4);
                 assertCss("pre i.conum", output, 4);
                 var nodes = xmlnodesAtCss("pre", output);
@@ -5717,7 +5717,7 @@ public class ListsTest extends TestHelper {
                     ----
                     <1> Prints a paragraph with the text "Hello"
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("source-highlighter", "coderay")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("source-highlighter", "coderay")));
             assertXpath("//b", output, 1);
             var nodes = xmlnodesAtCss("pre", output);
             assertEquals("-# (1)\n%p Hello", nodes.get(0).getText());
@@ -5733,7 +5733,7 @@ public class ListsTest extends TestHelper {
                     ----
                     <1> The start of an open block.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("icons", "font")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("icons", "font")));
             assertIncludes(output, "-- <i class=\"conum\"");
         }
 
@@ -5750,7 +5750,7 @@ public class ListsTest extends TestHelper {
                     <1> And so is Ruby
                     <2> But violet is more like purple
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("//literallayout", output, 1);
             assertXpath("//literallayout//co", output, 2);
             assertXpath("(//literallayout//co)[1][@xml:id=\"CO1-1\"]", output, 1);
@@ -5774,7 +5774,7 @@ public class ListsTest extends TestHelper {
                     <2> Describe the second line
                     <3> Describe the third line
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("icons", "")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("icons", "")));
             assertCss(".listingblock code > img", output, 3);
             for (var i : range(1, 3)) {
                 assertXpath(("(/div[@class=\"listingblock\"]//code/img)[" + str(i) + "][@src=\"./images/icons/callouts/" + str(i) + ".png\"][@alt=\"" + str(i) + "\"]"), output, 1);
@@ -5799,7 +5799,7 @@ public class ListsTest extends TestHelper {
                     <2> Describe the second line
                     <3> Describe the third line
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("icons", "font")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("icons", "font")));
             assertCss(".listingblock code > i", output, 3);
             for (var i : range(1, 3)) {
                 assertXpath(("(/div[@class=\"listingblock\"]//code/i)[" + str(i) + "]"), output, 1);
@@ -5855,7 +5855,7 @@ public class ListsTest extends TestHelper {
             assertTruthy(((List) checklist).getItems().get(1).hasAttribute("checkbox"));
             assertTruthy(((List) checklist).getItems().get(1).hasAttribute("checked"));
             assertFalsy(((List) checklist).getItems().get(4).hasAttribute("checkbox"));
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss(".ulist.checklist", output, 1);
             assertXpath(("(/*[@class=\"ulist checklist\"]/ul/li)[1]/p[text()=\"" + str(decodeChar(10063)) + " todo\"]"), output, 1);
             assertXpath(("(/*[@class=\"ulist checklist\"]/ul/li)[2]/p[text()=\"" + str(decodeChar(10003)) + " done\"]"), output, 1);
@@ -5892,7 +5892,7 @@ public class ListsTest extends TestHelper {
                     - [x] done
                     - plain
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("icons", "font")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("icons", "font")));
             assertCss(".ulist.checklist", output, 1);
             assertCss(".ulist.checklist li i.fa-check-square-o", output, 1);
             assertCss(".ulist.checklist li i.fa-square-o", output, 1);
@@ -5913,7 +5913,7 @@ public class ListsTest extends TestHelper {
             var checklist = doc.getBlocks().get(0);
             assertTruthy(checklist.isOption("checklist"));
             assertTruthy(checklist.isOption("interactive"));
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss(".ulist.checklist", output, 1);
             assertCss(".ulist.checklist li input[type=\"checkbox\"]", output, 2);
             assertCss(".ulist.checklist li input[type=\"checkbox\"][disabled]", output, 0);
@@ -6136,7 +6136,7 @@ public class ListsTest extends TestHelper {
                     *** bullet 1.1.1
                     * bullet 2
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             var lists = doc.findBy(AbstractBlock.Selector.any().withContext("ulist"));
             assertEquals(1, lists.get(0).getLineNumber());
             assertEquals(2, lists.get(1).getLineNumber());

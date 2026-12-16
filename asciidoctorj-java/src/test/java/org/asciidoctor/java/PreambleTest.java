@@ -42,7 +42,7 @@ public class PreambleTest extends TestHelper {
 
                 Section content.
                 """;
-        var result = convertString(input, Options.of("backend", "docbook"));
+        var result = convertString(input, Maps.of("backend", "docbook"));
         assertXpath("//preface/title", result, 1);
         var titleNode = xmlnodesAtXpath("//preface/title", result, 1);
         assertEquals("", titleNode.getText());
@@ -62,7 +62,7 @@ public class PreambleTest extends TestHelper {
 
                 Section content.
                 """;
-        var result = convertString(input, Options.of("backend", "docbook"));
+        var result = convertString(input, Maps.of("backend", "docbook"));
         assertXpath("//preface/title[text()=\"Preface\"]", result, 1);
     }
 
@@ -202,7 +202,7 @@ public class PreambleTest extends TestHelper {
                 == Fin
                 """;
         for (var doctype : list("article", "book")) {
-            var output = convertString(input, Options.of("backend", "docbook", "doctype", doctype));
+            var output = convertString(input, Maps.of("backend", "docbook", "doctype", doctype));
             assertXpath("//abstract", output, 1);
             assertXpath(("/" + str(doctype) + "/info/abstract"), output, 1);
         }
@@ -221,7 +221,7 @@ public class PreambleTest extends TestHelper {
 
                 == Fin
                 """;
-        var output = convertString(input, Options.of("backend", "docbook"));
+        var output = convertString(input, Maps.of("backend", "docbook"));
         assertXpath("//abstract", output, 1);
         assertXpath("/article/info/abstract", output, 1);
     }
@@ -241,7 +241,7 @@ public class PreambleTest extends TestHelper {
 
                 == Fin
                 """;
-        var output = convertString(input, Options.of("backend", "docbook"));
+        var output = convertString(input, Maps.of("backend", "docbook"));
         assertXpath("//abstract", output, 1);
         assertXpath("/book/info/abstract", output, 1);
         assertXpath("//preface", output, 0);

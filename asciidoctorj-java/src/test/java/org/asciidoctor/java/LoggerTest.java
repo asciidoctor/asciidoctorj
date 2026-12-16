@@ -254,7 +254,7 @@ public class LoggerTest extends TestHelper {
         @DisplayName("should be able to set logger when invoking load API")
         void shouldBeAbleToSetLoggerWhenInvokingLoadAPI() throws Exception {
             var newLogger = new MemoryLogger();
-            Asciidoctor.load(INPUT, Options.of("logger", newLogger));
+            Asciidoctor.load(INPUT, Maps.of("logger", newLogger));
             assertLoggedTo(newLogger);
         }
 
@@ -262,7 +262,7 @@ public class LoggerTest extends TestHelper {
         @DisplayName("should be able to set logger when invoking load_file API")
         void shouldBeAbleToSetLoggerWhenInvokingLoad_fileAPI(@TempDir Path dir) throws Exception {
             var newLogger = new MemoryLogger();
-            Asciidoctor.loadFile(writeInputFile(dir), Options.of("logger", newLogger));
+            Asciidoctor.loadFile(writeInputFile(dir), Maps.of("logger", newLogger));
             assertLoggedTo(newLogger);
         }
 
@@ -270,7 +270,7 @@ public class LoggerTest extends TestHelper {
         @DisplayName("should be able to set logger when invoking convert API")
         void shouldBeAbleToSetLoggerWhenInvokingConvertAPI() throws Exception {
             var newLogger = new MemoryLogger();
-            Asciidoctor.convert(INPUT, Options.of("logger", newLogger));
+            Asciidoctor.convert(INPUT, Maps.of("logger", newLogger));
             assertLoggedTo(newLogger);
         }
 
@@ -278,7 +278,7 @@ public class LoggerTest extends TestHelper {
         @DisplayName("should be able to set logger when invoking convert_file API")
         void shouldBeAbleToSetLoggerWhenInvokingConvert_fileAPI(@TempDir Path dir) throws Exception {
             var newLogger = new MemoryLogger();
-            Asciidoctor.convertFile(writeInputFile(dir), Options.of("to_file", false, "logger", newLogger));
+            Asciidoctor.convertFile(writeInputFile(dir), Maps.of("to_file", false, "logger", newLogger));
             assertLoggedTo(newLogger);
         }
 
@@ -286,7 +286,7 @@ public class LoggerTest extends TestHelper {
         @DisplayName("should use logger when document loaded with :logger option is parsed later")
         void shouldUseLoggerWhenDocumentLoadedWithLoggerOptionIsParsedLater() throws Exception {
             var newLogger = new MemoryLogger();
-            var doc = Asciidoctor.load(INPUT, Options.of("logger", newLogger, "parse", false));
+            var doc = Asciidoctor.load(INPUT, Maps.of("logger", newLogger, "parse", false));
             assertTrue(newLogger.isEmpty());
             doc.convert();
             assertLoggedTo(newLogger);
@@ -296,7 +296,7 @@ public class LoggerTest extends TestHelper {
         @DisplayName("should be able to disable logging by setting :logger option to a falsy value")
         void shouldBeAbleToDisableLoggingBySettingLoggerOptionToAFalsyValue() throws Exception {
             for (var falsyVal : new Object[] { null, false }) {
-                Asciidoctor.convert(INPUT, Options.of("logger", falsyVal));
+                Asciidoctor.convert(INPUT, Maps.of("logger", falsyVal));
                 assertTrue(globalLogger.isEmpty());
                 assertSame(globalLogger, LoggerManager.getLogger());
             }
@@ -312,7 +312,7 @@ public class LoggerTest extends TestHelper {
                 // NOTE the line number of the warning identifies the conversion
                 var input = "\n".repeat(i) + INPUT;
                 loggers.add(logger);
-                Thread thread = new Thread(() -> Asciidoctor.convert(input, Options.of("logger", logger)));
+                Thread thread = new Thread(() -> Asciidoctor.convert(input, Maps.of("logger", logger)));
                 thread.start();
                 threads.add(thread);
             }

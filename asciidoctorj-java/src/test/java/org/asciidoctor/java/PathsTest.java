@@ -178,7 +178,7 @@ public class PathsTest extends TestHelper {
         @DisplayName("throws exception for illegal path access if recover is false")
         void throwsExceptionForIllegalPathAccessIfRecoverIsFalse() throws Exception {
             assertThrows(SecurityException.class, () -> {
-                resolver.systemPath("../../../../../css", (str(JAIL) + "/assets/stylesheets"), JAIL, Options.of("recover", false));
+                resolver.systemPath("../../../../../css", (str(JAIL) + "/assets/stylesheets"), JAIL, Maps.of("recover", false));
             });
         }
 
@@ -291,10 +291,10 @@ public class PathsTest extends TestHelper {
         @DisplayName("raises security error if start is not contained within jail and recover is disabled")
         void raisesSecurityErrorIfStartIsNotContainedWithinJailAndRecoverIsDisabled() throws Exception {
             assertThrows(SecurityException.class, () -> {
-                resolver.systemPath("images/tiger.png", "/etc", JAIL, Options.of("recover", false));
+                resolver.systemPath("images/tiger.png", "/etc", JAIL, Maps.of("recover", false));
             });
             assertThrows(SecurityException.class, () -> {
-                resolver.systemPath(".", "/etc", JAIL, Options.of("recover", false));
+                resolver.systemPath(".", "/etc", JAIL, Maps.of("recover", false));
             });
         }
 
@@ -455,7 +455,7 @@ public class PathsTest extends TestHelper {
         @DisplayName("should resolve relative path relative to base dir in unsafe mode")
         void shouldResolveRelativePathRelativeToBaseDirInUnsafeMode() throws Exception {
             var baseDir = fixturePath("base");
-            var doc = emptyDocument(Options.of("base_dir", baseDir, "safe", SafeMode.UNSAFE.getLevel()));
+            var doc = emptyDocument(Maps.of("base_dir", baseDir, "safe", SafeMode.UNSAFE.getLevel()));
             var expected = joinPath(baseDir, "images", "tiger.png");
             var actual = doc.normalizeSystemPath("tiger.png", "images");
             assertEquals(expected, actual);
@@ -465,7 +465,7 @@ public class PathsTest extends TestHelper {
         @DisplayName("should resolve absolute path as absolute in unsafe mode")
         void shouldResolveAbsolutePathAsAbsoluteInUnsafeMode() throws Exception {
             var baseDir = fixturePath("base");
-            var doc = emptyDocument(Options.of("base_dir", baseDir, "safe", SafeMode.UNSAFE.getLevel()));
+            var doc = emptyDocument(Maps.of("base_dir", baseDir, "safe", SafeMode.UNSAFE.getLevel()));
             var actual = doc.normalizeSystemPath("tiger.png", "/etc/images");
             assertEquals("/etc/images/tiger.png", actual);
         }

@@ -302,7 +302,7 @@ public class ConverterTest extends TestHelper {
 
                     content
                     """;
-            var doc = documentFromString(input, Options.of("converter", CustomHtmlConverterA.class));
+            var doc = documentFromString(input, Maps.of("converter", CustomHtmlConverterA.class));
             assertInstanceOf(CustomHtmlConverterA.class, doc.getConverter());
             assertEquals("html", get(doc.getAttributes(), "filetype"));
             assertEquals("document", doc.convert());
@@ -320,7 +320,7 @@ public class ConverterTest extends TestHelper {
 
                     content
                     """;
-            var doc = documentFromString(input, Options.of("backend", "text", "converter", CustomTextConverterA.class));
+            var doc = documentFromString(input, Maps.of("backend", "text", "converter", CustomTextConverterA.class));
             assertInstanceOf(CustomTextConverterA.class, doc.getConverter());
             assertEquals("text", get(doc.getAttributes(), "filetype"));
             assertEquals("document", doc.convert());
@@ -339,7 +339,7 @@ public class ConverterTest extends TestHelper {
                     content
                     """;
             var converterFactory = ConverterFactory.custom(Map.of("html5", MyConverterClass.class));
-            var doc = documentFromString(input, Options.of("converter_factory", converterFactory));
+            var doc = documentFromString(input, Maps.of("converter_factory", converterFactory));
             assertInstanceOf(MyConverterClass.class, doc.getConverter());
             assertEquals("html", get(doc.getAttributes(), "filetype"));
             assertEquals("document", doc.convert());
@@ -349,11 +349,11 @@ public class ConverterTest extends TestHelper {
         @DisplayName("should allow converter to set htmlsyntax when basebackend is html")
         void shouldAllowConverterToSetHtmlsyntaxWhenBasebackendIsHtml() throws Exception {
             var input = "image::sunset.jpg[]";
-            var converter = Converter.create("html5", Options.of("htmlsyntax", "xml"));
-            var doc = documentFromString(input, Options.of("converter", converter));
+            var converter = Converter.create("html5", Maps.of("htmlsyntax", "xml"));
+            var doc = documentFromString(input, Maps.of("converter", converter));
             assertEquals(converter, doc.getConverter());
             assertEquals("xml", doc.getAttribute("htmlsyntax"));
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertIncludes(output, "<img src=\"sunset.jpg\" alt=\"sunset\"/>");
         }
 
@@ -368,7 +368,7 @@ public class ConverterTest extends TestHelper {
                 var converters = Converter.getFactory().getConverters();
                 assertEquals(size(convertersBefore) + 1, size(converters));
                 assertEquals(CustomConverterB.class, get(converters, "foobar"));
-                var output = convertString(input, Options.of("backend", "foobar"));
+                var output = convertString(input, Maps.of("backend", "foobar"));
                 assertEquals("foobar content", output);
             } finally {
                 Converter.getFactory().unregisterAll();
@@ -392,7 +392,7 @@ public class ConverterTest extends TestHelper {
             try {
                 assertNull(Converter.forBackend("slides"));
                 Converter.register(SlidesConverter.class, "slides");
-                var doc = documentFromString("content", Options.of("backend", "slides"));
+                var doc = documentFromString("content", Maps.of("backend", "slides"));
                 assertEquals(".html", doc.getOutfilesuffix());
                 var converter = (AbstractConverter) doc.getConverter();
                 var expectedTraits = new BackendTraits.Values("html", "html", "html", ".html");
@@ -429,7 +429,7 @@ public class ConverterTest extends TestHelper {
             try {
                 Converter.register(SimpleHtmlConverter.class, "myhtml");
                 var input = "paragraph";
-                var doc = documentFromString(input, Options.of("backend", "myhtml"));
+                var doc = documentFromString(input, Maps.of("backend", "myhtml"));
                 assertInstanceOf(SimpleHtmlConverter.class, doc.getConverter());
                 assertFalsy(((AbstractConverter) doc.getConverter()).isSupportsTemplates());
                 var output = doc.convert();
@@ -468,7 +468,7 @@ public class ConverterTest extends TestHelper {
                 assertNotEquals(CustomConverterF.class, Converter.forBackend("html5"));
                 var converters = Converter.getFactory().getConverters();
                 assertNull(get(converters, "*"));
-                var output = convertString(input, Options.of("backend", "foobaz"));
+                var output = convertString(input, Maps.of("backend", "foobaz"));
                 assertEquals("foobaz content", output);
             } finally {
                 Converter.getFactory().unregisterAll();
@@ -508,7 +508,7 @@ public class ConverterTest extends TestHelper {
         @Test
         @DisplayName("should allow nil to be registered as converter")
         void shouldAllowNilToBeRegisteredAsConverter() throws Exception {
-            var factory = ConverterFactory.proxy(Options.of("html5", null));
+            var factory = ConverterFactory.proxy(Maps.of("html5", null));
             assertNull(factory.forBackend("html5"));
         }
 
@@ -547,7 +547,7 @@ public class ConverterTest extends TestHelper {
         void shouldWarnWhenConvertMethodForNodeIsMissing() throws Exception {
             try {
                 Converter.register(CustomConverterWithMissingHandlers.class, "fizzbuzz");
-                var doc = documentFromString("word", Options.of("backend", "fizzbuzz"));
+                var doc = documentFromString("word", Maps.of("backend", "fizzbuzz"));
                 try (var logger = usingMemoryLogger()) {
                     assertNull(doc.convert());
                     assertMessage(logger, "WARN", "~missing convert handler for document node in fizzbuzz backend (" + CustomConverterWithMissingHandlers.class.getName() + ")");
@@ -560,7 +560,7 @@ public class ConverterTest extends TestHelper {
         @Test
         @DisplayName("can call read_svg_contents on built-in HTML5 converter; should remove markup prior the root svg element")
         void canCallRead_svg_contentsOnBuiltInHTML5ConverterShouldRemoveMarkupPriorTheRootSvgElement() throws Exception {
-            var doc = documentFromString("image::circle.svg[]", Options.of("base_dir", fixturedir()));
+            var doc = documentFromString("image::circle.svg[]", Maps.of("base_dir", fixturedir()));
             var result = ((org.asciidoctor.java.converter.Html5Converter) doc.getConverter()).readSvgContents(doc.getBlocks().get(0), "circle.svg");
             assertNotNull(result);
             assertTruthy(result.startsWith("<svg"));

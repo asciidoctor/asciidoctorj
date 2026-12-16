@@ -26,7 +26,7 @@ class InvokerTest extends CliTestHelper {
     @Test
     @DisplayName("should allow Options to be passed as first argument of constructor")
     void shouldAllowOptionsToBePassedAsFirstArgumentOfConstructor() {
-        var opts = new org.asciidoctor.cli.Options(Options.of("attributes", Options.of("toc", ""), "doctype", "book", "sourcemap", true));
+        var opts = new org.asciidoctor.cli.Options(Maps.of("attributes", Maps.of("toc", ""), "doctype", "book", "sourcemap", true));
         var invoker = new Invoker(opts);
         assertSame(invoker.getOptions(), opts);
     }
@@ -34,7 +34,7 @@ class InvokerTest extends CliTestHelper {
     @Test
     @DisplayName("should allow options Hash to be passed as first argument of constructor")
     void shouldAllowOptionsHashToBePassedAsFirstArgumentOfConstructor() {
-        var opts = Options.of("attributes", Options.of("toc", ""), "doctype", "book", "sourcemap", true);
+        var opts = Maps.of("attributes", Maps.of("toc", ""), "doctype", "book", "sourcemap", true);
         var invoker = new Invoker(opts);
         var resolvedOpts = invoker.getOptions();
         assertEquals(get(opts, "attributes"), get(resolvedOpts, "attributes"));
@@ -989,7 +989,7 @@ class InvokerTest extends CliTestHelper {
     void shouldForceDefaultExternalEncodingToUTF8() throws IOException, InterruptedException {
         var inputPath = fixturePath("encoding.adoc");
         // NOTE the output is always encoded as UTF-8, regardless of the encoding of the console
-        java.util.List<String> stdoutLines = runCommand(list(asciidoctorCmd(), "-o", "-", "--trace", inputPath, Options.of("env", Options.of("LANG", "US-ASCII"))), out -> out.readLines());
+        java.util.List<String> stdoutLines = runCommand(list(asciidoctorCmd(), "-o", "-", "--trace", inputPath, Maps.of("env", Maps.of("LANG", "US-ASCII"))), out -> out.readLines());
         refuteEmpty(stdoutLines);
         var stdoutStr = join(stdoutLines);
         assertIncludes(stdoutStr, "Codierungen sind verrückt auf älteren Versionen von Ruby");
@@ -1030,7 +1030,7 @@ class InvokerTest extends CliTestHelper {
     @DisplayName("should show timezone as UTC if system TZ is set to UTC")
     void shouldShowTimezoneAsUTCIfSystemTZIsSetToUTC() throws IOException, InterruptedException {
         var inputPath = fixturePath("doctime-localtime.adoc");
-        var output = runCommand(list(asciidoctorCmd(), "-d", "inline", "-o", "-", "-e", inputPath, Options.of("env", Options.of("TZ", "UTC", "SOURCE_DATE_EPOCH", null, "IGNORE_SOURCE_DATE_EPOCH", "1"))), out -> out.read());
+        var output = runCommand(list(asciidoctorCmd(), "-d", "inline", "-o", "-", "-e", inputPath, Maps.of("env", Maps.of("TZ", "UTC", "SOURCE_DATE_EPOCH", null, "IGNORE_SOURCE_DATE_EPOCH", "1"))), out -> out.read());
         var masgn = map(slice(lines(output), -2, 2), (String it) -> Strings.chomp(it));
         var doctime = get(masgn, 0);
         var localtime = get(masgn, 1);
@@ -1045,7 +1045,7 @@ class InvokerTest extends CliTestHelper {
     void shouldShowTimezoneAsOffsetIfSystemTZIsNotSetToUTC() throws IOException, InterruptedException {
         assumeTrue(!isWindows());
         var inputPath = fixturePath("doctime-localtime.adoc");
-        var output = runCommand(list(asciidoctorCmd(), "-d", "inline", "-o", "-", "-e", inputPath, Options.of("env", Options.of("TZ", "EST+5", "SOURCE_DATE_EPOCH", null, "IGNORE_SOURCE_DATE_EPOCH", "1"))), out -> out.read());
+        var output = runCommand(list(asciidoctorCmd(), "-d", "inline", "-o", "-", "-e", inputPath, Maps.of("env", Maps.of("TZ", "EST+5", "SOURCE_DATE_EPOCH", null, "IGNORE_SOURCE_DATE_EPOCH", "1"))), out -> out.read());
         var masgn = map(slice(lines(output), -2, 2), (String it) -> Strings.chomp(it));
         var doctime = get(masgn, 0);
         var localtime = get(masgn, 1);

@@ -35,28 +35,9 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
     }
 
     @Test
-    void shouldConvertUsingOptionsBuilder() {
-        var options = Options.builder()
-                .safe(SafeMode.SAFE)
-                .standalone(false)
-                .attributes(Attributes.builder().attribute("product", "Asciidoctor").sectionNumbers(true).build())
-                .build();
-        var output = (String) Asciidoctor.convert("== Section\n\n{product}", options);
-        assertXpath("//h2[text()=\"1. Section\"]", output, 1);
-        assertXpath("//p[text()=\"Asciidoctor\"]", output, 1);
-    }
-
-    @Test
     void shouldUnsetAttributeUsingFalseFlag() {
-        var options = Options.builder().attributes(Attributes.builder().sectionNumbers(false).build()).build();
-        var doc = Asciidoctor.load("= Title", options);
+        var doc = Asciidoctor.load("= Title", Maps.of("attributes", Maps.of("sectnums", false)));
         assertFalse(doc.hasAttribute("sectnums"));
-    }
-
-    @Test
-    void shouldSetTableOfContentsPlacement() {
-        var attributes = Attributes.builder().tableOfContents(Placement.LEFT).build();
-        assertEquals("left", attributes.map().get("toc"));
     }
 
     @Test
@@ -111,7 +92,7 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
 
                 emoji:[smile]
                 """;
-        var output = (String) Asciidoctor.convert(input, Options.of("extension_registry", registry, "standalone", true));
+        var output = (String) Asciidoctor.convert(input, Maps.of("extension_registry", registry, "standalone", true));
         assertXpath("//p[text()=\"HELLO!\"]", output, 1);
         assertXpath("//p[text()=\"HI?\"]", output, 1);
         assertXpath("//p[text()=\"[smile]\"]", output, 1);
@@ -120,7 +101,7 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
 
     @Test
     void shouldManageSubstitutionsByName() {
-        var block = (Block) Asciidoctor.load("*bold* <tag>", Options.builder().build()).getBlocks().get(0);
+        var block = (Block) Asciidoctor.load("*bold* <tag>", Map.of()).getBlocks().get(0);
         assertEquals(List.of("specialcharacters", "quotes", "attributes", "replacements", "macros", "post_replacements"),
                 block.getSubstitutions());
         assertTrue(block.isSubstitutionEnabled("quotes"));
@@ -187,7 +168,7 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
             reg.inlineMacro(PhraseMacro.class);
             reg.treeprocessor(SigningTreeprocessor.class);
         });
-        var output = (String) Asciidoctor.convert("press kbd2:Enter[]", Options.of("extension_registry", registry));
+        var output = (String) Asciidoctor.convert("press kbd2:Enter[]", Maps.of("extension_registry", registry));
         assertXpath("//kbd[text()=\"Enter\"]", output, 1);
         assertXpath("//p[text()=\"signed\"]", output, 1);
     }
@@ -254,15 +235,15 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
     void shouldConvertToBinaryOutput(@TempDir java.nio.file.Path tmp) throws Exception {
         try {
             org.asciidoctor.java.converter.Converter.register(BinaryConverter.class);
-            var bytes = Asciidoctor.convert("ab", Options.of("backend", "utf16"), byte[].class);
+            var bytes = Asciidoctor.convert("ab", Maps.of("backend", "utf16"), byte[].class);
             assertArrayEquals(new byte[] { 0, 'a', 0, 'b' }, bytes);
             assertArrayEquals(bytes, Asciidoctor.load("ab", Map.of("backend", "utf16")).convert(byte[].class));
             // a binary output is written as is
             var out = tmp.resolve("out.bin");
-            Asciidoctor.convert("ab", Options.of("backend", "utf16", "to_file", out.toString(), "safe", "unsafe"));
+            Asciidoctor.convert("ab", Maps.of("backend", "utf16", "to_file", out.toString(), "safe", "unsafe"));
             assertArrayEquals(bytes, java.nio.file.Files.readAllBytes(out));
             var stream = new java.io.ByteArrayOutputStream();
-            Asciidoctor.convert("ab", Options.of("backend", "utf16", "to_file", stream));
+            Asciidoctor.convert("ab", Maps.of("backend", "utf16", "to_file", stream));
             assertArrayEquals(bytes, stream.toByteArray());
         } finally {
             org.asciidoctor.java.converter.Converter.getFactory().unregisterAll();
@@ -274,10 +255,10 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
         try {
             org.asciidoctor.java.converter.Converter.register(SlidesConverter.class, "slides");
             var input = "= Deck\n\n== One\n\n== Two";
-            var slides = Asciidoctor.convert(input, Options.of("backend", "slides", "standalone", true), Slides.class);
+            var slides = Asciidoctor.convert(input, Maps.of("backend", "slides", "standalone", true), Slides.class);
             assertEquals(List.of("One", "Two"), slides.titles());
             var out = tmp.resolve("deck.txt");
-            Asciidoctor.convert(input, Options.of("backend", "slides", "standalone", true, "to_file", out.toString(), "safe", "unsafe"));
+            Asciidoctor.convert(input, Maps.of("backend", "slides", "standalone", true, "to_file", out.toString(), "safe", "unsafe"));
             assertEquals("One|Two", java.nio.file.Files.readString(out));
         } finally {
             org.asciidoctor.java.converter.Converter.getFactory().unregisterAll();
@@ -291,7 +272,7 @@ public class AsciidoctorJCompatibilityTest extends TestHelper {
                     (node, transform, o) -> new Slides(List.of()), "slides");
             var out = tmp.resolve("deck.txt").toString();
             assertThrows(IllegalStateException.class,
-                    () -> Asciidoctor.convert("text", Options.of("backend", "slides", "to_file", out, "safe", "unsafe")));
+                    () -> Asciidoctor.convert("text", Maps.of("backend", "slides", "to_file", out, "safe", "unsafe")));
         } finally {
             org.asciidoctor.java.converter.Converter.getFactory().unregisterAll();
         }

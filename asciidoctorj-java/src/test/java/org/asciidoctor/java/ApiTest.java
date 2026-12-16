@@ -28,7 +28,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should load input file")
         void shouldLoadInputFile() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var doc = Asciidoctor.load(Path.of(sampleInputPath), Options.of("safe", SafeMode.SAFE.getLevel()));
+            var doc = Asciidoctor.load(Path.of(sampleInputPath), Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals(fileExpandPath(sampleInputPath), doc.getAttribute("docfile"));
             assertEquals(fileExpandPath(fileDirname(sampleInputPath)), doc.getAttribute("docdir"));
@@ -39,7 +39,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should load input file from filename")
         void shouldLoadInputFileFromFilename() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var doc = Asciidoctor.loadFile(sampleInputPath, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var doc = Asciidoctor.loadFile(sampleInputPath, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals(fileExpandPath(sampleInputPath), doc.getAttribute("docfile"));
             assertEquals(fileExpandPath(fileDirname(sampleInputPath)), doc.getAttribute("docdir"));
@@ -50,7 +50,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should load input file from pathname")
         void shouldLoadInputFileFromPathname() throws Exception {
             var sampleInputPath = Path.of(fixturePath("sample.adoc"));
-            var doc = Asciidoctor.loadFile(sampleInputPath, Options.of("safe", "safe"));
+            var doc = Asciidoctor.loadFile(sampleInputPath, Maps.of("safe", "safe"));
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals(Helpers.absolutePath(sampleInputPath), doc.getAttribute("docfile"));
             assertEquals(Helpers.dirname(Helpers.absolutePath(sampleInputPath)), doc.getAttribute("docdir"));
@@ -61,7 +61,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should load input file with alternate file extension")
         void shouldLoadInputFileWithAlternateFileExtension() throws Exception {
             var sampleInputPath = fixturePath("sample-alt-extension.asciidoc");
-            var doc = Asciidoctor.loadFile(sampleInputPath, Options.of("safe", "safe"));
+            var doc = Asciidoctor.loadFile(sampleInputPath, Maps.of("safe", "safe"));
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals(fileExpandPath(sampleInputPath), doc.getAttribute("docfile"));
             assertEquals(fileExpandPath(fileDirname(sampleInputPath)), doc.getAttribute("docdir"));
@@ -82,7 +82,7 @@ public class ApiTest extends TestHelper {
                 // NOTE using a character whose code differs between UTF-8 and IBM437
                 Files.write(tmpInput, new byte[] { (byte) 0x9f, '\n' });
                 var exception = assertThrows(IllegalArgumentException.class, () -> {
-                    Asciidoctor.loadFile(tmpInput.toString(), Options.of("safe", "safe"));
+                    Asciidoctor.loadFile(tmpInput.toString(), Maps.of("safe", "safe"));
                 });
                 var expectedMessage = "Failed to load AsciiDoc document - source is either binary or contains invalid Unicode data";
                 assertInclude(expectedMessage, exception.getMessage());
@@ -95,7 +95,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should not load invalid file")
         void shouldNotLoadInvalidFile() throws Exception {
             var sampleInputPath = fixturePath("hello-asciidoctor.pdf");
-            var exception = assertThrows(IllegalArgumentException.class, () -> Asciidoctor.loadFile(sampleInputPath, Options.of("safe", SafeMode.SAFE.getLevel())));
+            var exception = assertThrows(IllegalArgumentException.class, () -> Asciidoctor.loadFile(sampleInputPath, Maps.of("safe", SafeMode.SAFE.getLevel())));
             var expectedMessage = "Failed to load AsciiDoc document - source is either binary or contains invalid Unicode data";
             assertInclude(expectedMessage, exception.getMessage());
         }
@@ -107,7 +107,7 @@ public class ApiTest extends TestHelper {
             var tmpOutput = tmpInput.toString().replace(".adoc", ".html");
             try {
                 Files.writeString(tmpInput, "ＵＴＦ８\n");
-                Asciidoctor.convertFile(tmpInput.toString(), Options.of("safe", "safe", "attributes", "linkcss !copycss"));
+                Asciidoctor.convertFile(tmpInput.toString(), Maps.of("safe", "safe", "attributes", "linkcss !copycss"));
                 assertPathExists(tmpOutput);
                 var output = readFile(tmpOutput);
                 refuteEmpty(output);
@@ -127,7 +127,7 @@ public class ApiTest extends TestHelper {
 
                     preamble
                     """);
-            var doc = Asciidoctor.load(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var doc = Asciidoctor.load(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertEquals("Document Title", doc.getDoctitle());
             assertFalsy(doc.hasAttribute("docfile"));
             assertEquals(doc.getBaseDir(), doc.getAttribute("docdir"));
@@ -142,7 +142,7 @@ public class ApiTest extends TestHelper {
 
                     preamble
                     """;
-            var doc = Asciidoctor.load(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var doc = Asciidoctor.load(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertEquals("Document Title", doc.getDoctitle());
             assertFalsy(doc.hasAttribute("docfile"));
             assertEquals(doc.getBaseDir(), doc.getAttribute("docdir"));
@@ -157,7 +157,7 @@ public class ApiTest extends TestHelper {
 
                     preamble
                     """;
-            var doc = Asciidoctor.load(lines(input), Options.of("safe", SafeMode.SAFE.getLevel()));
+            var doc = Asciidoctor.load(lines(input), Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertEquals("Document Title", doc.getDoctitle());
             assertFalsy(doc.hasAttribute("docfile"));
             assertEquals(doc.getBaseDir(), doc.getAttribute("docdir"));
@@ -166,7 +166,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should load nil input")
         void shouldLoadNilInput() throws Exception {
-            var doc = Asciidoctor.load(null, Options.of("safe", "safe"));
+            var doc = Asciidoctor.load(null, Maps.of("safe", "safe"));
             assertNotNull(doc);
             assertEmpty(doc.getBlocks());
         }
@@ -175,18 +175,18 @@ public class ApiTest extends TestHelper {
         @DisplayName("should ignore :to_file option if value is truthy but not a string")
         void shouldIgnoreTo_fileOptionIfValueIsTruthyButNotAString() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var doc = Asciidoctor.loadFile(sampleInputPath, Options.of("safe", "safe", "to_file", true));
+            var doc = Asciidoctor.loadFile(sampleInputPath, Maps.of("safe", "safe", "to_file", true));
             assertNotNull(doc);
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals(".html", doc.getAttribute("outfilesuffix"));
-            assertEquals(doc.convert(), Asciidoctor.convertFile(sampleInputPath, Options.of("safe", "safe", "to_file", false)));
+            assertEquals(doc.convert(), Asciidoctor.convertFile(sampleInputPath, Maps.of("safe", "safe", "to_file", false)));
         }
 
         @Test
         @DisplayName("should set outfilesuffix attribute to file extension of value of :to_file option if value is a string")
         void shouldSetOutfilesuffixAttributeToFileExtensionOfValueOfTo_fileOptionIfValueIsAString() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var doc = Asciidoctor.loadFile(sampleInputPath, Options.of("safe", "safe", "to_file", "out.htm"));
+            var doc = Asciidoctor.loadFile(sampleInputPath, Maps.of("safe", "safe", "to_file", "out.htm"));
             assertNotNull(doc);
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals(".htm", doc.getAttribute("outfilesuffix"));
@@ -195,7 +195,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should accept attributes as array")
         void shouldAcceptAttributesAsArray() throws Exception {
-            var doc = Asciidoctor.load("text", Options.of("attributes", list("toc", "sectnums", "source-highlighter=coderay", "idprefix", "idseparator=-")));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", list("toc", "sectnums", "source-highlighter=coderay", "idprefix", "idseparator=-")));
             assertInstanceOf(Map.class, doc.getAttributes());
             assertTruthy(doc.hasAttribute("toc"));
             assertEquals("", doc.getAttribute("toc"));
@@ -212,14 +212,14 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should accept attributes as empty array")
         void shouldAcceptAttributesAsEmptyArray() throws Exception {
-            var doc = Asciidoctor.load("text", Options.of("attributes", new ArrayList<String>()));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", new ArrayList<String>()));
             assertInstanceOf(Map.class, doc.getAttributes());
         }
 
         @Test
         @DisplayName("should accept attributes as string")
         void shouldAcceptAttributesAsString() throws Exception {
-            var doc = Asciidoctor.load("text", Options.of("attributes", "toc sectnums\nsource-highlighter=coderay\nidprefix\nidseparator=-"));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", "toc sectnums\nsource-highlighter=coderay\nidprefix\nidseparator=-"));
             assertInstanceOf(Map.class, doc.getAttributes());
             assertTruthy(doc.hasAttribute("toc"));
             assertEquals("", doc.getAttribute("toc"));
@@ -236,7 +236,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should accept values containing spaces in attributes string")
         void shouldAcceptValuesContainingSpacesInAttributesString() throws Exception {
-            var doc = Asciidoctor.load("text", Options.of("attributes", "idprefix idseparator=-   note-caption=Note\\ to\\\tself toc"));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", "idprefix idseparator=-   note-caption=Note\\ to\\\tself toc"));
             assertInstanceOf(Map.class, doc.getAttributes());
             assertTruthy(doc.hasAttribute("idprefix"));
             assertEquals("", doc.getAttribute("idprefix"));
@@ -249,14 +249,14 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should accept attributes as empty string")
         void shouldAcceptAttributesAsEmptyString() throws Exception {
-            var doc = Asciidoctor.load("text", Options.of("attributes", ""));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", ""));
             assertInstanceOf(Map.class, doc.getAttributes());
         }
 
         @Test
         @DisplayName("should accept attributes as nil")
         void shouldAcceptAttributesAsNil() throws Exception {
-            var doc = Asciidoctor.load("text", Options.of("attributes", null));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", null));
             assertInstanceOf(Map.class, doc.getAttributes());
         }
 
@@ -273,7 +273,7 @@ public class ApiTest extends TestHelper {
                 }
             }
 
-            var doc = Asciidoctor.load("text", Options.of("attributes", new Hashlike()));
+            var doc = Asciidoctor.load("text", Maps.of("attributes", new Hashlike()));
             assertInstanceOf(Map.class, doc.getAttributes());
             assertTruthy(doc.getAttributes().containsKey("toc"));
         }
@@ -282,7 +282,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should not expand value of docdir attribute if specified via API")
         void shouldNotExpandValueOfDocdirAttributeIfSpecifiedViaAPI() throws Exception {
             var docdir = "virtual/directory";
-            var doc = documentFromString("", Options.of("safe", "safe", "attributes", Options.of("docdir", docdir)));
+            var doc = documentFromString("", Maps.of("safe", "safe", "attributes", Maps.of("docdir", docdir)));
             assertEquals(docdir, doc.getAttribute("docdir"));
             assertEquals(docdir, doc.getBaseDir());
         }
@@ -316,7 +316,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should output timestamps by default")
         void shouldOutputTimestampsByDefault() throws Exception {
-            var doc = documentFromString("text", Options.of("backend", "html5", "attributes", null));
+            var doc = documentFromString("text", Maps.of("backend", "html5", "attributes", null));
             var result = doc.convert();
             assertTruthy(doc.hasAttribute("docdate"));
             assertFalsy(doc.hasAttribute("reproducible"));
@@ -326,7 +326,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should not output timestamps if reproducible attribute is set in HTML 5")
         void shouldNotOutputTimestampsIfReproducibleAttributeIsSetInHTML5() throws Exception {
-            var doc = documentFromString("text", Options.of("backend", "html5", "attributes", Options.of("reproducible", "")));
+            var doc = documentFromString("text", Maps.of("backend", "html5", "attributes", Maps.of("reproducible", "")));
             var result = doc.convert();
             assertTruthy(doc.hasAttribute("docdate"));
             assertTruthy(doc.hasAttribute("reproducible"));
@@ -336,7 +336,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should not output meta generator tag in HTML 5 if reproducible attribute is set")
         void shouldNotOutputMetaGeneratorTagInHTML5IfReproducibleAttributeIsSet() throws Exception {
-            var doc = documentFromString("text", Options.of("backend", "html5", "attributes", Options.of("reproducible", "")));
+            var doc = documentFromString("text", Maps.of("backend", "html5", "attributes", Maps.of("reproducible", "")));
             var result = doc.convert();
             assertTruthy(doc.hasAttribute("reproducible"));
             assertXpath("//meta[@name=\"generator\"]", result, 0);
@@ -345,7 +345,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should not output timestamps if reproducible attribute is set in DocBook")
         void shouldNotOutputTimestampsIfReproducibleAttributeIsSetInDocBook() throws Exception {
-            var doc = documentFromString("text", Options.of("backend", "docbook", "attributes", Options.of("reproducible", "")));
+            var doc = documentFromString("text", Maps.of("backend", "docbook", "attributes", Maps.of("reproducible", "")));
             var result = doc.convert();
             assertTruthy(doc.hasAttribute("docdate"));
             assertTruthy(doc.hasAttribute("reproducible"));
@@ -355,7 +355,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should not modify options argument")
         void shouldNotModifyOptionsArgument() throws Exception {
-            var options = Options.of("safe", SafeMode.SAFE.getLevel());
+            var options = Maps.of("safe", SafeMode.SAFE.getLevel());
             var sampleInputPath = fixturePath("sample.adoc");
             var doc = Asciidoctor.loadFile(sampleInputPath, options);
             assertNotSame(options, doc.getOptions());
@@ -364,8 +364,8 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should not modify attributes Hash argument")
         void shouldNotModifyAttributesHashArgument() throws Exception {
-            var attributes = Options.of();
-            var options = Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", attributes);
+            var attributes = Maps.of();
+            var options = Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", attributes);
             var sampleInputPath = fixturePath("sample.adoc");
             var doc = Asciidoctor.loadFile(sampleInputPath, options);
             assertNotSame(attributes, get(doc.getOptions(), "attributes"));
@@ -396,7 +396,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should track file and line information with blocks if sourcemap option is set")
         void shouldTrackFileAndLineInformationWithBlocksIfSourcemapOptionIsSet() throws Exception {
-            var doc = Asciidoctor.loadFile(fixturePath("sample.adoc"), Options.of("sourcemap", true));
+            var doc = Asciidoctor.loadFile(fixturePath("sample.adoc"), Maps.of("sourcemap", true));
             assertNotNull(doc.getSourceLocation());
             assertEquals("sample.adoc", doc.getFile());
             assertEquals(1, doc.getLineNumber());
@@ -446,7 +446,7 @@ public class ApiTest extends TestHelper {
             assertNotNull(listItems.get(2).getSourceLocation());
             assertEquals("sample.adoc", listItems.get(2).getFile());
             assertEquals(30, listItems.get(2).getLineNumber());
-            doc = Asciidoctor.loadFile(fixturePath("main.adoc"), Options.of("sourcemap", true, "safe", "safe"));
+            doc = Asciidoctor.loadFile(fixturePath("main.adoc"), Maps.of("sourcemap", true, "safe", "safe"));
             section1 = doc.getSections().get(0);
             assertEquals("Chapter A", section1.getTitle());
             assertNotNull(section1.getSourceLocation());
@@ -457,7 +457,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("should track file and line information on list items if sourcemap option is set")
         void shouldTrackFileAndLineInformationOnListItemsIfSourcemapOptionIsSet() throws Exception {
-            var doc = Asciidoctor.loadFile(fixturePath("lists.adoc"), Options.of("sourcemap", true));
+            var doc = Asciidoctor.loadFile(fixturePath("lists.adoc"), Maps.of("sourcemap", true));
             var firstSection = doc.getBlocks().get(1);
             var unorderedBasicList = firstSection.getBlocks().get(0);
             assertEquals(11, unorderedBasicList.getLineNumber());
@@ -569,7 +569,7 @@ public class ApiTest extends TestHelper {
 
                     after
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             assertEquals(list(3, 7, 9), map(doc.findBy(AbstractBlock.Selector.any().withContext("paragraph")), it -> send(it, "lineno")));
         }
 
@@ -589,7 +589,7 @@ public class ApiTest extends TestHelper {
                         after
                         """;
                 Compliance.setUnderlineStyleSectionTitles(false);
-                var doc = documentFromString(input, Options.of("sourcemap", true));
+                var doc = documentFromString(input, Maps.of("sourcemap", true));
                 assertEquals(list(3, 6, 9), map(doc.findBy(AbstractBlock.Selector.any().withContext("paragraph")), it -> send(it, "lineno")));
             } finally {
                 Compliance.setUnderlineStyleSectionTitles(true);
@@ -611,7 +611,7 @@ public class ApiTest extends TestHelper {
 
                     after
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             assertEquals(list(3, 6, 10), map(doc.findBy(AbstractBlock.Selector.any().withContext("paragraph")), it -> send(it, "lineno")));
         }
 
@@ -629,7 +629,7 @@ public class ApiTest extends TestHelper {
                     sidebar outside list
                     ****
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             assertEquals(list(5, 8), map(doc.findBy(AbstractBlock.Selector.any().withContext("paragraph")), it -> send(it, "lineno")));
         }
 
@@ -645,14 +645,14 @@ public class ApiTest extends TestHelper {
 
                     == Section B
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             assertEquals(list(1, 3, 7), map(doc.findBy(AbstractBlock.Selector.any().withContext("section")), it -> send(it, "lineno")));
         }
 
         @Test
         @DisplayName("should allow sourcemap option on document to be modified before document is parsed")
         void shouldAllowSourcemapOptionOnDocumentToBeModifiedBeforeDocumentIsParsed() throws Exception {
-            var doc = Asciidoctor.loadFile(fixturePath("sample.adoc"), Options.of("parse", false));
+            var doc = Asciidoctor.loadFile(fixturePath("sample.adoc"), Maps.of("parse", false));
             doc.setSourcemap(true);
             assertFalsy(doc.isParsed());
             doc = doc.parse();
@@ -1169,7 +1169,7 @@ public class ApiTest extends TestHelper {
         void timingsAreRecordedForEachStepWhenLoadAndConvertAreCalledSeparately() throws Exception {
             var sampleInputPath = fixturePath("asciidoc_index.txt");
             var timings = new Timings();
-            Asciidoctor.loadFile(sampleInputPath, Options.of("timings", timings)).convert();
+            Asciidoctor.loadFile(sampleInputPath, Maps.of("timings", timings)).convert();
             assertNotEquals("0.00000", sprintf("%05.5f", timings.getReadParse()));
             assertNotEquals("0.00000", sprintf("%05.5f", timings.getConvert()));
             assertNotEquals(timings.getReadParse(), timings.getTotal());
@@ -1178,7 +1178,7 @@ public class ApiTest extends TestHelper {
         @Test
         @DisplayName("can disable syntax highlighter by setting value to nil in :syntax_highlighters option")
         void canDisableSyntaxHighlighterBySettingValueToNilInSyntax_highlightersOption() throws Exception {
-            var doc = Asciidoctor.load("", Options.of("safe", "safe", "syntax_highlighters", Options.of("coderay", null), "attributes", Options.of("source-highlighter", "coderay")));
+            var doc = Asciidoctor.load("", Maps.of("safe", "safe", "syntax_highlighters", Maps.of("coderay", null), "attributes", Maps.of("source-highlighter", "coderay")));
             assertNull(doc.getSyntaxHighlighter());
         }
 
@@ -1191,8 +1191,8 @@ public class ApiTest extends TestHelper {
                     puts 'Hello, World!'
                     ----
                     """;
-            var syntaxHlFactory = SyntaxHighlighterFactory.custom(Options.of("github", SyntaxHighlighter.forName("html-pipeline")));
-            var doc = Asciidoctor.load(input, Options.of("safe", "safe", "syntax_highlighter_factory", syntaxHlFactory, "attributes", Options.of("source-highlighter", "github")));
+            var syntaxHlFactory = SyntaxHighlighterFactory.custom(Maps.of("github", SyntaxHighlighter.forName("html-pipeline")));
+            var doc = Asciidoctor.load(input, Maps.of("safe", "safe", "syntax_highlighter_factory", syntaxHlFactory, "attributes", Maps.of("source-highlighter", "github")));
             assertNotNull(doc.getSyntaxHighlighter());
             assertInstanceOf(HtmlPipelineAdapter.class, doc.getSyntaxHighlighter());
             assertInclude("<pre lang=\"ruby\"><code>", doc.convert());
@@ -1218,7 +1218,7 @@ public class ApiTest extends TestHelper {
                     return SyntaxHighlighterFactory.getDefault().forName("highlight.js");
                 }
             };
-            var doc = Asciidoctor.load(input, Options.of("safe", "safe", "syntax_highlighter_factory", syntaxHlFactory, "attributes", Options.of("source-highlighter", "coderay")));
+            var doc = Asciidoctor.load(input, Maps.of("safe", "safe", "syntax_highlighter_factory", syntaxHlFactory, "attributes", Maps.of("source-highlighter", "coderay")));
             assertNotNull(doc.getSyntaxHighlighter());
             var output = doc.convert();
             refuteInclude("CodeRay", output);
@@ -1247,7 +1247,7 @@ public class ApiTest extends TestHelper {
         void shouldConvertSourceDocumentToEmbeddedDocumentWhenHeader_footerIsFalse() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
             var sampleOutputPath = fixturePath("sample.html");
-            for (var opts : list(Options.of("header_footer", false), Options.of("header_footer", false, "to_file", sampleOutputPath))) {
+            for (var opts : list(Maps.of("header_footer", false), Maps.of("header_footer", false, "to_file", sampleOutputPath))) {
                 try {
                     Asciidoctor.convertFile(sampleInputPath, opts);
                     assertPathExists(sampleOutputPath);
@@ -1265,7 +1265,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should convert source document to standalone document string when to_file is false and standalone is true")
         void shouldConvertSourceDocumentToStandaloneDocumentStringWhenTo_fileIsFalseAndStandaloneIsTrue() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("standalone", true, "to_file", false));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("standalone", true, "to_file", false));
             refuteEmpty(output);
             assertXpath("/html", output, 1);
             assertXpath("/html/head", output, 1);
@@ -1278,7 +1278,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should convert source document to standalone document string when to_file is false and header_footer is true")
         void shouldConvertSourceDocumentToStandaloneDocumentStringWhenTo_fileIsFalseAndHeader_footerIsTrue() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("header_footer", true, "to_file", false));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("header_footer", true, "to_file", false));
             refuteEmpty(output);
             assertXpath("/html", output, 1);
             assertXpath("/html/head", output, 1);
@@ -1291,7 +1291,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("lines in output should be separated by line feed (universal newline)")
         void linesInOutputShouldBeSeparatedByLineFeedUniversalNewline() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("standalone", true, "to_file", false));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("standalone", true, "to_file", false));
             refuteEmpty(output);
             refuteIncludes(output, "\r");
             var lines = split(output, "\n");
@@ -1302,7 +1302,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should accept attributes as array")
         void shouldAcceptAttributesAsArray2() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("attributes", list("sectnums", "idprefix", "idseparator=-"), "to_file", false));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("attributes", list("sectnums", "idprefix", "idseparator=-"), "to_file", false));
             assertCss("#section-a", output, 1);
         }
 
@@ -1310,7 +1310,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should accept attributes as string")
         void shouldAcceptAttributesAsString2() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("attributes", "sectnums idprefix idseparator=-", "to_file", false));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("attributes", "sectnums idprefix idseparator=-", "to_file", false));
             assertCss("#section-a", output, 1);
         }
 
@@ -1318,7 +1318,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should link to default stylesheet by default when safe mode is SECURE or greater")
         void shouldLinkToDefaultStylesheetByDefaultWhenSafeModeIsSECUREOrGreater() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("standalone", true, "to_file", false));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("standalone", true, "to_file", false));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href^=\"https://fonts.googleapis.com\"]", output, 1);
             assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"./asciidoctor.css\"]", output, 1);
         }
@@ -1331,7 +1331,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = Asciidoctor.convert(input, Options.of("safe", SafeMode.SERVER.getLevel(), "standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "standalone", true));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href^=\"https://fonts.googleapis.com\"]", output, 1);
             assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"./asciidoctor.css\"]", output, 0);
             var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
@@ -1348,7 +1348,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = usingTestWebserver(() -> Asciidoctor.convert(input, Options.of("safe", SafeMode.SERVER.getLevel(), "standalone", true, "attributes", Options.of("allow-uri-read", "", "stylesheet", ("http://" + str(resolveLocalhost()) + ":9876/fixtures/custom.css")))));
+            var output = usingTestWebserver(() -> Asciidoctor.convert(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "standalone", true, "attributes", Maps.of("allow-uri-read", "", "stylesheet", ("http://" + str(resolveLocalhost()) + ":9876/fixtures/custom.css")))));
             var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
             var styles = stylenode.getContent();
             assertNotNull(styles);
@@ -1365,7 +1365,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = Asciidoctor.convert(input, Options.of("standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("standalone", true));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href^=\"https://fonts.googleapis.com\"]", output, 1);
             assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"./asciidoctor.css\"]", output, 1);
         }
@@ -1378,8 +1378,8 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            for (var attrs : list(Options.of("linkcss!", ""), Options.of("linkcss", null), Options.of("linkcss", false))) {
-                var output = Asciidoctor.convert(input, Options.of("standalone", true, "attributes", attrs));
+            for (var attrs : list(Maps.of("linkcss!", ""), Maps.of("linkcss", null), Maps.of("linkcss", false))) {
+                var output = Asciidoctor.convert(input, Maps.of("standalone", true, "attributes", attrs));
                 assertCss("html:root > head > link[rel=\"stylesheet\"][href^=\"https://fonts.googleapis.com\"]", output, 1);
                 assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"./asciidoctor.css\"]", output, 0);
                 var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
@@ -1393,7 +1393,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should embed default stylesheet if safe mode is less than SECURE and linkcss is unset from API")
         void shouldEmbedDefaultStylesheetIfSafeModeIsLessThanSECUREAndLinkcssIsUnsetFromAPI() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("standalone", true, "to_file", false, "safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("linkcss!", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("standalone", true, "to_file", false, "safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("linkcss!", "")));
             assertCss("html:root > head > style", output, 1);
             var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
             var styles = stylenode.getContent();
@@ -1409,7 +1409,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = Asciidoctor.convert(input, Options.of("standalone", true, "attributes", Options.of("stylesheet!", "")));
+            var output = Asciidoctor.convert(input, Maps.of("standalone", true, "attributes", Maps.of("stylesheet!", "")));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href^=\"https://fonts.googleapis.com\"]", output, 0);
             assertCss("html:root > head > link[rel=\"stylesheet\"]", output, 0);
         }
@@ -1422,10 +1422,10 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = Asciidoctor.convert(input, Options.of("standalone", true, "attributes", Options.of("stylesheet", "./custom.css")));
+            var output = Asciidoctor.convert(input, Maps.of("standalone", true, "attributes", Maps.of("stylesheet", "./custom.css")));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href^=\"https://fonts.googleapis.com\"]", output, 0);
             assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"./custom.css\"]", output, 1);
-            output = Asciidoctor.convert(input, Options.of("standalone", true, "attributes", Options.of("stylesheet", "file:///home/username/custom.css")));
+            output = Asciidoctor.convert(input, Maps.of("standalone", true, "attributes", Maps.of("stylesheet", "file:///home/username/custom.css")));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"file:///home/username/custom.css\"]", output, 1);
         }
 
@@ -1437,7 +1437,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = Asciidoctor.convert(input, Options.of("standalone", true, "attributes", Options.of("stylesheet", "custom.css", "stylesdir", "./stylesheets")));
+            var output = Asciidoctor.convert(input, Maps.of("standalone", true, "attributes", Maps.of("stylesheet", "custom.css", "stylesdir", "./stylesheets")));
             assertCss("html:root > head > link[rel=\"stylesheet\"][href=\"./stylesheets/custom.css\"]", output, 1);
         }
 
@@ -1445,7 +1445,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should resolve custom stylesheet to embed relative to stylesdir")
         void shouldResolveCustomStylesheetToEmbedRelativeToStylesdir() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("standalone", true, "safe", SafeMode.SAFE.getLevel(), "to_file", false, "attributes", Options.of("stylesheet", "custom.css", "stylesdir", "./stylesheets", "linkcss!", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("standalone", true, "safe", SafeMode.SAFE.getLevel(), "to_file", false, "attributes", Maps.of("stylesheet", "custom.css", "stylesdir", "./stylesheets", "linkcss!", "")));
             var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
             var styles = stylenode.getContent();
             assertNotNull(styles);
@@ -1460,7 +1460,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = usingTestWebserver(() -> Asciidoctor.convert(input, Options.of("safe", SafeMode.SERVER.getLevel(), "standalone", true, "attributes", Options.of("allow-uri-read", "", "stylesheet", ("http://" + str(resolveLocalhost()) + ":9876/fixtures/custom.css")))));
+            var output = usingTestWebserver(() -> Asciidoctor.convert(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "standalone", true, "attributes", Maps.of("allow-uri-read", "", "stylesheet", ("http://" + str(resolveLocalhost()) + ":9876/fixtures/custom.css")))));
             var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
             var styles = stylenode.getContent();
             assertNotNull(styles);
@@ -1482,7 +1482,7 @@ public class ApiTest extends TestHelper {
 
                     text
                     """;
-            var output = usingTestWebserver(() -> Asciidoctor.convert(input, Options.of("safe", SafeMode.SERVER.getLevel(), "standalone", true, "attributes", Options.of("allow-uri-read", "", "stylesdir", ("http://" + str(resolveLocalhost()) + ":9876/fixtures"), "stylesheet", "custom.css"))));
+            var output = usingTestWebserver(() -> Asciidoctor.convert(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "standalone", true, "attributes", Maps.of("allow-uri-read", "", "stylesdir", ("http://" + str(resolveLocalhost()) + ":9876/fixtures"), "stylesheet", "custom.css"))));
             var stylenode = xmlnodesAtCss("html:root > head > style", output, 1);
             var styles = stylenode.getContent();
             assertNotNull(styles);
@@ -1498,7 +1498,7 @@ public class ApiTest extends TestHelper {
                 var sampleInputPath = fixturePath("sample.adoc");
                 var sampleOutputPath = joinPath(outputDir, "sample.html");
                 var customStylesheetOutputPath = joinPath(outputDir, "stylesheets", "custom.css");
-                Asciidoctor.convertFile(sampleInputPath, Options.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Options.of("stylesheet", "stylesheets/custom.css", "linkcss", "", "copycss", "")));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Maps.of("stylesheet", "stylesheets/custom.css", "linkcss", "", "copycss", "")));
                 assertPathExists(sampleOutputPath);
                 assertPathExists(customStylesheetOutputPath);
                 var output = readFile(sampleOutputPath);
@@ -1517,7 +1517,7 @@ public class ApiTest extends TestHelper {
                 var sampleInputPath = fixturePath("sample.adoc");
                 var sampleOutputPath = joinPath(outputDir, "sample.html");
                 var customStylesheetOutputPath = joinPath(outputDir, "custom.css");
-                Asciidoctor.convertFile(sampleInputPath, Options.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Options.of("stylesheet", "custom.css", "linkcss", true, "copycss", true)));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Maps.of("stylesheet", "custom.css", "linkcss", true, "copycss", true)));
                 assertPathExists(sampleOutputPath);
                 assertPathExists(customStylesheetOutputPath);
                 var output = readFile(sampleOutputPath);
@@ -1536,7 +1536,7 @@ public class ApiTest extends TestHelper {
                 var sampleInputPath = fixturePath("sample.adoc");
                 var sampleOutputPath = joinPath(outputDir, "sample.html");
                 var customStylesheetOutputPath = joinPath(outputDir, "styles.css");
-                Asciidoctor.convertFile(sampleInputPath, Options.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Options.of("stylesheet", "styles.css", "linkcss", true, "copycss", "custom.css")));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Maps.of("stylesheet", "styles.css", "linkcss", true, "copycss", "custom.css")));
                 assertPathExists(sampleOutputPath);
                 assertPathExists(customStylesheetOutputPath);
                 var output = readFile(sampleOutputPath);
@@ -1556,7 +1556,7 @@ public class ApiTest extends TestHelper {
                 var sampleOutputPath = joinPath(outputDir, "sample.html");
                 var customStylesheetSrcPath = Path.of(fixturePath("custom.css"));
                 var customStylesheetOutputPath = joinPath(outputDir, "styles.css");
-                Asciidoctor.convertFile(sampleInputPath, Options.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Options.of("stylesheet", "styles.css", "linkcss", true, "copycss", customStylesheetSrcPath)));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("safe", "safe", "to_dir", outputDir, "mkdirs", true, "attributes", Maps.of("stylesheet", "styles.css", "linkcss", true, "copycss", customStylesheetSrcPath)));
                 assertPathExists(sampleOutputPath);
                 assertPathExists(customStylesheetOutputPath);
                 var output = readFile(sampleOutputPath);
@@ -1599,7 +1599,7 @@ public class ApiTest extends TestHelper {
             var sampleInputPath = Path.of(fixturePath("sample.adoc"));
             var sampleOutputPath = Path.of(fixturePath("sample.html"));
             try {
-                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Options.of("safe", "safe"));
+                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Maps.of("safe", "safe"));
                 assertEquals(Helpers.absolutePath(sampleOutputPath), doc.getAttribute("outfile"));
                 assertTruthy(Files.isRegularFile(sampleOutputPath));
                 var output = Files.readString(sampleOutputPath);
@@ -1620,7 +1620,7 @@ public class ApiTest extends TestHelper {
             var sampleInputPath = fixturePath("sample.adoc");
             var sampleOutputPath = fixturePath("result.html");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", sampleOutputPath));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", sampleOutputPath));
                 assertPathExists(sampleOutputPath);
                 var output = readFile(sampleOutputPath);
                 refuteEmpty(output);
@@ -1641,7 +1641,7 @@ public class ApiTest extends TestHelper {
             var sampleOutputPath = fixturePath("result.html");
             var fixtureDir = fixturePath("");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", "result.html", "base_dir", fixtureDir));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", "result.html", "base_dir", fixtureDir));
                 assertPathExists(sampleOutputPath);
                 var output = readFile(sampleOutputPath);
                 refuteEmpty(output);
@@ -1683,7 +1683,7 @@ public class ApiTest extends TestHelper {
                 // NOTE like a Ruby Tempfile, use a posix path
                 var sampleOutputPath = Helpers.posixify(sampleOutputFile.toString());
                 var sampleOutputDir = fileDirname(sampleOutputPath);
-                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", sampleOutputPath, "to_dir", sampleOutputDir, "safe", "unsafe"));
+                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", sampleOutputPath, "to_dir", sampleOutputDir, "safe", "unsafe"));
                 assertPathExists(sampleOutputPath);
                 assertEquals(sampleOutputPath, get(doc.getOptions(), "to_file"));
                 assertEquals(sampleOutputDir, get(doc.getOptions(), "to_dir"));
@@ -1698,7 +1698,7 @@ public class ApiTest extends TestHelper {
             var sampleInputPath = fixturePath("sample.adoc");
             var sampleOutputPath = fixturePath("result.html");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", sampleOutputPath, "in_place", true));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", sampleOutputPath, "in_place", true));
                 assertPathExists(sampleOutputPath);
             } finally {
                 if (fileExists(sampleOutputPath)) {
@@ -1713,7 +1713,7 @@ public class ApiTest extends TestHelper {
             var sampleInputPath = fixturePath("sample.adoc");
             var sampleOutputPath = fixturePath("sample.html");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_dir", fileDirname(sampleOutputPath), "in_place", true));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_dir", fileDirname(sampleOutputPath), "in_place", true));
                 assertPathExists(sampleOutputPath);
             } finally {
                 if (fileExists(sampleOutputPath)) {
@@ -1728,7 +1728,7 @@ public class ApiTest extends TestHelper {
             var sampleInput = "{outfilesuffix}";
             var sampleOutputPath = fixturePath("result.htm");
             try {
-                Asciidoctor.convert(sampleInput, Options.of("to_file", sampleOutputPath));
+                Asciidoctor.convert(sampleInput, Maps.of("to_file", sampleOutputPath));
                 assertPathExists(sampleOutputPath);
                 var output = readFile(sampleOutputPath);
                 refuteEmpty(output);
@@ -1744,7 +1744,7 @@ public class ApiTest extends TestHelper {
             var sampleInputPath = fixturePath("sample.adoc");
             var sampleOutputPath = fixturePath("sample.htm");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_dir", fileDirname(sampleInputPath), "attributes", Options.of("outfilesuffix", ".htm@")));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_dir", fileDirname(sampleInputPath), "attributes", Maps.of("outfilesuffix", ".htm@")));
                 assertPathExists(sampleOutputPath);
             } finally {
                 removeFile(sampleOutputPath);
@@ -1761,7 +1761,7 @@ public class ApiTest extends TestHelper {
             }
             var sampleOutputPath = joinPath(outputDir, "sample.html");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_dir", outputDir));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_dir", outputDir));
                 assertPathExists(sampleOutputPath);
             } finally {
                 if (fileExists(sampleOutputPath)) {
@@ -1778,7 +1778,7 @@ public class ApiTest extends TestHelper {
             var outputDir = joinPath(joinPath(fileDirname(sampleInputPath), "test_output"), "subdir");
             var sampleOutputPath = joinPath(outputDir, "sample.html");
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_dir", outputDir, "mkdirs", true));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_dir", outputDir, "mkdirs", true));
                 assertPathExists(sampleOutputPath);
             } finally {
                 if (fileExists(sampleOutputPath)) {
@@ -1794,7 +1794,7 @@ public class ApiTest extends TestHelper {
         void shouldRaiseExceptionIfAnAttemptIsMadeToOverwriteInputFile() throws Exception {
             var sampleInputPath = fixturePath("sample.adoc");
             assertThrows(AsciidoctorException.class, () -> {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("attributes", Options.of("outfilesuffix", ".adoc")));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("attributes", Maps.of("outfilesuffix", ".adoc")));
             });
         }
 
@@ -1810,7 +1810,7 @@ public class ApiTest extends TestHelper {
             }
             var sampleOutputPath = joinPath(baseDir, sampleRelOutputPath);
             try {
-                Asciidoctor.convertFile(sampleInputPath, Options.of("to_dir", baseDir, "to_file", sampleRelOutputPath));
+                Asciidoctor.convertFile(sampleInputPath, Maps.of("to_dir", baseDir, "to_file", sampleRelOutputPath));
                 assertPathExists(sampleOutputPath);
             } finally {
                 if (fileExists(sampleOutputPath)) {
@@ -1824,7 +1824,7 @@ public class ApiTest extends TestHelper {
         @DisplayName("should not modify options argument")
         void shouldNotModifyOptionsArgument2() throws Exception {
             var output = new StringWriter();
-            var options = Options.of("safe", SafeMode.SAFE.getLevel(), "to_file", output);
+            var options = Maps.of("safe", SafeMode.SAFE.getLevel(), "to_file", output);
             var sampleInputPath = fixturePath("sample.adoc");
             var doc = (Document) Asciidoctor.convertFile(sampleInputPath, options);
             assertNotSame(options, doc.getOptions());
@@ -1836,7 +1836,7 @@ public class ApiTest extends TestHelper {
             var sampleInputPath = fixturePath("basic.adoc");
             var sampleOutputPath = fixturePath("basic.html");
             try {
-                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", sampleOutputPath));
+                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", sampleOutputPath));
                 assertEquals(fileDirname(sampleOutputPath), get(doc.getOptions(), "to_dir"));
             } finally {
                 removeFile(sampleOutputPath);
@@ -1852,7 +1852,7 @@ public class ApiTest extends TestHelper {
             var fixtureParentPath = fileDirname(fixtureBasePath);
             var sampleOutputRelpath = joinPath("fixtures", "basic.html");
             try {
-                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Options.of("to_dir", fixtureParentPath, "to_file", sampleOutputRelpath));
+                var doc = (Document) Asciidoctor.convertFile(sampleInputPath, Maps.of("to_dir", fixtureParentPath, "to_file", sampleOutputRelpath));
                 assertEquals(fixtureBasePath, get(doc.getOptions(), "to_dir"));
             } finally {
                 removeFile(sampleOutputPath);
@@ -1864,7 +1864,7 @@ public class ApiTest extends TestHelper {
         void timingsAreRecordedForEachStep() throws Exception {
             var sampleInputPath = fixturePath("asciidoc_index.txt");
             var timings = new Timings();
-            Asciidoctor.convertFile(sampleInputPath, Options.of("timings", timings, "to_file", false));
+            Asciidoctor.convertFile(sampleInputPath, Maps.of("timings", timings, "to_file", false));
             assertNotEquals("0.00000", sprintf("%05.5f", timings.getReadParse()));
             assertNotEquals("0.00000", sprintf("%05.5f", timings.getConvert()));
             assertNotEquals(timings.getReadParse(), timings.getTotal());
@@ -1895,7 +1895,7 @@ public class ApiTest extends TestHelper {
                     puts 'Hello, World!'
                     ----
                     """;
-            var output = Asciidoctor.convert(input, Options.of("safe", "safe", "syntax_highlighters", Options.of("coderay", (SyntaxHighlighter.Constructor) CustomSyntaxHighlighter::new), "attributes", Options.of("source-highlighter", "coderay")));
+            var output = Asciidoctor.convert(input, Maps.of("safe", "safe", "syntax_highlighters", Maps.of("coderay", (SyntaxHighlighter.Constructor) CustomSyntaxHighlighter::new), "attributes", Maps.of("source-highlighter", "coderay")));
             assertCss("pre.highlight > code[data-lang=\"ruby\"]", output, 1);
             assertXpath("//pre[@class=\"coderay highlight\"]/code[text()=\"highlighted\"]", output, 1);
         }

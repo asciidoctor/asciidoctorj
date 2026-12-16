@@ -29,7 +29,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                 puts 'Hello, World!'
                 ----
                 """;
-        var doc = documentFromString(input, Options.of("safe", "safe", "backend", "docbook", "parse", true));
+        var doc = documentFromString(input, Maps.of("safe", "safe", "backend", "docbook", "parse", true));
         assertFalsy(doc.isBasebackend("html"));
         assertNull(doc.getSyntaxHighlighter());
     }
@@ -43,7 +43,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                 puts 'Hello, World!'
                 ----
                 """;
-        var doc = documentFromString(input, Options.of("safe", "safe", "parse", true));
+        var doc = documentFromString(input, Maps.of("safe", "safe", "parse", true));
         assertNull(doc.getSyntaxHighlighter());
     }
 
@@ -58,7 +58,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                 puts 'Hello, World!'
                 ----
                 """;
-        var doc = documentFromString(input, Options.of("safe", "safe", "parse", true));
+        var doc = documentFromString(input, Maps.of("safe", "safe", "parse", true));
         assertNull(doc.getSyntaxHighlighter());
     }
 
@@ -66,7 +66,7 @@ public class SyntaxHighlighterTest extends TestHelper {
     @DisplayName("should not allow document to enable syntax highlighter if safe mode is at least SERVER")
     void shouldNotAllowDocumentToEnableSyntaxHighlighterIfSafeModeIsAtLeastSERVER() throws Exception {
         var input = ":source-highlighter: coderay";
-        var doc = documentFromString(input, Options.of("safe", SafeMode.SERVER.getLevel(), "parse", true));
+        var doc = documentFromString(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "parse", true));
         assertNull(get(doc.getAttributes(), "source-highlighter"));
         assertNull(doc.getSyntaxHighlighter());
     }
@@ -98,12 +98,12 @@ public class SyntaxHighlighterTest extends TestHelper {
                 puts 'Hello, World!'
                 ----
                 """;
-        var doc = documentFromString(input, Options.of("attributes", Options.of("source-highlighter", "unavailable")));
+        var doc = documentFromString(input, Maps.of("attributes", Maps.of("source-highlighter", "unavailable")));
         var output = doc.convert();
         assertCss("pre.highlight > code.language-ruby", output, 1);
         var sourceBlock = (Block) doc.findBy(filter(candidate -> Objects.equals(candidate.getStyle(), "source"))).get(0);
         assertThrows(UnsupportedOperationException.class, () -> {
-            doc.getSyntaxHighlighter().highlight(sourceBlock, sourceBlock.getSource(), sourceBlock.getStringAttribute("language"), Options.of());
+            doc.getSyntaxHighlighter().highlight(sourceBlock, sourceBlock.getSource(), sourceBlock.getStringAttribute("language"), Maps.of());
         });
     }
 
@@ -164,7 +164,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                 puts 'Hello, World!'
                 ----
                 """;
-        var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+        var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
         assertCss("pre.highlight", output, 1);
         assertCss("pre.highlight > code.language-ruby", output, 1);
         assertCss("pre.highlight > code.language-ruby[data-lang=\"ruby\"]", output, 1);
@@ -181,7 +181,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                 puts 'Hello, World!'
                 ----
                 """;
-        var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+        var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
         assertCss("pre.highlight", output, 1);
         assertCss("pre.highlight > code.language-ruby", output, 1);
         assertCss("pre.highlight > code.language-ruby[data-lang=\"ruby\"]", output, 1);
@@ -218,7 +218,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                 }
                 ----
                 """;
-        var output = convertStringToEmbedded(input, Options.of("backend", "docbook", "safe", SafeMode.SAFE.getLevel()));
+        var output = convertStringToEmbedded(input, Maps.of("backend", "docbook", "safe", SafeMode.SAFE.getLevel()));
         assertCss("programlisting[startinglinenumber]", output, 1);
         assertCss("programlisting[startinglinenumber=\"3\"]", output, 1);
     }
@@ -237,7 +237,7 @@ public class SyntaxHighlighterTest extends TestHelper {
 
                 {source-language}
                 """;
-        assertEquals("ruby", convertInlineString(input, Options.of("attributes", Options.of("compat-mode", ""))));
+        assertEquals("ruby", convertInlineString(input, Maps.of("attributes", Maps.of("compat-mode", ""))));
         input = """
                 :language: ruby
 
@@ -267,7 +267,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     puts 'Hello, World!'
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe"));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe"));
             assertIncludes(output, "<code class=\"language-ruby hljs\" data-lang=\"ruby\">");
         }
 
@@ -282,7 +282,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     <p>Highlight me!</p>
                     ----
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss("pre.highlightjs.highlight", output, 1);
             assertCss("pre.highlightjs.highlight > code.language-html.hljs[data-lang=\"html\"]", output, 1);
             assertIncludes(output, "&lt;p&gt;Highlight me!&lt;/p&gt;");
@@ -305,7 +305,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     three
                     ----
                     """;
-            var output = convertString(input, Options.of("safe", "safe"));
+            var output = convertString(input, Maps.of("safe", "safe"));
             assertCss("code.language-none", output, 1);
         }
 
@@ -320,7 +320,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     puts "hi"
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe"));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe"));
             assertCss("pre.highlightjs", output, 1);
             assertCss("pre.highlight", output, 0);
         }
@@ -337,7 +337,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     key: value
                     ----
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss("#footer ~ script[src*=\"languages/yaml.min.js\"]", output, 1);
             assertCss("#footer ~ script[src*=\"languages/scilab.min.js\"]", output, 1);
         }
@@ -356,7 +356,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     puts "foo"
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("source-highlighter", "prettify")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("source-highlighter", "prettify")));
             assertCss("pre[class=\"prettyprint highlight\"]", output, 1);
             assertCss("pre > code[data-lang=\"ruby\"]", output, 1);
         }
@@ -370,7 +370,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     puts "foo"
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("source-highlighter", "prettify")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("source-highlighter", "prettify")));
             assertCss("pre[class=\"prettyprint highlight linenums:5\"]", output, 1);
             assertCss("pre > code[data-lang=\"ruby\"]", output, 1);
         }
@@ -395,7 +395,7 @@ public class SyntaxHighlighterTest extends TestHelper {
                     puts HTML::Pipeline.new(filters, {}).call(input)[:output]
                     ----
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("source-highlighter", "html-pipeline")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("source-highlighter", "html-pipeline")));
             assertCss("pre[lang=\"ruby\"]", output, 1);
             assertCss("pre[lang=\"ruby\"] > code", output, 1);
             assertCss("pre[class]", output, 0);

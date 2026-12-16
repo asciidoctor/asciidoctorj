@@ -429,6 +429,40 @@ public final class Asciidoctor {
     }
 
     /**
+     * Resolves the value of the attributes option as a mutable Map.
+     *
+     * <p>The attributes may be specified as a Map, a List of key=value Strings or a String of space-separated key=value
+     * pairs (where spaces in values may be escaped with a backslash).
+     *
+     * @param attrs the value of the attributes option
+     * @return a new mutable Map of attributes
+     */
+    public static Map<String, Object> resolveAttributes(Object attrs) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (attrs == null) {
+            return result;
+        } else if (attrs instanceof Map<?, ?> map) {
+            map.forEach((key, value) -> result.put(String.valueOf(key), value));
+        } else if (attrs instanceof List<?> list) {
+            for (Object entry : list) {
+                String[] parts = Strings.partition(String.valueOf(entry), "=");
+                result.put(parts[0], parts[2]);
+            }
+        } else if (attrs instanceof String str) {
+            // condense and convert non-escaped spaces to null, unescape escaped spaces, then split on null
+            String normalized = Rx.gsub(Rx.SPACE_DELIMITER_RX, str, m -> m.group(1) + Asciidoctor.NULL);
+            normalized = Rx.gsub(Rx.ESCAPED_SPACE_RX, normalized, m -> m.group(1));
+            for (String entry : Strings.split(normalized, Asciidoctor.NULL)) {
+                String[] parts = Strings.partition(entry, "=");
+                result.put(parts[0], parts[2]);
+            }
+        } else {
+            throw new IllegalArgumentException("illegal type for attributes option: " + attrs.getClass());
+        }
+        return result;
+    }
+
+    /**
      * Resolves the stem type for the specified stem attribute value (e.g., tex resolves to latexmath).
      *
      * @param value the value of the stem attribute (may be null)
@@ -472,7 +506,7 @@ public final class Asciidoctor {
                 timings.start("read");
             }
 
-            attrs = Options.resolveAttributes(options.get("attributes"));
+            attrs = resolveAttributes(options.get("attributes"));
 
             Object source;
             if (input instanceof Path path) {
@@ -541,15 +575,6 @@ public final class Asciidoctor {
         }
     }
 
-    /**
-     * Parse the AsciiDoc source input into a {@link Document} using the specified {@link Options}.
-     *
-     * @see #load(Object, Map)
-     */
-    public static Document load(Object input, Options options) {
-        return load(input, options.map());
-    }
-
     public static Document load(Object input) {
         return load(input, Map.of());
     }
@@ -597,14 +622,6 @@ public final class Asciidoctor {
 
     public static Document loadFile(Path file, Map<String, Object> options) {
         return load(file, options);
-    }
-
-    public static Document loadFile(String filename, Options options) {
-        return loadFile(filename, options.map());
-    }
-
-    public static Document loadFile(Path file, Options options) {
-        return loadFile(file, options.map());
     }
 
     public static Document loadFile(String filename) {
@@ -830,15 +847,6 @@ public final class Asciidoctor {
     }
 
     /**
-     * Convert the AsciiDoc source input using the specified {@link Options}.
-     *
-     * @see #convert(Object, Map)
-     */
-    public static Object convert(Object input, Options options) {
-        return convert(input, options.map());
-    }
-
-    /**
      * Convert the AsciiDoc source input, expecting an output of the specified type (when the output is not written to a
      * file), e.g., {@code byte[].class} for a converter that produces a binary format.
      *
@@ -847,10 +855,6 @@ public final class Asciidoctor {
      */
     public static <T> T convert(Object input, Map<String, Object> options, Class<T> outputType) {
         return outputType.cast(convert(input, options));
-    }
-
-    public static <T> T convert(Object input, Options options, Class<T> outputType) {
-        return convert(input, options.map(), outputType);
     }
 
     public static Object convert(Object input) {
@@ -871,14 +875,6 @@ public final class Asciidoctor {
 
     public static Object convertFile(Path file, Map<String, Object> options) {
         return convert(file, options);
-    }
-
-    public static Object convertFile(String filename, Options options) {
-        return convertFile(filename, options.map());
-    }
-
-    public static Object convertFile(Path file, Options options) {
-        return convertFile(file, options.map());
     }
 
     public static Object convertFile(String filename) {

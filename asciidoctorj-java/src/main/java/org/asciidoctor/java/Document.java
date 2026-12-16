@@ -438,7 +438,7 @@ public class Document extends AbstractBlock {
             attributeOverrides = attrOverrides = new LinkedHashMap<>();
             Object attributesOpt = options.get("attributes");
             Map<String, Object> attributesOptMap = attributesOpt instanceof Map<?, ?>
-                    ? (Map<String, Object>) attributesOpt : Options.resolveAttributes(attributesOpt);
+                    ? (Map<String, Object>) attributesOpt : Asciidoctor.resolveAttributes(attributesOpt);
             for (Map.Entry<String, Object> entry : attributesOptMap.entrySet()) {
                 String key = entry.getKey();
                 Object val = entry.getValue();

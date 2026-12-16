@@ -177,7 +177,7 @@ public class ParagraphsTest extends TestHelper {
                     (((Operating Systems,Linux)))
                     Note that multi-entry terms generate separate index entries.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook", "attributes", Options.of("indexterm-promotion-option", "")));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook", "attributes", Maps.of("indexterm-promotion-option", "")));
             assertXpath("/simpara", output, 1);
             var term1 = xmlnodesAtXpath("(//indexterm)[1]", output, 1);
             assertEquals("<indexterm>\n<primary>tigers</primary>\n</indexterm>", str(term1));
@@ -213,7 +213,7 @@ public class ParagraphsTest extends TestHelper {
                     Note that multi-entry terms generate separate index entries.
                     (((Operating Systems,Linux)))
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertCss("indexterm", output, 2);
             var terms = xmlnodesAtCss("indexterm", output);
             var term1 = terms.get(0);
@@ -583,7 +583,7 @@ public class ParagraphsTest extends TestHelper {
                         [open]
                         Make it what you want.
                         """;
-                var output = convertString(input, Options.of("backend", "docbook"));
+                var output = convertString(input, Maps.of("backend", "docbook"));
                 assertCss("abstract > simpara", output, 1);
                 assertCss("partintro > simpara", output, 1);
                 assertCss("sidebar > simpara", output, 1);
@@ -638,7 +638,7 @@ public class ParagraphsTest extends TestHelper {
                         .Quote title
                         Wise words from a wise person.
                         """;
-                var output = convertString(input, Options.of("backend", "docbook"));
+                var output = convertString(input, Maps.of("backend", "docbook"));
                 assertCss("abstract > title", output, 1);
                 assertXpath("//abstract/title[text() = \"Abstract title\"]", output, 1);
                 assertCss("abstract > title + simpara", output, 1);
@@ -665,7 +665,7 @@ public class ParagraphsTest extends TestHelper {
             @DisplayName("should only format and output text in first paragraph when doctype is inline")
             void shouldOnlyFormatAndOutputTextInFirstParagraphWhenDoctypeIsInline() throws Exception {
                 var input = "http://asciidoc.org[AsciiDoc] is a _lightweight_ markup language...\n\nignored";
-                var output = convertString(input, Options.of("doctype", "inline"));
+                var output = convertString(input, Maps.of("doctype", "inline"));
                 assertEquals("<a href=\"http://asciidoc.org\">AsciiDoc</a> is a <em>lightweight</em> markup language&#8230;&#8203;", output);
             }
 
@@ -674,7 +674,7 @@ public class ParagraphsTest extends TestHelper {
             void shouldOutputNilAndWarnIfFirstBlockIsNotAParagraph() throws Exception {
                 var input = "* bullet";
                 try (var logger = usingMemoryLogger()) {
-                    var output = convertString(input, Options.of("doctype", "inline"));
+                    var output = convertString(input, Maps.of("doctype", "inline"));
                     assertNull(output);
                     assertMessage(logger, "WARN", "~no inline candidate");
                 }

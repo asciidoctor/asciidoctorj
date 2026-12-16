@@ -34,7 +34,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should set proper manpage-related attributes")
         void shouldSetProperManpageRelatedAttributes() throws Exception {
             var input = SAMPLE_MANPAGE_HEADER;
-            var doc = Asciidoctor.load(input, Options.of("backend", "manpage"));
+            var doc = Asciidoctor.load(input, Maps.of("backend", "manpage"));
             assertEquals("man", get(doc.getAttributes(), "filetype"));
             assertEquals("", get(doc.getAttributes(), "filetype-man"));
             assertEquals("1", get(doc.getAttributes(), "manvolnum"));
@@ -49,7 +49,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should not escape hyphen when printing manname in NAME section")
         void shouldNotEscapeHyphenWhenPrintingMannameInNAMESection() throws Exception {
             var input = sub(SAMPLE_MANPAGE_HEADER, rx("^command - "), "git-describe - ");
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true));
             assertIncludes(output, "\n.SH \"NAME\"\ngit-describe \\- does stuff\n");
         }
 
@@ -57,7 +57,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should output multiple mannames in NAME section")
         void shouldOutputMultipleMannamesInNAMESection() throws Exception {
             var input = sub(SAMPLE_MANPAGE_HEADER, rx("^command - "), "command, alt_command - ");
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true));
             assertIncludes(lines(output), "command, alt_command \\- does stuff\n");
         }
 
@@ -75,7 +75,7 @@ public class ManpageTest extends TestHelper {
 
                     foo-bar - puts the foo in your bar
                     """;
-            var doc = Asciidoctor.load(input, Options.of("backend", "manpage", "standalone", true));
+            var doc = Asciidoctor.load(input, Maps.of("backend", "manpage", "standalone", true));
             var output = doc.convert();
             assertIncludes(output, "Title: foo--bar\n");
         }
@@ -94,7 +94,7 @@ public class ManpageTest extends TestHelper {
 
                     {cmdname} - {cmdname} puts the foo in your bar
                     """;
-            var doc = Asciidoctor.load(input, Options.of("backend", "manpage", "standalone", true, "attributes", Options.of("cmdname", "foobar")));
+            var doc = Asciidoctor.load(input, Maps.of("backend", "manpage", "standalone", true, "attributes", Maps.of("cmdname", "foobar")));
             assertEquals("foobar", doc.getAttribute("manname"));
             assertEquals(list("foobar"), doc.getAttribute("mannames"));
             assertEquals("foobar puts the foo in your bar", doc.getAttribute("manpurpose"));
@@ -119,8 +119,8 @@ public class ManpageTest extends TestHelper {
 
                     When you need to put some foo on the bar.
                     """;
-            var attrs = Options.of("manname", "foobar", "manpurpose", "puts some foo on the bar");
-            var doc = Asciidoctor.load(input, Options.of("backend", "manpage", "standalone", true, "attributes", attrs));
+            var attrs = Maps.of("manname", "foobar", "manpurpose", "puts some foo on the bar");
+            var doc = Asciidoctor.load(input, Maps.of("backend", "manpage", "standalone", true, "attributes", attrs));
             assertEquals("foobar", doc.getAttribute("manname"));
             assertEquals(list("foobar"), doc.getAttribute("mannames"));
             assertEquals("puts some foo on the bar", doc.getAttribute("manpurpose"));
@@ -153,7 +153,7 @@ public class ManpageTest extends TestHelper {
 
                     When you need to put some foo on the bar.
                     """;
-            var doc = Asciidoctor.load(input, Options.of("backend", "manpage", "standalone", true));
+            var doc = Asciidoctor.load(input, Maps.of("backend", "manpage", "standalone", true));
             assertEquals("puts some foo on the bar", doc.getAttribute("manpurpose"));
         }
 
@@ -162,7 +162,7 @@ public class ManpageTest extends TestHelper {
         void shouldParseMalformedDocumentWithWarnings() throws Exception {
             var input = "garbage in";
             try (var logger = usingMemoryLogger()) {
-                var doc = Asciidoctor.load(input, Options.of("backend", "manpage", "standalone", true, "attributes", Options.of("docname", "cmd")));
+                var doc = Asciidoctor.load(input, Maps.of("backend", "manpage", "standalone", true, "attributes", Maps.of("docname", "cmd")));
                 assertEquals("cmd", doc.getAttribute("manname"));
                 assertEquals(list("cmd"), doc.getAttribute("mannames"));
                 assertEquals(".1", doc.getAttribute("outfilesuffix"));
@@ -184,7 +184,7 @@ public class ManpageTest extends TestHelper {
                     command - does stuff
                     """;
             try (var logger = usingMemoryLogger()) {
-                documentFromString(input, Options.of("backend", "manpage"));
+                documentFromString(input, Maps.of("backend", "manpage"));
                 assertMessage(logger, "ERROR", "<stdin>: line 1: non-conforming manpage title", LogMessage.class);
             }
         }
@@ -200,7 +200,7 @@ public class ManpageTest extends TestHelper {
                     Does stuff.
                     """;
             try (var logger = usingMemoryLogger()) {
-                var doc = documentFromString(input, Options.of("backend", "manpage"));
+                var doc = documentFromString(input, Maps.of("backend", "manpage"));
                 assertMessage(logger, "ERROR", "<stdin>: line 3: non-conforming name section body", LogMessage.class);
                 assertNotNull(doc.getSections().get(0));
                 assertEquals("Synopsis", doc.getSections().get(0).getTitle());
@@ -211,7 +211,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should break circular reference in section title")
         void shouldBreakCircularReferenceInSectionTitle() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n[#a]\n== A <<b>>\n\n[#b]\n== B <<a>>\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertMatch(rx("^\\.SH \"A B \\[A\\]\"$"), output);
             assertMatch(rx("^\\.SH \"B \\[A\\]\"$"), output);
         }
@@ -220,7 +220,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should define default linkstyle")
         void shouldDefineDefaultLinkstyle() throws Exception {
             var input = SAMPLE_MANPAGE_HEADER;
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true));
             assertIncludes(lines(output), ".  LINKSTYLE blue R < >\n");
         }
 
@@ -228,7 +228,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should use linkstyle defined by man-linkstyle attribute")
         void shouldUseLinkstyleDefinedByManLinkstyleAttribute() throws Exception {
             var input = SAMPLE_MANPAGE_HEADER;
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true, "attributes", Options.of("man-linkstyle", "cyan B \\[fo] \\[fc]")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true, "attributes", Maps.of("man-linkstyle", "cyan B \\[fo] \\[fc]")));
             assertIncludes(lines(output), ".  LINKSTYLE cyan B \\[fo] \\[fc]\n");
         }
 
@@ -236,10 +236,10 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should require specialchars in value of man-linkstyle attribute defined in document to be escaped")
         void shouldRequireSpecialcharsInValueOfManLinkstyleAttributeDefinedInDocumentToBeEscaped() throws Exception {
             var input = Strings.chop((":man-linkstyle: cyan R < >\n" + str(SAMPLE_MANPAGE_HEADER) + "\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true));
             assertIncludes(lines(output), ".  LINKSTYLE cyan R &lt; &gt;\n");
             input = Strings.chop((":man-linkstyle: pass:[cyan R < >]\n" + str(SAMPLE_MANPAGE_HEADER) + "\n"));
-            output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true));
+            output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true));
             assertIncludes(lines(output), ".  LINKSTYLE cyan R < >\n");
         }
     }
@@ -252,7 +252,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should unescape literal ampersand")
         void shouldUnescapeLiteralAmpersand() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n(C) & (R) are translated to character references, but not the &.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("\\(co & \\(rg are translated to character references, but not the &.", Strings.chomp(last(lines(output))));
         }
 
@@ -260,7 +260,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should replace numeric character reference for plus")
         void shouldReplaceNumericCharacterReferenceForPlus() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nA {plus} B\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("A + B", Strings.chomp(last(lines(output))));
         }
 
@@ -268,7 +268,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should replace numeric character reference for degree sign")
         void shouldReplaceNumericCharacterReferenceForDegreeSign() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n0{deg} is freezing\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("0\\(de is freezing", Strings.chomp(last(lines(output))));
         }
 
@@ -276,7 +276,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should replace em dashes")
         void shouldReplaceEmDashes() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\ngo -- to\n\ngo--to\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, "go \\(em to");
             assertIncludes(output, "go\\(emto");
         }
@@ -285,7 +285,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should replace quotes")
         void shouldReplaceQuotes() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n'command'\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, "\\*(Aqcommand\\*(Aq");
         }
 
@@ -293,7 +293,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should escape lone period")
         void shouldEscapeLonePeriod() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("\\&.", Strings.chomp(last(lines(output))));
         }
 
@@ -301,7 +301,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should escape raw macro")
         void shouldEscapeRawMacro() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nAAA this line of text should be show\n.if 1 .nx\nBBB this line and the one above it should be visible\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("\\&.if 1 .nx", Strings.chomp(lines(output).get(lines(output).size() - 2)));
         }
 
@@ -309,7 +309,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should escape ellipsis at start of line")
         void shouldEscapeEllipsisAtStartOfLine() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n-x::\nAo gravar o commit, acrescente uma linha que diz \"(cherry picked from commit\n...)\" à mensagem de commit original para indicar qual commit esta mudança\nfoi escolhida. Isso é feito apenas para picaretas de cereja sem conflitos.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("\\&.\\|.\\|.", Strings.partition(lines(output).get(lines(output).size() - 3), ")")[0]);
         }
 
@@ -317,7 +317,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should not escape ellipsis in the middle of a line")
         void shouldNotEscapeEllipsisInTheMiddleOfALine() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n-x::\nAo gravar o commit, acrescente uma linha que diz\n\"(cherry picked from commit...)\" à mensagem de commit\noriginal para indicar qual commit esta mudança\nfoi escolhida. Isso é feito apenas para picaretas\nde cereja sem conflitos.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertInclude("commit.\\|.\\|.", lines(output).get(lines(output).size() - 5));
         }
 
@@ -325,7 +325,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should not space dots that are not meant to be an ellipsis")
         void shouldNotSpaceDotsThatAreNotMeantToBeAnEllipsis() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n-x::\nAo gravar o commit, acrescente uma linha que diz\n\"(cherry picked from commit\\...)\" à mensagem de commit\noriginal para indicar qual commit esta mudança\nfoi escolhida. Isso é feito apenas para picaretas\nde cereja sem conflitos.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertInclude("commit...", lines(output).get(lines(output).size() - 5));
         }
 
@@ -333,7 +333,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should normalize whitespace in a paragraph")
         void shouldNormalizeWhitespaceInAParagraph() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nOh, here it goes again\n  I should have known,\n    should have known,\nshould have known again\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, "Oh, here it goes again\nI should have known,\nshould have known,\nshould have known again");
         }
 
@@ -341,7 +341,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should escape repeated spaces in literal content")
         void shouldEscapeRepeatedSpacesInLiteralContent() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n....\n  ,---.          ,-----.\n  |Bob|          |Alice|\n  `-+-'          `--+--'\n    |    hello      |\n    |-------------->|\n  ,-+-.          ,--+--.\n  |Bob|          |Alice|\n  `---'          `-----'\n....\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, """
                     .fam C
                       ,\\-\\-\\-.\\&          ,\\-\\-\\-\\-\\-.
@@ -380,7 +380,7 @@ public class ManpageTest extends TestHelper {
                     .TE
                     .sp
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -388,7 +388,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should normalize whitespace in a list item")
         void shouldNormalizeWhitespaceInAListItem() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n* Oh, here it goes again\n    I should have known,\n  should have known,\nshould have known again\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, "Oh, here it goes again\nI should have known,\nshould have known,\nshould have known again");
         }
 
@@ -401,7 +401,7 @@ public class ManpageTest extends TestHelper {
                     the main text
                     .RE
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -414,7 +414,7 @@ public class ManpageTest extends TestHelper {
                     the main text
                     .RE
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -428,7 +428,7 @@ public class ManpageTest extends TestHelper {
                     description
                     .RE
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -436,7 +436,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should honor start attribute on ordered list")
         void shouldHonorStartAttributeOnOrderedList() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n[start=5]\n. five\n. six\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertMatch(rx("IP \" 5\\.\".*five", "m"), output);
             assertMatch(rx("IP \" 6\\.\".*six", "m"), output);
         }
@@ -445,7 +445,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should collapse whitespace in the man manual and man source")
         void shouldCollapseWhitespaceInTheManManualAndManSource() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nDescribe this thing.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true, "attributes", Options.of("manmanual", "General\nCommands\nManual", "mansource", "Control\nAll\nThe\nThings\n5.0")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true, "attributes", Maps.of("manmanual", "General\nCommands\nManual", "mansource", "Control\nAll\nThe\nThings\n5.0")));
             assertIncludes(output, "Manual: General Commands Manual");
             assertIncludes(output, "Source: Control All The Things 5.0");
             assertIncludes(output, "\"Control All The Things 5.0\" \"General Commands Manual\"");
@@ -455,7 +455,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should uppercase section titles without mangling formatting macros")
         void shouldUppercaseSectionTitlesWithoutManglingFormattingMacros() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\ndoes stuff\n\n== \"`Main`\" _<Options>_\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, ".SH \"\\(lqMAIN\\(rq \\fI<OPTIONS>\\fP\"");
         }
 
@@ -463,7 +463,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should not uppercase monospace span in section titles")
         void shouldNotUppercaseMonospaceSpanInSectionTitles() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\ndoes stuff\n\n== `show` option\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, ".SH \"\\f(CRshow\\fP OPTION\"");
         }
     }
@@ -476,7 +476,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should not escape spaces for empty manual or source fields")
         void shouldNotEscapeSpacesForEmptyManualOrSourceFields() throws Exception {
             var input = reject(lines(SAMPLE_MANPAGE_HEADER), l -> startsWith(l, ":man "));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", true));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", true));
             assertMatch(" Manual: \\ \\&", output);
             assertMatch(" Source: \\ \\&", output);
             assertMatch(rx("^\\.TH \"COMMAND\" .* \"\\\\ \\\\&\" \"\\\\ \\\\&\"$"), output);
@@ -486,7 +486,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should preserve backslashes in escape sequences")
         void shouldPreserveBackslashesInEscapeSequences() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n\"`hello`\" '`goodbye`' *strong* _weak_ `even`\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("\\(lqhello\\(rq \\(oqgoodbye\\(cq \\fBstrong\\fP \\fIweak\\fP \\f(CReven\\fP", Strings.chomp(last(lines(output))));
         }
 
@@ -494,7 +494,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should preserve literal backslashes in content")
         void shouldPreserveLiteralBackslashesInContent() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n\\.foo \\ bar \\\\ baz\\\nmore\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals("\\(rs.foo \\(rs bar \\(rs\\(rs baz\\(rs", Strings.chomp(lines(output).get(lines(output).size() - 2)));
         }
 
@@ -502,7 +502,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should escape literal escape sequence")
         void shouldEscapeLiteralEscapeSequence() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n \\fB makes text bold\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertMatch("\\(rsfB makes text bold", output);
         }
 
@@ -515,7 +515,7 @@ public class ManpageTest extends TestHelper {
                     .br
                     After break.
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-3, -1))));
         }
     }
@@ -534,7 +534,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     .URL "http://asciidoc.org" "AsciiDoc" ""
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-4, -1))));
         }
 
@@ -546,7 +546,7 @@ public class ManpageTest extends TestHelper {
                     .URL "http://asciidoc.org" "AsciiDoc" ""
                     can be used to create man pages.
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-2, -1))));
         }
 
@@ -558,7 +558,7 @@ public class ManpageTest extends TestHelper {
                     This is \\c
                     .URL "http://asciidoc.org" "AsciiDoc" "."
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-2, -1))));
         }
 
@@ -571,7 +571,7 @@ public class ManpageTest extends TestHelper {
                     .URL "http://asciidoc.org" "AsciiDoc" ","
                     which can be used to write content.
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-3, -1))));
         }
 
@@ -589,7 +589,7 @@ public class ManpageTest extends TestHelper {
                     and \\c
                     .URL "http://sbcl.sf.net" "SBCL" "."
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-8, -1))));
         }
 
@@ -607,7 +607,7 @@ public class ManpageTest extends TestHelper {
                     and
                     .URL "http://sbcl.sf.net" "SBCL" "."
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-8, -1))));
         }
 
@@ -621,7 +621,7 @@ public class ManpageTest extends TestHelper {
                     .URL "http://discuss.asciidoctor.org" "the forums" "|"
                     before asking.
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-4, -1))));
         }
 
@@ -635,7 +635,7 @@ public class ManpageTest extends TestHelper {
                     .URL "cat" "\\f(CRcat\\fP" ""
                     command.
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-4, -1))));
         }
     }
@@ -654,7 +654,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     .MTO "doc\\(atexample.org" "Contact the doc" ""
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertEquals(expected, join(slice(lines(output), range(-4, -1))));
         }
 
@@ -666,7 +666,7 @@ public class ManpageTest extends TestHelper {
                     Bugs fixed daily by \\c
                     .MTO "doc\\(atexample.org" "" "."
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -699,7 +699,7 @@ public class ManpageTest extends TestHelper {
                     .TE
                     .sp
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -707,7 +707,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should manify normal table cell content")
         void shouldManifyNormalTableCellContent() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\n|===\n|*Col A* |_Col B_\n\n|*bold* |`mono`\n|_italic_ | #mark#\n|===\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             refuteMatch(rx("</?BOUNDARY>"), output);
         }
 
@@ -743,7 +743,7 @@ public class ManpageTest extends TestHelper {
                     .TE
                     .sp
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -767,7 +767,7 @@ public class ManpageTest extends TestHelper {
                     .TE
                     .sp
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -780,7 +780,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should replace block image with alt text enclosed in square brackets")
         void shouldReplaceBlockImageWithAltTextEnclosedInSquareBrackets() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nBehold the wisdom of the Magic 8 Ball!\n\nimage::signs-point-to-yes.jpg[]\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, "\n.sp\n[signs point to yes]"));
         }
 
@@ -788,7 +788,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should manify alt text of block image")
         void shouldManifyAltTextOfBlockImage() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nimage::rainbow.jpg[\"That's a double rainbow, otherwise known as rainbow{pp}!\"]\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, "\n.sp\n[That\\(cqs a double rainbow, otherwise known as rainbow++!]"));
         }
 
@@ -796,7 +796,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should replace inline image with alt text enclosed in square brackets")
         void shouldReplaceInlineImageWithAltTextEnclosedInSquareBrackets() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nThe Magic 8 Ball says image:signs-point-to-yes.jpg[].\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, "The Magic 8 Ball says [signs point to yes].");
         }
 
@@ -804,7 +804,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should place link after alt text for inline image if link is defined")
         void shouldPlaceLinkAfterAltTextForInlineImageIfLinkIsDefined() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nThe Magic 8 Ball says image:signs-point-to-yes.jpg[link=https://en.wikipedia.org/wiki/Magic_8-Ball].\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertIncludes(output, "The Magic 8 Ball says [signs point to yes] <https://en.wikipedia.org/wiki/Magic_8\\-Ball>.");
         }
 
@@ -812,7 +812,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should reference image with title usign styled xref")
         void shouldReferenceImageWithTitleUsignStyledXref() throws Exception {
             var input = Strings.chomp((str(SAMPLE_MANPAGE_HEADER) + "\n\nTo get your fortune, see <<magic-8-ball>>.\n\n.Magic 8-Ball\n[#magic-8-ball]\nimage::signs-point-to-yes.jpg[]\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("xrefstyle", "full")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("xrefstyle", "full")));
             var lines = map(lines(output), (String it) -> Strings.chomp(it));
             assertIncludes(lines, "To get your fortune, see Figure 1, \\(lqMagic 8\\-Ball\\(rq.");
             assertIncludes(lines, ".B Figure 1. Magic 8\\-Ball");
@@ -842,7 +842,7 @@ public class ManpageTest extends TestHelper {
                     .RE
                     .ll
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -873,7 +873,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     description
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -895,7 +895,7 @@ public class ManpageTest extends TestHelper {
                     T}
                     .TE
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -916,7 +916,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     after break
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -934,7 +934,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     \\fB[\\0Save\\0]\\fP
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -947,7 +947,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     \\f(CREnter\\fP
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -960,7 +960,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     \\f(CRCtrl\\0+\\0s\\fP
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -973,7 +973,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     \\fIFile\\fP
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -986,7 +986,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     \\fIFile\\0\\(fc\\0New Tab\\fP
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -999,7 +999,7 @@ public class ManpageTest extends TestHelper {
                     .sp
                     \\fIView\\fP\\0\\(fc\\0\\fIZoom\\fP\\0\\(fc\\0\\fIZoom In\\fP
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertTruthy(endsWith(output, expectedCoda));
         }
     }
@@ -1012,7 +1012,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should populate automatic link text for internal xref")
         void shouldPopulateAutomaticLinkTextForInternalXref() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nYou can access this information using the options listed under <<_generic_program_information>>.\n\n== Options\n\n=== Generic Program Information\n\n--help:: Output a usage message and exit.\n\n-V, --version:: Output the version number of grep and exit.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertIncludes(output, "You can access this information using the options listed under Generic Program Information.");
         }
 
@@ -1020,7 +1020,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should populate automatic link text for each occurrence of internal xref")
         void shouldPopulateAutomaticLinkTextForEachOccurrenceOfInternalXref() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nYou can access this information using the options listed under <<_generic_program_information>>.\n\nThe options listed in <<_generic_program_information>> should always be used by themselves.\n\n== Options\n\n=== Generic Program Information\n\n--help:: Output a usage message and exit.\n\n-V, --version:: Output the version number of grep and exit.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertIncludes(output, "You can access this information using the options listed under Generic Program Information.");
             assertIncludes(output, "The options listed in Generic Program Information should always be used by themselves.");
         }
@@ -1029,7 +1029,7 @@ public class ManpageTest extends TestHelper {
         @DisplayName("should uppercase the reftext for level-2 section titles if the reftext matches the section title")
         void shouldUppercaseTheReftextForLevel2SectionTitlesIfTheReftextMatchesTheSectionTitle() throws Exception {
             var input = Strings.chop((str(SAMPLE_MANPAGE_HEADER) + "\n\nIf you read nothing else, read the <<_foo_bar>> section.\n\n=== Options\n\n--foo-bar _foobar_::\nPuts the foo in your bar.\nSee <<_foo_bar>> section for details.\n\n== Foo Bar\n\nFoo goes with bar, not baz.\n"));
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "attributes", Options.of("experimental", "")));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "attributes", Maps.of("experimental", "")));
             assertIncludes(output, "If you read nothing else, read the FOO BAR section.");
             assertIncludes(output, "See FOO BAR section for details.");
         }
@@ -1058,7 +1058,7 @@ public class ManpageTest extends TestHelper {
                 if (isTruthy(standalone)) {
                     expectedCoda = Strings.chop((str(expectedCoda) + "\n.SH \"AUTHOR\"\n.sp\nAuthor Name\n"));
                 }
-                var output = Asciidoctor.convert(input, Options.of("backend", "manpage", "standalone", standalone));
+                var output = Asciidoctor.convert(input, Maps.of("backend", "manpage", "standalone", standalone));
                 assertTruthy(endsWith(output, expectedCoda));
             }
         }
@@ -1078,7 +1078,7 @@ public class ManpageTest extends TestHelper {
                     .IP [2]
                     second footnote
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -1091,7 +1091,7 @@ public class ManpageTest extends TestHelper {
                     .IP [1]
                     .URL "https://example.org" "" ""
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -1105,7 +1105,7 @@ public class ManpageTest extends TestHelper {
                     see \\c
                     .URL "https://example.org" "" ""
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -1119,7 +1119,7 @@ public class ManpageTest extends TestHelper {
                     .URL "https://example.org" "" ""
                     is the place
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -1133,7 +1133,7 @@ public class ManpageTest extends TestHelper {
                     go to \\c
                     .URL "https://example.org" "example site" "."
                     """);
-            var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+            var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
             assertTruthy(endsWith(output, expectedCoda));
         }
 
@@ -1146,7 +1146,7 @@ public class ManpageTest extends TestHelper {
                     text.[does\\-not\\-exist]
                     """);
             try (var logger = usingMemoryLogger()) {
-                var output = Asciidoctor.convert(input, Options.of("backend", "manpage"));
+                var output = Asciidoctor.convert(input, Maps.of("backend", "manpage"));
                 assertTruthy(endsWith(output, expectedCoda));
                 assertMessage(logger, "WARN", "invalid footnote reference: does-not-exist");
             }

@@ -117,7 +117,7 @@ public class AttributesTest extends TestHelper {
                     {title} + \\
                     {email}]
                     """;
-            var doc = documentFromString(str, Options.of("attributes", Options.of("author", "Linus Torvalds", "title", "Linux Hacker", "email", "linus.torvalds@example.com")));
+            var doc = documentFromString(str, Maps.of("attributes", Maps.of("author", "Linus Torvalds", "title", "Linux Hacker", "email", "linus.torvalds@example.com")));
             assertEquals("Linus Torvalds +\nLinux Hacker +\nlinus.torvalds@example.com", doc.getAttribute("signature"));
         }
 
@@ -131,7 +131,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("should delete an attribute that ends with ! set via API")
         void shouldDeleteAnAttributeThatEndsWithSetViaAPI() throws Exception {
-            var doc = documentFromString(":frog: Tanglefoot", Options.of("attributes", Options.of("frog!", "")));
+            var doc = documentFromString(":frog: Tanglefoot", Maps.of("attributes", Maps.of("frog!", "")));
             assertNull(get(doc.getAttributes(), "frog"));
         }
 
@@ -145,14 +145,14 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("should delete an attribute that begins with ! set via API")
         void shouldDeleteAnAttributeThatBeginsWithSetViaAPI() throws Exception {
-            var doc = documentFromString(":frog: Tanglefoot", Options.of("attributes", Options.of("!frog", "")));
+            var doc = documentFromString(":frog: Tanglefoot", Maps.of("attributes", Maps.of("!frog", "")));
             assertNull(get(doc.getAttributes(), "frog"));
         }
 
         @Test
         @DisplayName("should delete an attribute set via API to nil value")
         void shouldDeleteAnAttributeSetViaAPIToNilValue() throws Exception {
-            var doc = documentFromString(":frog: Tanglefoot", Options.of("attributes", Options.of("frog", null)));
+            var doc = documentFromString(":frog: Tanglefoot", Maps.of("attributes", Maps.of("frog", null)));
             assertNull(get(doc.getAttributes(), "frog"));
         }
 
@@ -181,7 +181,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("assigns attribute to empty string if substitution fails to resolve attribute")
         void assignsAttributeToEmptyStringIfSubstitutionFailsToResolveAttribute() throws Exception {
             var input = ":release: Asciidoctor {version}";
-            documentFromString(input, Options.of("attributes", Options.of("attribute-missing", "drop-line")));
+            documentFromString(input, Maps.of("attributes", Maps.of("attribute-missing", "drop-line")));
             assertMessage(logger, "INFO", "dropping line containing reference to missing attribute: version");
         }
 
@@ -192,7 +192,7 @@ public class AttributesTest extends TestHelper {
                     :release: Asciidoctor +
                               {version}
                     """;
-            var doc = documentFromString(input, Options.of("attributes", Options.of("attribute-missing", "drop-line")));
+            var doc = documentFromString(input, Maps.of("attributes", Maps.of("attribute-missing", "drop-line")));
             assertEquals("", get(doc.getAttributes(), "release"));
             assertMessage(logger, "INFO", "dropping line containing reference to missing attribute: version");
         }
@@ -246,7 +246,7 @@ public class AttributesTest extends TestHelper {
 
                     {name}
                     """;
-            var result = convertInlineString(input, Options.of("attributes", Options.of("max-attribute-value-size", 6)));
+            var result = convertInlineString(input, Maps.of("attributes", Maps.of("max-attribute-value-size", 6)));
             assertEquals(expected, result);
             assertEquals(6, result.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
         }
@@ -260,7 +260,7 @@ public class AttributesTest extends TestHelper {
 
                     {name}
                     """;
-            var result = convertInlineString(input, Options.of("attributes", Options.of("max-attribute-value-size", 8)));
+            var result = convertInlineString(input, Maps.of("attributes", Maps.of("max-attribute-value-size", 8)));
             assertEquals(expected, result);
             assertEquals(6, result.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
         }
@@ -270,7 +270,7 @@ public class AttributesTest extends TestHelper {
         void shouldAllowMaximizeSizeOfAttributeValueToBeDisabled() throws Exception {
             var expected = "a".repeat(5000);
             var input = (":name: " + str("a".repeat(5000)) + "\n\n{name}\n");
-            var result = convertInlineString(input, Options.of("attributes", Options.of("max-attribute-value-size", null)));
+            var result = convertInlineString(input, Maps.of("attributes", Maps.of("max-attribute-value-size", null)));
             assertEquals(expected, result);
             assertEquals(5000, result.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
         }
@@ -283,7 +283,7 @@ public class AttributesTest extends TestHelper {
 
                     {imagesdir}
                     """;
-            var output = convertInlineString(input, Options.of("safe", "safe"));
+            var output = convertInlineString(input, Maps.of("safe", "safe"));
             assertEquals((str(Asciidoctor.USER_HOME) + "/etc/images"), output);
         }
 
@@ -295,7 +295,7 @@ public class AttributesTest extends TestHelper {
 
                     {imagesdir}
                     """;
-            var output = convertInlineString(input, Options.of("safe", "server"));
+            var output = convertInlineString(input, Maps.of("safe", "server"));
             assertEquals("./etc/images", output);
         }
 
@@ -303,7 +303,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("user-home attribute can be overridden by API if safe mode is less than SERVER")
         void userHomeAttributeCanBeOverriddenByAPIIfSafeModeIsLessThanSERVER() throws Exception {
             var input = "Go {user-home}!\n";
-            var output = convertInlineString(input, Options.of("attributes", Options.of("user-home", "/home")));
+            var output = convertInlineString(input, Maps.of("attributes", Maps.of("user-home", "/home")));
             assertEquals("Go /home!", output);
         }
 
@@ -311,7 +311,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("user-home attribute can be overridden by API if safe mode is SERVER or greater")
         void userHomeAttributeCanBeOverriddenByAPIIfSafeModeIsSERVEROrGreater() throws Exception {
             var input = "Go {user-home}!\n";
-            var output = convertInlineString(input, Options.of("safe", "server", "attributes", Options.of("user-home", "/home")));
+            var output = convertInlineString(input, Maps.of("safe", "server", "attributes", Maps.of("user-home", "/home")));
             assertEquals("Go /home!", output);
         }
 
@@ -360,52 +360,52 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attribute set via API overrides attribute set in document")
         void attributeSetViaAPIOverridesAttributeSetInDocument() throws Exception {
-            var doc = documentFromString(":cash: money", Options.of("attributes", Options.of("cash", "heroes")));
+            var doc = documentFromString(":cash: money", Maps.of("attributes", Maps.of("cash", "heroes")));
             assertEquals("heroes", get(doc.getAttributes(), "cash"));
         }
 
         @Test
         @DisplayName("attribute set via API cannot be unset by document")
         void attributeSetViaAPICannotBeUnsetByDocument() throws Exception {
-            var doc = documentFromString(":cash!:", Options.of("attributes", Options.of("cash", "heroes")));
+            var doc = documentFromString(":cash!:", Maps.of("attributes", Maps.of("cash", "heroes")));
             assertEquals("heroes", get(doc.getAttributes(), "cash"));
         }
 
         @Test
         @DisplayName("attribute soft set via API using modifier on name can be overridden by document")
         void attributeSoftSetViaAPIUsingModifierOnNameCanBeOverriddenByDocument() throws Exception {
-            var doc = documentFromString(":cash: money", Options.of("attributes", Options.of("cash@", "heroes")));
+            var doc = documentFromString(":cash: money", Maps.of("attributes", Maps.of("cash@", "heroes")));
             assertEquals("money", get(doc.getAttributes(), "cash"));
         }
 
         @Test
         @DisplayName("attribute soft set via API using modifier on value can be overridden by document")
         void attributeSoftSetViaAPIUsingModifierOnValueCanBeOverriddenByDocument() throws Exception {
-            var doc = documentFromString(":cash: money", Options.of("attributes", Options.of("cash", "heroes@")));
+            var doc = documentFromString(":cash: money", Maps.of("attributes", Maps.of("cash", "heroes@")));
             assertEquals("money", get(doc.getAttributes(), "cash"));
         }
 
         @Test
         @DisplayName("attribute soft set via API using modifier on name can be unset by document")
         void attributeSoftSetViaAPIUsingModifierOnNameCanBeUnsetByDocument() throws Exception {
-            var doc = documentFromString(":cash!:", Options.of("attributes", Options.of("cash@", "heroes")));
+            var doc = documentFromString(":cash!:", Maps.of("attributes", Maps.of("cash@", "heroes")));
             assertNull(get(doc.getAttributes(), "cash"));
-            doc = documentFromString(":cash!:", Options.of("attributes", Options.of("cash@", true)));
+            doc = documentFromString(":cash!:", Maps.of("attributes", Maps.of("cash@", true)));
             assertNull(get(doc.getAttributes(), "cash"));
         }
 
         @Test
         @DisplayName("attribute soft set via API using modifier on value can be unset by document")
         void attributeSoftSetViaAPIUsingModifierOnValueCanBeUnsetByDocument() throws Exception {
-            var doc = documentFromString(":cash!:", Options.of("attributes", Options.of("cash", "heroes@")));
+            var doc = documentFromString(":cash!:", Maps.of("attributes", Maps.of("cash", "heroes@")));
             assertNull(get(doc.getAttributes(), "cash"));
         }
 
         @Test
         @DisplayName("attribute unset via API cannot be set by document")
         void attributeUnsetViaAPICannotBeSetByDocument() throws Exception {
-            for (var attributes : list(Options.of("cash!", ""), Options.of("!cash", ""), Options.of("cash", null))) {
-                var doc = documentFromString(":cash: money", Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of("cash!", ""), Maps.of("!cash", ""), Maps.of("cash", null))) {
+                var doc = documentFromString(":cash: money", Maps.of("attributes", attributes));
                 assertNull(get(doc.getAttributes(), "cash"));
             }
         }
@@ -413,8 +413,8 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attribute soft unset via API can be set by document")
         void attributeSoftUnsetViaAPICanBeSetByDocument() throws Exception {
-            for (var attributes : list(Options.of("cash!@", ""), Options.of("!cash@", ""), Options.of("cash!", "@"), Options.of("!cash", "@"), Options.of("cash", false))) {
-                var doc = documentFromString(":cash: money", Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of("cash!@", ""), Maps.of("!cash@", ""), Maps.of("cash!", "@"), Maps.of("!cash", "@"), Maps.of("cash", false))) {
+                var doc = documentFromString(":cash: money", Maps.of("attributes", attributes));
                 assertEquals("money", get(doc.getAttributes(), "cash"));
             }
         }
@@ -422,13 +422,13 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("can soft unset built-in attribute from API and still override in document")
         void canSoftUnsetBuiltInAttributeFromAPIAndStillOverrideInDocument() throws Exception {
-            for (var attributes : list(Options.of("sectids!@", ""), Options.of("!sectids@", ""), Options.of("sectids!", "@"), Options.of("!sectids", "@"), Options.of("sectids", false))) {
-                var doc = documentFromString("== Heading", Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of("sectids!@", ""), Maps.of("!sectids@", ""), Maps.of("sectids!", "@"), Maps.of("!sectids", "@"), Maps.of("sectids", false))) {
+                var doc = documentFromString("== Heading", Maps.of("attributes", attributes));
                 assertFalsy(doc.hasAttribute("sectids"));
-                assertCss("#_heading", doc.convert(Options.of("standalone", false)), 0);
-                doc = documentFromString(":sectids:\n\n== Heading", Options.of("attributes", attributes));
+                assertCss("#_heading", doc.convert(Maps.of("standalone", false)), 0);
+                doc = documentFromString(":sectids:\n\n== Heading", Maps.of("attributes", attributes));
                 assertTruthy(doc.hasAttribute("sectids"));
-                assertCss("#_heading", doc.convert(Options.of("standalone", false)), 1);
+                assertCss("#_heading", doc.convert(Maps.of("standalone", false)), 1);
             }
         }
 
@@ -442,7 +442,7 @@ public class AttributesTest extends TestHelper {
                     content
                     """;
             var doc = documentFromString(input);
-            var expect = Options.of("backend", "html5", "backend-html5", "", "backend-html5-doctype-article", "", "outfilesuffix", ".html", "basebackend", "html", "basebackend-html", "", "basebackend-html-doctype-article", "", "doctype", "article", "doctype-article", "", "filetype", "html", "filetype-html", "");
+            var expect = Maps.of("backend", "html5", "backend-html5", "", "backend-html5-doctype-article", "", "outfilesuffix", ".html", "basebackend", "html", "basebackend-html", "", "basebackend-html-doctype-article", "", "doctype", "article", "doctype-article", "", "filetype", "html", "filetype-html", "");
             for (var entry : entries(expect)) {
                 var key = entry.getKey();
                 var val = entry.getValue();
@@ -460,8 +460,8 @@ public class AttributesTest extends TestHelper {
 
                     content
                     """;
-            var doc = documentFromString(input, Options.of("doctype", "book", "backend", "docbook"));
-            var expect = Options.of("backend", "docbook5", "backend-docbook5", "", "backend-docbook5-doctype-book", "", "outfilesuffix", ".xml", "basebackend", "docbook", "basebackend-docbook", "", "basebackend-docbook-doctype-book", "", "doctype", "book", "doctype-book", "", "filetype", "xml", "filetype-xml", "");
+            var doc = documentFromString(input, Maps.of("doctype", "book", "backend", "docbook"));
+            var expect = Maps.of("backend", "docbook5", "backend-docbook5", "", "backend-docbook5-doctype-book", "", "outfilesuffix", ".xml", "basebackend", "docbook", "basebackend-docbook", "", "basebackend-docbook-doctype-book", "", "doctype", "book", "doctype-book", "", "filetype", "xml", "filetype-xml", "");
             for (var entry : entries(expect)) {
                 var key = entry.getKey();
                 var val = entry.getValue();
@@ -481,8 +481,8 @@ public class AttributesTest extends TestHelper {
 
                     content
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
-            var expect = Options.of("backend", "docbook5", "backend-docbook5", "", "backend-docbook5-doctype-book", "", "outfilesuffix", ".xml", "basebackend", "docbook", "basebackend-docbook", "", "basebackend-docbook-doctype-book", "", "doctype", "book", "doctype-book", "", "filetype", "xml", "filetype-xml", "");
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
+            var expect = Maps.of("backend", "docbook5", "backend-docbook5", "", "backend-docbook5-doctype-book", "", "outfilesuffix", ".xml", "basebackend", "docbook", "basebackend-docbook", "", "basebackend-docbook-doctype-book", "", "doctype", "book", "doctype-book", "", "filetype", "xml", "filetype-xml", "");
             for (var entry : entries(expect)) {
                 var key = entry.getKey();
                 var val = entry.getValue();
@@ -500,7 +500,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("backend attributes defined in document options overrides backend attribute in document")
         void backendAttributesDefinedInDocumentOptionsOverridesBackendAttributeInDocument() throws Exception {
-            var doc = documentFromString(":backend: docbook5", Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("backend", "html5")));
+            var doc = documentFromString(":backend: docbook5", Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("backend", "html5")));
             assertEquals("html5", get(doc.getAttributes(), "backend"));
             assertTruthy(doc.getAttributes().containsKey("backend-html5"));
             assertEquals("html", get(doc.getAttributes(), "basebackend"));
@@ -516,7 +516,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attr should not retrieve attribute from document if not set on block")
         void attrShouldNotRetrieveAttributeFromDocumentIfNotSetOnBlock() throws Exception {
-            var doc = documentFromString("paragraph", Options.of("attributes", Options.of("name", "value")));
+            var doc = documentFromString("paragraph", Maps.of("attributes", Maps.of("name", "value")));
             var para = doc.getBlocks().get(0);
             assertNull(para.getAttribute("name"));
         }
@@ -524,7 +524,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attr looks for attribute on document if fallback name is true")
         void attrLooksForAttributeOnDocumentIfFallbackNameIsTrue() throws Exception {
-            var doc = documentFromString("paragraph", Options.of("attributes", Options.of("name", "value")));
+            var doc = documentFromString("paragraph", Maps.of("attributes", Maps.of("name", "value")));
             var para = doc.getBlocks().get(0);
             assertEquals("value", para.getAttribute("name", null, "name"));
         }
@@ -532,7 +532,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attr uses fallback name when looking for attribute on document")
         void attrUsesFallbackNameWhenLookingForAttributeOnDocument() throws Exception {
-            var doc = documentFromString("paragraph", Options.of("attributes", Options.of("alt-name", "value")));
+            var doc = documentFromString("paragraph", Maps.of("attributes", Maps.of("alt-name", "value")));
             var para = doc.getBlocks().get(0);
             assertEquals("value", para.getAttribute("name", null, "alt-name"));
         }
@@ -540,7 +540,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attr? should not check for attribute on document if not set on block")
         void attrShouldNotCheckForAttributeOnDocumentIfNotSetOnBlock() throws Exception {
-            var doc = documentFromString("paragraph", Options.of("attributes", Options.of("name", "value")));
+            var doc = documentFromString("paragraph", Maps.of("attributes", Maps.of("name", "value")));
             var para = doc.getBlocks().get(0);
             assertFalsy(para.hasAttribute("name"));
         }
@@ -548,7 +548,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attr? checks for attribute on document if fallback name is true")
         void attrChecksForAttributeOnDocumentIfFallbackNameIsTrue() throws Exception {
-            var doc = documentFromString("paragraph", Options.of("attributes", Options.of("name", "value")));
+            var doc = documentFromString("paragraph", Maps.of("attributes", Maps.of("name", "value")));
             var para = doc.getBlocks().get(0);
             assertTruthy(para.hasAttribute("name", null, "name"));
         }
@@ -556,7 +556,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("attr? checks for fallback name when looking for attribute on document")
         void attrChecksForFallbackNameWhenLookingForAttributeOnDocument() throws Exception {
-            var doc = documentFromString("paragraph", Options.of("attributes", Options.of("alt-name", "value")));
+            var doc = documentFromString("paragraph", Maps.of("attributes", Maps.of("alt-name", "value")));
             var para = doc.getBlocks().get(0);
             assertTruthy(para.hasAttribute("name", null, "alt-name"));
         }
@@ -564,7 +564,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("set_attr should set value to empty string if no value is specified")
         void set_attrShouldSetValueToEmptyStringIfNoValueIsSpecified() throws Exception {
-            var node = new Block(null, "paragraph", Options.of("attributes", Options.of()));
+            var node = new Block(null, "paragraph", Maps.of("attributes", Maps.of()));
             node.setAttribute("foo");
             assertEquals("", node.getAttribute("foo"));
         }
@@ -573,7 +573,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("remove_attr should remove attribute and return previous value")
         void remove_attrShouldRemoveAttributeAndReturnPreviousValue() throws Exception {
             var doc = emptyDocument();
-            var node = new Block(doc, "paragraph", Options.of("attributes", Options.of("foo", "bar")));
+            var node = new Block(doc, "paragraph", Maps.of("attributes", Maps.of("foo", "bar")));
             assertEquals("bar", node.removeAttribute("foo"));
             assertNull(node.getAttribute("foo"));
         }
@@ -581,7 +581,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("set_attr should not overwrite existing key if overwrite is false")
         void set_attrShouldNotOverwriteExistingKeyIfOverwriteIsFalse() throws Exception {
-            var node = new Block(null, "paragraph", Options.of("attributes", Options.of("foo", "bar")));
+            var node = new Block(null, "paragraph", Maps.of("attributes", Maps.of("foo", "bar")));
             assertEquals("bar", node.getAttribute("foo"));
             node.setAttribute("foo", "baz", false);
             assertEquals("bar", node.getAttribute("foo"));
@@ -590,7 +590,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("set_attr should overwrite existing key by default")
         void set_attrShouldOverwriteExistingKeyByDefault() throws Exception {
-            var node = new Block(null, "paragraph", Options.of("attributes", Options.of("foo", "bar")));
+            var node = new Block(null, "paragraph", Maps.of("attributes", Maps.of("foo", "bar")));
             assertEquals("bar", node.getAttribute("foo"));
             node.setAttribute("foo", "baz");
             assertEquals("baz", node.getAttribute("foo"));
@@ -604,7 +604,7 @@ public class AttributesTest extends TestHelper {
 
                     {uri}
                     """;
-            var doc = Asciidoctor.load(input, Options.of("attributes", Options.of("uri", "https://github.com")));
+            var doc = Asciidoctor.load(input, Maps.of("attributes", Maps.of("uri", "https://github.com")));
             doc.setAttribute("uri", "https://google.com");
             var output = doc.convert();
             assertXpath("//a[@href=\"https://google.com\"]", output, 1);
@@ -623,7 +623,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("set_attribute should not set key if key is locked")
         void set_attributeShouldNotSetKeyIfKeyIsLocked() throws Exception {
-            var doc = emptyDocument(Options.of("attributes", Options.of("foo", "bar")));
+            var doc = emptyDocument(Maps.of("attributes", Maps.of("foo", "bar")));
             assertEquals("bar", doc.getAttribute("foo"));
             var res = doc.setDocumentAttribute("foo", "baz");
             assertFalsy(res);
@@ -633,7 +633,7 @@ public class AttributesTest extends TestHelper {
         @Test
         @DisplayName("set_attribute should update backend attributes")
         void set_attributeShouldUpdateBackendAttributes() throws Exception {
-            var doc = emptyDocument(Options.of("attributes", Options.of("backend", "html5@")));
+            var doc = emptyDocument(Maps.of("attributes", Maps.of("backend", "html5@")));
             assertEquals("", doc.getAttribute("backend-html5"));
             var res = doc.setDocumentAttribute("backend", "docbook5");
             assertTruthy(res);
@@ -667,7 +667,7 @@ public class AttributesTest extends TestHelper {
                     var pair = e.split("=", 2);
                     attrs.put(pair[0], pair.length > 1 ? pair[1] : "");
                 }
-                var doc = documentFromString("", Options.of("attributes", attrs));
+                var doc = documentFromString("", Maps.of("attributes", attrs));
                 var names = list("toc", "toc-position", "toc-placement", "toc-class");
                 for (int i = 0; i < names.size(); i++) {
                     var name = names.get(i);
@@ -703,7 +703,7 @@ public class AttributesTest extends TestHelper {
 
                     She-Ra: {She-Ra}
                     """;
-            var result = convertStringToEmbedded(input, Options.of("attributes", Options.of("She-Ra", "The Princess of Power")));
+            var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("She-Ra", "The Princess of Power")));
             assertXpath("//p[text()=\"He-Man: The most powerful man in the universe\"]", result, 1);
             assertXpath("//p[text()=\"She-Ra: The Princess of Power\"]", result, 1);
         }
@@ -832,7 +832,7 @@ public class AttributesTest extends TestHelper {
                     {unresolved}
                     Line 2
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("attribute-missing", "drop")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("attribute-missing", "drop")));
             assertXpath("//p[text()=\"Line 1\nLine 2\"]", output, 1);
         }
 
@@ -862,7 +862,7 @@ public class AttributesTest extends TestHelper {
 
                     preamble
                     """;
-            var doc = documentFromString(input, Options.of("parse_header_only", true));
+            var doc = documentFromString(input, Maps.of("parse_header_only", true));
             assertEquals("value", get(doc.getAttributes(), "attribute-b"));
         }
 
@@ -876,7 +876,7 @@ public class AttributesTest extends TestHelper {
 
                     preamble
                     """;
-            var doc = documentFromString(input, Options.of("parse_header_only", true));
+            var doc = documentFromString(input, Maps.of("parse_header_only", true));
             assertEquals("Author Name", get(doc.getAttributes(), "name"));
         }
 
@@ -891,7 +891,7 @@ public class AttributesTest extends TestHelper {
 
                     preamble
                     """;
-            var doc = documentFromString(input, Options.of("parse_header_only", true));
+            var doc = documentFromString(input, Maps.of("parse_header_only", true));
             assertEquals("2013-01-01", get(doc.getAttributes(), "date"));
         }
 
@@ -945,7 +945,7 @@ public class AttributesTest extends TestHelper {
                     .Require the +{gem_name}+ gem
                     To use {gem_name}, the first thing to do is to import it in your Ruby source file.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("compat-mode", "")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("compat-mode", "")));
             assertXpath("//*[@class=\"title\"]/code[text()=\"asciidoctor\"]", output, 1);
             input = """
                     :gem_name: asciidoctor
@@ -993,7 +993,7 @@ public class AttributesTest extends TestHelper {
                     [[paragraph-c]]
                     `{foo}`
                     """;
-            var result = convertStringToEmbedded(input, Options.of("attributes", Options.of("compat-mode", "@")));
+            var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("compat-mode", "@")));
             assertXpath("/*[@id=\"paragraph-a\"]//code[text()=\"{foo}\"]", result, 1);
             assertXpath("/*[@id=\"paragraph-b\"]//code[text()=\"bar\"]", result, 1);
             assertXpath("/*[@id=\"paragraph-c\"]//code[text()=\"{foo}\"]", result, 1);
@@ -1051,7 +1051,7 @@ public class AttributesTest extends TestHelper {
                     """;
             var docdir = Helpers.workingDirectory();
             var docfile = joinPath(docdir, "sample.adoc");
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", docdir, "docfile", docfile)));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", docdir, "docfile", docfile)));
             assertXpath("//li[1]/p[text()=\"docdir: \"]", output, 1);
             assertXpath("//li[2]/p[text()=\"docfile: sample.adoc\"]", output, 1);
         }
@@ -1065,7 +1065,7 @@ public class AttributesTest extends TestHelper {
                     """;
             var docdir = Helpers.workingDirectory();
             var docfile = joinPath(docdir, "sample.adoc");
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", docdir, "docfile", docfile)));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", docdir, "docfile", docfile)));
             assertXpath(("//li[1]/p[text()=\"docdir: " + str(docdir) + "\"]"), output, 1);
             assertXpath(("//li[2]/p[text()=\"docfile: " + str(docfile) + "\"]"), output, 1);
         }
@@ -1217,7 +1217,7 @@ public class AttributesTest extends TestHelper {
                     {mycounter}
                     ++++
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var output = doc.convert();
             assertEquals(3, get(doc.getAttributes(), "mycounter"));
             assertEquals(list("1", "2", "3", "3"), map(lines(output), (String it) -> Strings.rstrip(it)));
@@ -1235,7 +1235,7 @@ public class AttributesTest extends TestHelper {
                     {mycounter}
                     ++++
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var output = doc.convert();
             assertEquals(0, get(doc.getAttributes(), "mycounter"));
             assertEquals(list("-2", "-1", "0", "0"), map(lines(output), (String it) -> Strings.rstrip(it)));
@@ -1316,7 +1316,7 @@ public class AttributesTest extends TestHelper {
                     {mycounter}
                     """;
             var doc = documentFromString(input);
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertEquals(1, get(doc.getAttributes(), "mycounter"));
             assertXpath("//p[text()=\"1\"]", output, 2);
         }
@@ -1334,7 +1334,7 @@ public class AttributesTest extends TestHelper {
                     after: {counter:mycounter}
                     """;
             var doc = documentFromString(input);
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertEquals(1, get(doc.getAttributes(), "mycounter"));
             assertXpath("//p[text()=\"before: 1 2 3\"]", output, 1);
             assertXpath("//p[text()=\"after: 1\"]", output, 1);
@@ -1351,7 +1351,7 @@ public class AttributesTest extends TestHelper {
                     after: {counter:mycounter}
                     """;
             var doc = documentFromString(input);
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertEquals(11, get(doc.getAttributes(), "mycounter"));
             assertXpath("//p[text()=\"before: 1\"]", output, 1);
             assertXpath("//p[text()=\"after: 11\"]", output, 1);
@@ -1390,7 +1390,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("should not allow counter to modify locked attribute")
         void shouldNotAllowCounterToModifyLockedAttribute() throws Exception {
             var input = "{counter:foo:ignored} is not {foo}\n";
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("foo", "bar")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("foo", "bar")));
             assertXpath("//p[text()=\"bas is not bar\"]", output, 1);
         }
 
@@ -1398,7 +1398,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("should not allow counter2 to modify locked attribute")
         void shouldNotAllowCounter2ToModifyLockedAttribute() throws Exception {
             var input = "{counter2:foo:ignored}{foo}\n";
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("foo", "bar")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("foo", "bar")));
             assertXpath("//p[text()=\"bar\"]", output, 1);
         }
 
@@ -1406,7 +1406,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("should not allow counter to modify built-in locked attribute")
         void shouldNotAllowCounterToModifyBuiltInLockedAttribute() throws Exception {
             var input = "{counter:max-include-depth:128} is one more than {max-include-depth}\n";
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var output = doc.convert();
             assertXpath("//p[text()=\"65 is one more than 64\"]", output, 1);
             assertEquals(64, get(doc.getAttributes(), "max-include-depth"));
@@ -1416,7 +1416,7 @@ public class AttributesTest extends TestHelper {
         @DisplayName("should not allow counter2 to modify built-in locked attribute")
         void shouldNotAllowCounter2ToModifyBuiltInLockedAttribute() throws Exception {
             var input = "{counter2:max-include-depth:128}{max-include-depth}\n";
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var output = doc.convert();
             assertXpath("//p[text()=\"64\"]", output, 1);
             assertEquals(64, get(doc.getAttributes(), "max-include-depth"));
@@ -1969,7 +1969,7 @@ public class AttributesTest extends TestHelper {
 
                     content
                     """;
-            var doc = documentFromString(input, Options.of("backend", "docbook"));
+            var doc = documentFromString(input, Maps.of("backend", "docbook"));
             var section = (Section) doc.getBlocks().get(0);
             assertNotNull(section);
             assertEquals("section", section.getContext());

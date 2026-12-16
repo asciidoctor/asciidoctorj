@@ -485,7 +485,7 @@ public final class Parser {
             document = (Document) parent;
             book = "book".equals(document.getDoctype());
             if (hasHeader || (book && !"abstract".equals(attributes.get("1")))) {
-                preamble = new Block(parent, "preamble", Options.of("content_model", ContentModel.COMPOUND));
+                preamble = new Block(parent, "preamble", Maps.of("content_model", ContentModel.COMPOUND));
                 intro = preamble;
                 if (book && parent.hasAttribute("preface-title")) {
                     preamble.setTitle(parent.getStringAttribute("preface-title"));
@@ -594,7 +594,7 @@ public final class Parser {
                                 if ("open".equals(newBlock.getStyle()) && "open".equals(newBlock.getContext())) {
                                     newBlock.setStyle("partintro");
                                 } else {
-                                    intro = new Block(section, "open", Options.of("content_model",
+                                    intro = new Block(section, "open", Maps.of("content_model",
                                             ContentModel.COMPOUND));
                                     newBlock.setParent(intro);
                                     intro.setStyle("partintro");
@@ -605,7 +605,7 @@ public final class Parser {
                             } else if (newBlock.getContentModel() == ContentModel.SIMPLE) {
                                 Block newBlockAsBlock = (Block) newBlock;
                                 newBlock.setContentModel(ContentModel.COMPOUND);
-                                newBlock.append(new Block(newBlock, "paragraph", Options.of("source",
+                                newBlock.append(new Block(newBlock, "paragraph", Maps.of("source",
                                         new ArrayList<>(newBlockAsBlock.getLines()), "subs",
                                         new ArrayList<>(newBlock.getSubs()))));
                                 newBlockAsBlock.getLines().clear();
@@ -619,7 +619,7 @@ public final class Parser {
                                         blockCursor));
                             // rebuild [partintro] paragraph as an open block
                             } else if (firstBlock.getContentModel() != ContentModel.COMPOUND) {
-                                intro = new Block(section, "open", Options.of("content_model", ContentModel.COMPOUND));
+                                intro = new Block(section, "open", Maps.of("content_model", ContentModel.COMPOUND));
                                 newBlock.setParent(intro);
                                 intro.setStyle("partintro");
                                 if ("partintro".equals(firstBlock.getStyle())) {
@@ -814,7 +814,7 @@ public final class Parser {
                                 && MARKDOWN_THEMATIC_BREAK_CHARS.containsKey(stripped.charAt(0))
                                 && Rx.matches(Rx.MARKDOWN_THEMATIC_BREAK_RX, thisLine)) {
                             // NOTE we're letting break lines (horizontal rule, page_break, etc) have attributes
-                            block = new Block(parent, "thematic_break", Options.of("content_model",
+                            block = new Block(parent, "thematic_break", Maps.of("content_model",
                                     ContentModel.EMPTY));
                             break flow;
                         }
@@ -831,7 +831,7 @@ public final class Parser {
                                 && (mdSyntax ? Rx.matches(Rx.EXT_LAYOUT_BREAK_RX, thisLine)
                                         : isUniform(thisLine, ch0.charAt(0), ll) && ll > 2)) {
                             // NOTE we're letting break lines (horizontal rule, page_break, etc) have attributes
-                            block = new Block(parent, layoutBreakChars.get(ch0.charAt(0)), Options.of("content_model",
+                            block = new Block(parent, layoutBreakChars.get(ch0.charAt(0)), Maps.of("content_model",
                                     ContentModel.EMPTY));
                             break flow;
                         // NOTE very rare that a text-only line will end in ] (e.g., inline macro), so check that
@@ -843,7 +843,7 @@ public final class Parser {
                                 String blkCtx = m.group(1);
                                 String target = m.group(2);
                                 String blkAttrs = m.group(3);
-                                block = new Block(parent, blkCtx, Options.of("content_model", ContentModel.EMPTY));
+                                block = new Block(parent, blkCtx, Maps.of("content_model", ContentModel.EMPTY));
                                 if (blkAttrs != null) {
                                     List<String> posattrs = switch (blkCtx) {
                                         case "video" -> List.of("poster", "width", "height");
@@ -896,7 +896,7 @@ public final class Parser {
                                 break flow;
                             } else if (ch0.equals("t") && thisLine.startsWith("toc:")
                                     && (m = Rx.match(Rx.BLOCK_TOC_MACRO_RX, thisLine)) != null) {
-                                block = new Block(parent, "toc", Options.of("content_model", ContentModel.EMPTY));
+                                block = new Block(parent, "toc", Maps.of("content_model", ContentModel.EMPTY));
                                 if (m.group(1) != null) {
                                     block.parseAttributes(m.group(1), List.of(), EnumSet.of(ParseOption.SUB_INPUT),
                                             attributes);
@@ -1002,7 +1002,7 @@ public final class Parser {
                     if (floatTitle.reftext() != null) {
                         attributes.put("reftext", floatTitle.reftext());
                     }
-                    block = new Block(parent, "floating_title", Options.of("content_model", ContentModel.EMPTY));
+                    block = new Block(parent, "floating_title", Maps.of("content_model", ContentModel.EMPTY));
                     block.setTitle(floatTitle.title());
                     attributes.remove("title");
                     block.setId(floatTitle.id() != null ? floatTitle.id()
@@ -1051,10 +1051,10 @@ public final class Parser {
                     adjustIndentation(lines);
                     if (textOnly || "dlist".equals(contentAdjacent)) {
                         // this block gets folded into the list item text
-                        block = new Block(parent, "paragraph", Options.of("content_model", ContentModel.SIMPLE,
+                        block = new Block(parent, "paragraph", Maps.of("content_model", ContentModel.SIMPLE,
                                 "source", lines, "attributes", attributes));
                     } else {
-                        block = new Block(parent, "literal", Options.of("content_model", ContentModel.VERBATIM,
+                        block = new Block(parent, "literal", Maps.of("content_model", ContentModel.VERBATIM,
                                 "source", lines, "attributes", attributes));
                     }
                 // a normal paragraph: contiguous non-blank/non-continuation lines (left-indented or normal style)
@@ -1070,7 +1070,7 @@ public final class Parser {
                         if (indented && "normal".equals(style)) {
                             adjustIndentation(lines);
                         }
-                        block = new Block(parent, "paragraph", Options.of("content_model", ContentModel.SIMPLE,
+                        block = new Block(parent, "paragraph", Maps.of("content_model", ContentModel.SIMPLE,
                                 "source", lines, "attributes", attributes));
                     } else if (ADMONITION_STYLE_HEADS.contains(ch0) && thisLine.contains(":")
                             && (am = Rx.match(Rx.ADMONITION_PARAGRAPH_RX, thisLine)) != null) {
@@ -1081,7 +1081,7 @@ public final class Parser {
                         Object caption = attributes.remove("caption");
                         attributes.put("textlabel", caption != null ? caption : docAttrs.get(admonitionName
                                 + "-caption"));
-                        block = new Block(parent, "admonition", Options.of("content_model", ContentModel.SIMPLE,
+                        block = new Block(parent, "admonition", Maps.of("content_model", ContentModel.SIMPLE,
                                 "source", lines, "attributes", attributes));
                     } else if (mdSyntax && ch0.equals(">") && thisLine.startsWith("> ")) {
                         lines.replaceAll(line -> line.equals(">") ? line.substring(1)
@@ -1119,7 +1119,7 @@ public final class Parser {
                         }
                         lines.add(Strings.chop(lines.remove(lines.size() - 1))); // strip trailing quote
                         attributes.put("style", "quote");
-                        block = new Block(parent, "quote", Options.of("content_model", ContentModel.SIMPLE, "source",
+                        block = new Block(parent, "quote", Maps.of("content_model", ContentModel.SIMPLE, "source",
                                 lines, "attributes", attributes));
                         List<String> credit = Strings.split(block.applySubs(creditLine), ", ", 2);
                         if (!credit.isEmpty()) {
@@ -1134,7 +1134,7 @@ public final class Parser {
                         if (indented && "normal".equals(style)) {
                             adjustIndentation(lines);
                         }
-                        block = new Block(parent, "paragraph", Options.of("content_model", ContentModel.SIMPLE,
+                        block = new Block(parent, "paragraph", Maps.of("content_model", ContentModel.SIMPLE,
                                 "source", lines, "attributes", attributes));
                     }
 
@@ -1546,7 +1546,7 @@ public final class Parser {
                 blockReader = new Reader(lines);
             }
         } else {
-            block = new Block(parent, blockContext, Options.of("content_model", contentModel, "source", lines,
+            block = new Block(parent, blockContext, Maps.of("content_model", contentModel, "source", lines,
                     "attributes", attributes));
         }
 
@@ -3413,7 +3413,7 @@ public final class Parser {
         if (records.equals(String.valueOf(Strings.toLong(records)))) {
             int count = Strings.toInt(records);
             for (int i = 0; i < count; i++) {
-                specs.add(Options.of("width", 1));
+                specs.add(Maps.of("width", 1));
             }
             return specs;
         }
@@ -3422,7 +3422,7 @@ public final class Parser {
         for (String record : records.contains(",") ? Strings.split(records, ",", -1)
                 : Strings.split(records, ";", -1)) {
             if (record.isEmpty()) {
-                specs.add(Options.of("width", 1));
+                specs.add(Maps.of("width", 1));
             // TODO might want to use scan rather than this mega-regexp
             } else {
                 Matcher m = Rx.match(Rx.COLUMN_SPEC_RX, record);

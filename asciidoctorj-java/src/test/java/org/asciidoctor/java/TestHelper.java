@@ -495,7 +495,7 @@ public abstract class TestHelper {
                 } else if (attrs instanceof Map<?, ?> map) {
                     attributes = new LinkedHashMap<>((Map<String, Object>) map);
                 } else {
-                    attributes = Options.resolveAttributes(attrs);
+                    attributes = Asciidoctor.resolveAttributes(attrs);
                 }
                 attributes.put("linkcss", "");
                 opts.put("attributes", attributes);
