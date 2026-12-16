@@ -36,8 +36,21 @@ permissions:
 
 jobs:
   package:
-    name: Create and test the package
+    name: Create and test the package ${{ matrix.package }}
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the package of each implementation, with the Maven artifact that provides its distribution
+        include:
+          - package: asciidoctorj-jruby
+            artifact: asciidoctorj-jruby-cli
+          - package: asciidoctorj-java
+            artifact: asciidoctorj-java-cli
+          # deprecated package, which has no file and depends on asciidoctorj-jruby
+          # TODO(4.0.0): remove this entry once asciidoctorj 4.0.0 is published on Chocolatey
+          - package: asciidoctorj
+            artifact: asciidoctorj-jruby-cli
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -52,6 +65,7 @@ jobs:
         id: version
         env:
           VERSION: ${{ inputs.version }}
+          PACKAGE: ${{ matrix.package }}
         run: |
           $version = $env:VERSION
           if (-not $version) {
@@ -63,29 +77,33 @@ jobs:
             }
             $version = $tag.TrimStart('v')
           }
-          Write-Host "Packaging AsciidoctorJ $version"
+          Write-Host "Packaging AsciidoctorJ $version ($env:PACKAGE)"
           "version=$version" >> $env:GITHUB_OUTPUT
       - name: Wait for the distribution on Maven Central
         if: steps.version.outputs.version
         uses: ./.github/actions/wait-for-maven-central
         with:
           version: ${{ steps.version.outputs.version }}
-          artifacts: 'asciidoctorj-jruby-cli'
+          artifacts: ${{ matrix.artifact }}
       - name: Create the package
         if: steps.version.outputs.version
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: ./infrastructure/chocolatey/pack.ps1 -Version $env:VERSION
+          PACKAGE: ${{ matrix.package }}
+        run: ./infrastructure/chocolatey/pack.ps1 -Version $env:VERSION -Package $env:PACKAGE
       - name: Test the package
-        if: steps.version.outputs.version
+        # TODO(4.0.0): remove the condition on the package
+        if: steps.version.outputs.version && matrix.package != 'asciidoctorj'
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          PACKAGE: ${{ matrix.package }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          $source = "$PWD\infrastructure\chocolatey\build\$env:PACKAGE"
           # the version of the package differs from the released version for a pre-release (4.0.0-alpha.1 -> 4.0.0-alpha1)
-          $packageVersion = (Get-Item infrastructure\chocolatey\build\asciidoctorj.*.nupkg).BaseName -replace '^asciidoctorj\.'
+          $packageVersion = (Get-Item "$source\$env:PACKAGE.*.nupkg").BaseName.Substring("$env:PACKAGE.".Length)
           # --prerelease is needed to install a pre-release, it has no effect on a final release
-          choco install asciidoctorj --version $packageVersion --prerelease --source "$PWD\infrastructure\chocolatey\build" --yes --no-progress
+          choco install $env:PACKAGE --version $packageVersion --prerelease --source $source --yes --no-progress
           $output = asciidoctorj --version | Out-String
           Write-Host $output
           if (-not $output.Contains("AsciidoctorJ $env:VERSION")) {
@@ -96,33 +114,88 @@ jobs:
           if (-not (Select-String -Path "$env:RUNNER_TEMP\hello.html" -Pattern '<h1>Hello</h1>' -Quiet)) {
             throw 'asciidoctorj did not convert the document'
           }
-          choco uninstall asciidoctorj --yes
+          choco uninstall $env:PACKAGE --yes
           if (Get-Command asciidoctorj -ErrorAction SilentlyContinue) {
             throw 'asciidoctorj is still available after the package is uninstalled'
+          }
+      # TODO(4.0.0): remove this step
+      - name: Test the upgrade to the deprecated package
+        if: steps.version.outputs.version && matrix.package == 'asciidoctorj'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $build = "$PWD\infrastructure\chocolatey\build"
+          # the deprecated package depends on asciidoctorj-jruby, which is not available on Chocolatey before the push
+          ./infrastructure/chocolatey/pack.ps1 -Version $env:VERSION -Package asciidoctorj-jruby
+          $packageVersion = (Get-Item "$build\asciidoctorj\asciidoctorj.*.nupkg").BaseName.Substring('asciidoctorj.'.Length)
+          # the last version of the package that installs the JRuby implementation itself
+          choco install asciidoctorj --version 3.1.0 --yes --no-progress
+          choco upgrade asciidoctorj --version $packageVersion --prerelease --source "$build\asciidoctorj;$build\asciidoctorj-jruby" --yes --no-progress
+          if (-not (Test-Path "$env:ChocolateyInstall\lib\asciidoctorj-jruby")) {
+            throw 'The upgrade of asciidoctorj did not install asciidoctorj-jruby'
+          }
+          # the command must be the one of asciidoctorj-jruby, not the one of asciidoctorj 3.1.0
+          $output = asciidoctorj --version | Out-String
+          Write-Host $output
+          if (-not $output.Contains("AsciidoctorJ $env:VERSION")) {
+            throw "asciidoctorj --version does not report the version $env:VERSION"
+          }
+          # the deprecated package can be uninstalled, asciidoctorj-jruby keeps the command
+          choco uninstall asciidoctorj --yes
+          asciidoctorj --version
+          choco uninstall asciidoctorj-jruby --yes
+          if (Get-Command asciidoctorj -ErrorAction SilentlyContinue) {
+            throw 'asciidoctorj is still available after the packages are uninstalled'
           }
       - uses: actions/upload-artifact@v7
         if: steps.version.outputs.version
         with:
-          name: chocolatey-package
-          path: infrastructure/chocolatey/build/*.nupkg
+          name: chocolatey-package-${{ matrix.package }}
+          path: infrastructure/chocolatey/build/${{ matrix.package }}/*.nupkg
           if-no-files-found: error
   push:
-    name: Push the package
+    name: Push the package ${{ matrix.package }}
     # this workflow publishes the versions from 4.0.0, it must be started from the main branch
     if: inputs.push && github.ref == 'refs/heads/main'
     needs: package
     environment: release
     runs-on: windows-latest
+    strategy:
+      # a package that fails to be pushed must not prevent the other one from being pushed
+      fail-fast: false
+      # one package at a time, in the order of the matrix, so that asciidoctorj is pushed after asciidoctorj-jruby, which it depends on
+      # TODO(4.0.0): remove max-parallel
+      max-parallel: 1
+      matrix:
+        # TODO(4.0.0): remove asciidoctorj
+        package: [asciidoctorj-jruby, asciidoctorj-java, asciidoctorj]
     steps:
+      # the deprecated package asciidoctorj is pushed only once, with the version 4.0.0
+      # TODO(4.0.0): remove this step and the conditions of the next steps
+      - name: Check if the package is pushed
+        id: check
+        env:
+          VERSION: ${{ inputs.version }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          if ($env:PACKAGE -ne 'asciidoctorj' -or $env:VERSION -eq '4.0.0') {
+            "push=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "::notice::The deprecated package asciidoctorj is only pushed with the version 4.0.0"
+          }
       - uses: actions/download-artifact@v8
+        if: steps.check.outputs.push
         with:
-          name: chocolatey-package
+          name: chocolatey-package-${{ matrix.package }}
       - name: Push the package to the Chocolatey Community Repository
+        if: steps.check.outputs.push
         env:
           CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+          PACKAGE: ${{ matrix.package }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           if (-not $env:CHOCOLATEY_API_KEY) {
             throw 'The secret CHOCOLATEY_API_KEY is not available in the release environment'
           }
-          choco push (Get-Item asciidoctorj.*.nupkg).Name --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
+          choco push (Get-Item "$env:PACKAGE.*.nupkg").Name --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY

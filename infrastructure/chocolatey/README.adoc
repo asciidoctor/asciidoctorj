@@ -1,38 +1,73 @@
-= AsciidoctorJ Chocolatey package
+= AsciidoctorJ Chocolatey packages
 
-This directory contains the files of the https://community.chocolatey.org/packages/asciidoctorj[Chocolatey package] of AsciidoctorJ, which installs the distribution of the JRuby implementation (`asciidoctorj-jruby-cli-x.y.z-bin.zip`) published to Maven Central.
+This directory contains the files of the Chocolatey packages of AsciidoctorJ.
+There is one package for each implementation, in a directory that has the name of the package.
+The packages have the name of the Maven artifacts of the implementations.
 
-`asciidoctorj.nuspec` and the scripts of the `tools` directory are templates.
-The tokens `@VERSION@`, `@PACKAGE_VERSION@` and `@CHECKSUM@` are replaced by `pack.ps1`, which creates the package of a released version in the `build` directory.
+[cols="1,2,2"]
+|===
+|Package |Implementation |Distribution installed from Maven Central
+
+|https://community.chocolatey.org/packages/asciidoctorj-jruby[asciidoctorj-jruby]
+|JRuby implementation
+|`asciidoctorj-jruby-cli-x.y.z-bin.zip`
+
+|https://community.chocolatey.org/packages/asciidoctorj-java[asciidoctorj-java]
+|Java implementation
+|`asciidoctorj-java-cli-x.y.z-bin.zip`
+|===
+
+Both packages provide the `asciidoctorj` command, so they cannot be installed together.
+The installation of `asciidoctorj-java` fails when `asciidoctorj-jruby` is installed, and the other way around.
+
+The `.nuspec` file and the scripts of the `tools` directory of a package are templates.
+The tokens `@VERSION@`, `@PACKAGE_VERSION@` and `@CHECKSUM@` are replaced by `pack.ps1`, which creates the package of a released version in the `build/<package>` directory.
+
+== Deprecated package
+
+Before 4.0.0, the JRuby implementation was installed by the package https://community.chocolatey.org/packages/asciidoctorj[asciidoctorj].
+This package is deprecated in favor of `asciidoctorj-jruby`, so that the name of a package tells which implementation it installs.
+
+As https://docs.chocolatey.org/en-us/community-repository/maintainers/deprecate-a-chocolatey-package/[recommended by Chocolatey], the last version of `asciidoctorj` has no file and depends on `asciidoctorj-jruby`.
+With `choco upgrade asciidoctorj`, the users of the versions before 4.0.0 get `asciidoctorj-jruby`, which then receives the next versions.
+The installation of `asciidoctorj-java` also fails when a version of `asciidoctorj` before 4.0.0 is installed.
+
+The deprecated package is published only once, with the version 4.0.0.
+It is not published for a pre-release, so the users of the stable versions are not upgraded before 4.0.0.
+Once it is published, remove what is marked with `TODO(4.0.0)` in the Publish to Chocolatey workflow and in `pack.ps1`, as well as the `asciidoctorj` directory.
 
 == Automated publication
 
-The package is published by the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which is called by the Release workflow for every release, pre-releases included.
-It creates the package, installs it on a Windows runner to check that `asciidoctorj` runs, then pushes it to the Chocolatey Community Repository with the API key of the `releases@asciidoctor.org` account (secret `CHOCOLATEY_API_KEY` of the `release` environment).
+The packages are published by the https://github.com/asciidoctor/asciidoctorj/actions/workflows/publish-chocolatey.yaml[Publish to Chocolatey] workflow, which is called by the Release workflow for every release, pre-releases included.
+For each package, it creates the package, installs it on a Windows runner to check that `asciidoctorj` runs (for the deprecated package, it upgrades `asciidoctorj` 3.1.0 instead), then pushes it to the Chocolatey Community Repository with the API key of the `releases@asciidoctor.org` account (secret `CHOCOLATEY_API_KEY` of the `release` environment).
 
 The Chocolatey Community Repository does not accept a dot in the pre-release label of a version, so the dots of the label are removed from the version of the package.
 The package of AsciidoctorJ 4.0.0-alpha.1 gets the version 4.0.0-alpha1 (it still installs the distribution 4.0.0-alpha.1).
 
 The workflow can also be started by hand from the `main` branch to publish a version which is already released, for example when the push failed during the release.
 The versions before 4.0.0 are published from the `v3.1.x` branch, since their distribution has another name.
-Uncheck `push` to only create and test the package.
+Uncheck `push` to only create and test the packages.
 
 A new version is not available right away, since it first goes through the https://docs.chocolatey.org/en-us/community-repository/moderation/[moderation] of the Chocolatey Community Repository.
 
 == Publish by hand
 
-In PowerShell, run the following commands from this directory:
+In PowerShell, run the following commands from this directory.
+They publish the package `asciidoctorj-jruby`.
+Replace `asciidoctorj-jruby` with `asciidoctorj-java` to publish the package of the Java implementation.
 
 ----
 # Create the package
-> .\pack.ps1 -Version x.y.z
+> .\pack.ps1 -Version x.y.z -Package asciidoctorj-jruby
 
 # Test the package. You'll probably have to run this as administrator.
-> choco install asciidoctorj --version="x.y.z" --source="build" # add --pre for a pre-release
+> choco install asciidoctorj-jruby --version="x.y.z" --source="build\asciidoctorj-jruby" # add --pre for a pre-release
 > where asciidoctorj
 > asciidoctorj --version
-> choco uninstall asciidoctorj
+> choco uninstall asciidoctorj-jruby
 
 # Log into https://community.chocolatey.org/account and copy the API key, then push the package.
-> choco push build\asciidoctorj.x.y.z.nupkg --source="https://push.chocolatey.org/" --api-key=your-api-key
+> choco push build\asciidoctorj-jruby\asciidoctorj-jruby.x.y.z.nupkg --source="https://push.chocolatey.org/" --api-key=your-api-key
 ----
+
+To publish the deprecated package, create it with `-Package asciidoctorj` and push it after `asciidoctorj-jruby`, which it depends on.

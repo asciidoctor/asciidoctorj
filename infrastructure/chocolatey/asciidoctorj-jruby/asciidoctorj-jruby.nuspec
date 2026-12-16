@@ -1,13 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
-    <id>asciidoctorj</id>
-    <title>AsciidoctorJ (Install)</title>
+    <id>asciidoctorj-jruby</id>
+    <title>AsciidoctorJ JRuby (Install)</title>
     <version>@PACKAGE_VERSION@</version>
     <authors>Dan Allen, Alex Soto, Ryan Waldron, et al</authors>
     <owners>Asciidoctor Project</owners>
     <summary>Java bindings and command line interface for Asciidoctor.</summary>
     <description>Java bindings and command line interface for the Asciidoctor markup processor.
+    This package installs the JRuby implementation of AsciidoctorJ, which runs Asciidoctor (Ruby)
+    on JRuby. It replaces the package asciidoctorj, which is deprecated. The package
+    asciidoctorj-java installs the Java implementation, and the two packages cannot be installed
+    together since both provide the "asciidoctorj" command.
     Converts AsciiDoc to HTML5, EPUB3, PDF, DocBook, and other formats. To use, run
     "asciidoctorj" along with any Asciidoctor command line flags, e.g. "asciidoctorj
     -b pdf mydocument.adoc". You MUST install a Java runtime (Java 21 or later) such as

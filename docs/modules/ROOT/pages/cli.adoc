@@ -27,7 +27,7 @@ Both commands are named `asciidoctorj` and accept the options of the `asciidocto
 
 |Installation
 |Distribution (zip), SDKMAN, Chocolatey, JBang
-|Distribution (zip), SDKMAN
+|Distribution (zip), SDKMAN, Chocolatey
 |===
 
 The first sections of this page describe the command line interface of the JRuby implementation.
@@ -104,15 +104,18 @@ From 4.0.0, every version has the suffix of its implementation (`-jruby` or `-ja
 
 ==== Windows
 
-A {url-chocolatey}[Chocolatey] package is available which installs the
+The {url-chocolatey}[Chocolatey] package `asciidoctorj-jruby` installs the
 asciidoctorj-jruby-cli-{artifact-version}-bin.zip Maven artifact along with a
 binary shim in %ChocolateyInstall%\bin which lets you run AsciidoctorJ
 from the command line.
 
-  C:\> choco install asciidoctorj
+  C:\> choco install asciidoctorj-jruby
   C:\> where asciidoctorj
   C:\ProgramData\chocolatey\bin\asciidoctorj.exe
   C:\> asciidoctorj -b pdf README.adoc
+
+NOTE: Before 4.0.0, the package was named `asciidoctorj`.
+This package is deprecated, and its last version (4.0.0) installs `asciidoctorj-jruby` as a dependency.
 
 === Running AsciidoctorJ using JBang
 
@@ -194,6 +197,16 @@ $ sdk use asciidoctorj {artifact-version}-jruby
 
 NOTE: `sdk upgrade asciidoctorj` upgrades to the default version, which is the JRuby implementation.
 To upgrade the Java implementation, install its new version, e.g. `sdk install asciidoctorj {artifact-version}-java`.
+
+=== Installation with Chocolatey
+
+On Windows, the {url-chocolatey}[Chocolatey] package `asciidoctorj-java` installs the distribution along with a binary shim in %ChocolateyInstall%\bin, which lets you run AsciidoctorJ from the command line.
+
+  C:\> choco install asciidoctorj-java
+  C:\> asciidoctorj README.adoc
+
+The packages `asciidoctorj-jruby` (JRuby implementation) and `asciidoctorj-java` both provide the `asciidoctorj` command, so they can't be installed together.
+Uninstall one of them before you install the other.
 
 === Loading extensions and converters
 
