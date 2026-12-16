@@ -508,7 +508,7 @@ public class BlocksTest extends TestHelper {
                     A famous quote.
                     ____
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("blockquote", output, 1);
             assertCss("blockquote > simpara", output, 1);
             assertCss("blockquote > attribution", output, 1);
@@ -528,7 +528,7 @@ public class BlocksTest extends TestHelper {
                     A famous quote.
                     ____
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("epigraph", output, 1);
             assertCss("epigraph > simpara", output, 1);
             assertCss("epigraph > attribution", output, 1);
@@ -733,7 +733,7 @@ public class BlocksTest extends TestHelper {
                     A famous verse.
                     ____
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("blockquote", output, 1);
             assertCss("blockquote simpara", output, 0);
             assertCss("blockquote > literallayout", output, 1);
@@ -754,7 +754,7 @@ public class BlocksTest extends TestHelper {
                     A famous verse.
                     ____
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("epigraph", output, 1);
             assertCss("epigraph simpara", output, 0);
             assertCss("epigraph > literallayout", output, 1);
@@ -943,7 +943,7 @@ public class BlocksTest extends TestHelper {
                     You futz with XML.
                     ====
                     """;
-            var doc = documentFromString(input, Options.of("attributes", Options.of("example-number", "`")));
+            var doc = documentFromString(input, Maps.of("attributes", Maps.of("example-number", "`")));
             var output = doc.convert();
             assertXpath("(//*[@class=\"exampleblock\"])[1]/*[@class=\"title\"][text()=\"Example a. Writing Docs with AsciiDoc\"]", output, 1);
             assertXpath("(//*[@class=\"exampleblock\"])[2]/*[@class=\"title\"][text()=\"Example b. Writing Docs with DocBook\"]", output, 1);
@@ -1213,7 +1213,7 @@ public class BlocksTest extends TestHelper {
 
                     WARNING: The software you're about to use has *not* been tested.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             for (var type : list("note", "important", "tip", "caution", "warning")) {
                 assertCss(type, output, 1);
                 assertCss((str(type) + " > simpara"), output, 1);
@@ -1293,7 +1293,7 @@ public class BlocksTest extends TestHelper {
                     ....
                     """;
             for (var standalone : list(true, false)) {
-                var output = convertString(input, Options.of("standalone", standalone));
+                var output = convertString(input, Maps.of("standalone", standalone));
                 assertXpath("//pre", output, 1);
                 assertXpath("//pre/text()", output, 1);
                 var text = xmlnodesAtXpath("//pre/text()", output, 1).getText();
@@ -1319,7 +1319,7 @@ public class BlocksTest extends TestHelper {
                     ----
                     """;
             for (var standalone : list(true, false)) {
-                var output = convertString(input, Options.of("standalone", standalone));
+                var output = convertString(input, Maps.of("standalone", standalone));
                 assertXpath("//pre", output, 1);
                 assertXpath("//pre/text()", output, 1);
                 var text = xmlnodesAtXpath("//pre/text()", output, 1).getText();
@@ -1348,7 +1348,7 @@ public class BlocksTest extends TestHelper {
                     --
                     """;
             for (var standalone : list(true, false)) {
-                var output = convertString(input, Options.of("standalone", standalone));
+                var output = convertString(input, Maps.of("standalone", standalone));
                 assertXpath("//*[@class=\"verseblock\"]/pre", output, 1);
                 assertXpath("//*[@class=\"verseblock\"]/pre/text()", output, 1);
                 var text = xmlnodesAtXpath("//*[@class=\"verseblock\"]/pre/text()", output, 1).getText();
@@ -1377,7 +1377,7 @@ public class BlocksTest extends TestHelper {
 
                     ....
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var block = first(doc.getBlocks());
             assertEquals(list("", "", "  first line", "", "last line", "", "{empty}", ""), lines(block));
             var result = doc.convert();
@@ -1673,7 +1673,7 @@ public class BlocksTest extends TestHelper {
                     listing block
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("/screen[text()=\"listing block\"]", output, 1);
         }
 
@@ -1686,7 +1686,7 @@ public class BlocksTest extends TestHelper {
                     listing block
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("/formalpara", output, 1);
             assertXpath("/formalpara/title[text()=\"title\"]", output, 1);
             assertXpath("/formalpara/para/screen[text()=\"listing block\"]", output, 1);
@@ -1804,7 +1804,7 @@ public class BlocksTest extends TestHelper {
                     source block
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("/screen[@linenumbering=\"unnumbered\"][text()=\"source block\"]", output, 1);
         }
 
@@ -1818,7 +1818,7 @@ public class BlocksTest extends TestHelper {
                     source block
                     ----
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("/formalpara", output, 1);
             assertXpath("/formalpara/title[text()=\"title\"]", output, 1);
             assertXpath("/formalpara/para/screen[@linenumbering=\"unnumbered\"][text()=\"source block\"]", output, 1);
@@ -1913,7 +1913,7 @@ public class BlocksTest extends TestHelper {
 
                     Back to our regularly scheduled programming.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook", "keep_namespaces", true));
+            var output = convertString(input, Maps.of("backend", "docbook", "keep_namespaces", true));
             assertCss("article:root > para[xml|id=\"open\"]", output, 1);
             assertCss("article:root > para[xreflabel=\"Open Block\"]", output, 1);
             assertCss("article:root > simpara", output, 2);
@@ -1929,7 +1929,7 @@ public class BlocksTest extends TestHelper {
                     [open#openpara,reftext="Open Paragraph"]
                     This is an open paragraph.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook", "keep_namespaces", true));
+            var output = convertString(input, Maps.of("backend", "docbook", "keep_namespaces", true));
             assertCss("article:root > simpara", output, 1);
             assertCss("article:root > simpara[xml|id=\"openpara\"]", output, 1);
             assertCss("article:root > simpara[xreflabel=\"Open Paragraph\"]", output, 1);
@@ -1944,7 +1944,7 @@ public class BlocksTest extends TestHelper {
                     This is an open block with a title.
                     --
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("article > formalpara", output, 1);
             assertCss("article > formalpara > *", output, 2);
             assertCss("article > formalpara > title", output, 1);
@@ -1960,7 +1960,7 @@ public class BlocksTest extends TestHelper {
                     .Behold the open
                     This is an open paragraph with a title.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("article > formalpara", output, 1);
             assertCss("article > formalpara > *", output, 2);
             assertCss("article > formalpara > title", output, 1);
@@ -1979,7 +1979,7 @@ public class BlocksTest extends TestHelper {
                     It holds stuff.
                     --
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("article > para[role=container]", output, 1);
             assertCss("article > para[role=container] > simpara", output, 1);
         }
@@ -1992,7 +1992,7 @@ public class BlocksTest extends TestHelper {
                     This is an open block.
                     It holds stuff.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("article > simpara[role=container]", output, 1);
         }
     }
@@ -2089,7 +2089,7 @@ public class BlocksTest extends TestHelper {
                     line below
                     ++++
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var block = doc.getBlocks().get(1);
             assertEquals(list("", "", "  first line", "", "last line", "", ""), lines(block));
             var result = doc.convert();
@@ -2167,7 +2167,7 @@ public class BlocksTest extends TestHelper {
                     <mathphrase><![CDATA[\\sqrt{3x-1}+(1+x)^2 < y]]></mathphrase>
                     </informalequation>
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertEquals(Strings.strip(expect), Strings.strip(output));
         }
 
@@ -2375,7 +2375,7 @@ public class BlocksTest extends TestHelper {
                     </informalequation>
                     """);
             try (var logger = usingMemoryLogger()) {
-                var doc = documentFromString(input, Options.of("backend", "docbook", "standalone", false));
+                var doc = documentFromString(input, Maps.of("backend", "docbook", "standalone", false));
                 var actual = doc.convert();
                 if (isTruthy(asciimathAvailable)) {
                     assertEquals(expect, Strings.strip(actual));
@@ -2430,8 +2430,8 @@ public class BlocksTest extends TestHelper {
                     sqrt(3x-1)+(1+x)^2 < y
                     ++++
                     """;
-            for (var attributes : list(Options.of(), Options.of("stem", ""), Options.of("stem", "asciimath"), Options.of("stem", "bogus"))) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of(), Maps.of("stem", ""), Maps.of("stem", "asciimath"), Maps.of("stem", "bogus"))) {
+                var output = convertStringToEmbedded(input, Maps.of("attributes", attributes));
                 assertCss(".stemblock", output, 1);
                 var nodes = xmlnodesAtXpath("//*[@class=\"content\"]/child::text()", output);
                 assertEquals("\\$sqrt(3x-1)+(1+x)^2 &lt; y\\$", Strings.strip(str(first(nodes))));
@@ -2447,8 +2447,8 @@ public class BlocksTest extends TestHelper {
                     \\sqrt{3x-1}+(1+x)^2 < y
                     ++++
                     """;
-            for (var attributes : list(Options.of("stem", "latexmath"), Options.of("stem", "latex"), Options.of("stem", "tex"))) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", attributes));
+            for (var attributes : list(Maps.of("stem", "latexmath"), Maps.of("stem", "latex"), Maps.of("stem", "tex"))) {
+                var output = convertStringToEmbedded(input, Maps.of("attributes", attributes));
                 assertCss(".stemblock", output, 1);
                 var nodes = xmlnodesAtXpath("//*[@class=\"content\"]/child::text()", output);
                 assertEquals("\\[\\sqrt{3x-1}+(1+x)^2 &lt; y\\]", Strings.strip(str(first(nodes))));
@@ -2470,7 +2470,7 @@ public class BlocksTest extends TestHelper {
             var stemblock = doc.getBlocks().get(0);
             assertEquals("stem", stemblock.getContext());
             assertEquals("asciimath", get(stemblock.getAttributes(), "style"));
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss(".stemblock", output, 1);
             var nodes = xmlnodesAtXpath("//*[@class=\"content\"]/child::text()", output);
             assertEquals("\\$sqrt(3x-1)+(1+x)^2 &lt; y\\$", Strings.strip(str(first(nodes))));
@@ -2572,7 +2572,7 @@ public class BlocksTest extends TestHelper {
                     .{link-url}[{link-text}]{tm}
                     The one and only!
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("link-url", "https://acme.com", "link-text", "ACME", "tm", "(TM)")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("link-url", "https://acme.com", "link-text", "ACME", "tm", "(TM)")));
             assertCss(".title", output, 1);
             assertCss(".title a[href=\"https://acme.com\"]", output, 1);
             assertXpath(("//*[@class=\"title\"][contains(text(),\"" + str(decodeChar(8482)) + "\")]"), output, 1);
@@ -2623,7 +2623,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("converts SVG image using img element by default")
         void convertsSVGImageUsingImgElementByDefault() throws Exception {
             var input = "image::tiger.svg[Tiger]";
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("/*[@class=\"imageblock\"]//img[@src=\"tiger.svg\"][@alt=\"Tiger\"]", output, 1);
         }
 
@@ -2636,7 +2636,7 @@ public class BlocksTest extends TestHelper {
                     [%interactive]
                     image::tiger.svg[Tiger,100]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("/*[@class=\"imageblock\"]//object[@type=\"image/svg+xml\"][@data=\"images/tiger.svg\"][@width=\"100\"]/span[@class=\"alt\"][text()=\"Tiger\"]", output, 1);
         }
 
@@ -2660,7 +2660,7 @@ public class BlocksTest extends TestHelper {
                     [%interactive]
                     image::tiger.svg[Tiger,100,fallback=tiger.png]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("/*[@class=\"imageblock\"]//object[@type=\"image/svg+xml\"][@data=\"images/tiger.svg\"][@width=\"100\"]/img[@src=\"images/tiger.png\"][@width=\"100\"]", output, 1);
         }
 
@@ -2673,7 +2673,7 @@ public class BlocksTest extends TestHelper {
                     [%interactive]
                     image::http://example.org/tiger.svg?foo=bar[Tiger,100]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("/*[@class=\"imageblock\"]//object[@type=\"image/svg+xml\"][@data=\"http://example.org/tiger.svg?foo=bar\"][@width=\"100\"]/span[@class=\"alt\"][text()=\"Tiger\"]", output, 1);
         }
 
@@ -2686,7 +2686,7 @@ public class BlocksTest extends TestHelper {
                     [%interactive]
                     image::http://example.org/tiger-svg[Tiger,100,format=svg]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("/*[@class=\"imageblock\"]//object[@type=\"image/svg+xml\"][@data=\"http://example.org/tiger-svg\"][@width=\"100\"]/span[@class=\"alt\"][text()=\"Tiger\"]", output, 1);
         }
 
@@ -2699,7 +2699,7 @@ public class BlocksTest extends TestHelper {
                     [%inline]
                     image::circle.svg[Tiger,100]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertMatch(rx("<svg\\s[^>]*width=\"100\"[^>]*>"), output, 1);
             refuteMatch(rx("<svg\\s[^>]*width=\"500\"[^>]*>"), output);
             refuteMatch(rx("<svg\\s[^>]*height=\"500\"[^>]*>"), output);
@@ -2715,7 +2715,7 @@ public class BlocksTest extends TestHelper {
                     [%inline]
                     image::circle.svg[Tiger,100,link=self]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertMatch(rx("<svg\\s[^>]*width=\"100\"[^>]*>"), output);
             refuteMatch(rx("<a href="), output);
         }
@@ -2728,7 +2728,7 @@ public class BlocksTest extends TestHelper {
 
                     image::circle.svg[Circle,50%,opts=inline]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertMatch(rx("<svg\\s[^>]*width=\"50%\"[^>]*>"), output, 1);
         }
 
@@ -2740,7 +2740,7 @@ public class BlocksTest extends TestHelper {
 
                     image::circle.svg[Circle,opts=inline]
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             doc.getBlocks().get(0).setAttribute("width", 50);
             var output = doc.convert();
             assertMatch(rx("<svg\\s[^>]*width=\"50\"[^>]*>"), output, 1);
@@ -2756,7 +2756,7 @@ public class BlocksTest extends TestHelper {
                     [%inline]
                     image::circle.svg[Tiger,100]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertMatch(rx("<svg\\s[^>]*width=\"100\">"), output, 1);
         }
 
@@ -2764,7 +2764,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("should not throw exception if SVG to inline is empty")
         void shouldNotThrowExceptionIfSVGToInlineIsEmpty() throws Exception {
             var input = "image::empty.svg[nada,opts=inline]";
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("docdir", testdir(), "imagesdir", "fixtures")));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("docdir", testdir(), "imagesdir", "fixtures")));
             assertXpath("//svg", output, 0);
             assertXpath("//span[@class=\"alt\"][text()=\"nada\"]", output, 1);
             assertMessage(logger, "WARN", "~contents of SVG is empty:");
@@ -2774,7 +2774,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("should not throw exception if SVG to inline contains an incomplete start tag and explicit width is specified")
         void shouldNotThrowExceptionIfSVGToInlineContainsAnIncompleteStartTagAndExplicitWidthIsSpecified() throws Exception {
             var input = "image::incomplete.svg[,200,opts=inline]";
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("docdir", testdir(), "imagesdir", "fixtures")));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("docdir", testdir(), "imagesdir", "fixtures")));
             assertXpath("//svg", output, 1);
             assertXpath("//span[@class=\"alt\"]", output, 0);
         }
@@ -2783,7 +2783,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("embeds remote SVG to inline when inline option is set on block and allow-uri-read is set on document")
         void embedsRemoteSVGToInlineWhenInlineOptionIsSetOnBlockAndAllowUriReadIsSetOnDocument() throws Exception {
             var input = ("image::http://" + str(resolveLocalhost()) + ":9876/fixtures/circle.svg[Circle,100,100,opts=inline]");
-            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
             assertCss("svg", output, 1);
             assertCss("svg[style]", output, 0);
             assertCss("svg[width=\"100\"]", output, 1);
@@ -2804,7 +2804,7 @@ public class BlocksTest extends TestHelper {
                     [%inline]
                     image::no-such-image.svg[Alt Text]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docfile", "document.adoc")));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docfile", "document.adoc")));
             assertXpath("//span[@class=\"alt\"][text()=\"Alt Text\"]", output, 1);
             assertMessage(logger, "WARN", "~document.adoc: SVG does not exist or cannot be read");
         }
@@ -2816,7 +2816,7 @@ public class BlocksTest extends TestHelper {
                     [%inline]
                     image::no-such-image.svg[Alt Text]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("//span[@class=\"alt\"][text()=\"Alt Text\"]", output, 1);
             assertMessage(logger, "WARN", "~<stdin>: SVG does not exist or cannot be read");
         }
@@ -2935,7 +2935,7 @@ public class BlocksTest extends TestHelper {
         void shouldNotEncodeDoubleQuotesInAltTextWhenConvertingToDocBook() throws Exception {
             var input = "Select \"File > Open\"";
             var expected = "Select \"File &gt; Open\"";
-            var result = convertStringToEmbedded(("image::images/open.png[" + str(input) + "]"), Options.of("backend", "docbook"));
+            var result = convertStringToEmbedded(("image::images/open.png[" + str(input) + "]"), Maps.of("backend", "docbook"));
             assertIncludes(result, ("<phrase>" + str(expected) + "</phrase>"));
         }
 
@@ -3046,7 +3046,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("can align image in DocBook backend")
         void canAlignImageInDocBookBackend() throws Exception {
             var input = "image::images/sunset.jpg[Sunset,align=right]";
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//imagedata", output, 1);
             assertXpath("//imagedata[@align=\"right\"]", output, 1);
         }
@@ -3055,7 +3055,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("can convert block image with link in DocBook backend")
         void canConvertBlockImageWithLinkInDocBookBackend() throws Exception {
             var input = "image::images/tiger.png[Tiger, link=\"http://en.wikipedia.org/wiki/Tiger\"]";
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertMatch("<link xl:href=\"http://en.wikipedia.org/wiki/Tiger\"><mediaobject>", output);
         }
 
@@ -3067,7 +3067,7 @@ public class BlocksTest extends TestHelper {
 
                     image::tiger.png[Tiger, link=self]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertMatch("<link xl:href=\"img/tiger.png\"><mediaobject>", output);
         }
 
@@ -3075,7 +3075,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("should set content width and depth in DocBook backend if no scaling")
         void shouldSetContentWidthAndDepthInDocBookBackendIfNoScaling() throws Exception {
             var input = "image::images/sunset.jpg[Sunset,500,332]";
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//imagedata", output, 1);
             assertXpath("//imagedata[@contentwidth=\"500\"]", output, 1);
             assertXpath("//imagedata[@contentdepth=\"332\"]", output, 1);
@@ -3087,7 +3087,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("can scale image in DocBook backend")
         void canScaleImageInDocBookBackend() throws Exception {
             var input = "image::images/sunset.jpg[Sunset,500,332,scale=200]";
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//imagedata", output, 1);
             assertXpath("//imagedata[@scale=\"200\"]", output, 1);
             assertXpath("//imagedata[@width]", output, 0);
@@ -3100,7 +3100,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("scale image width in DocBook backend")
         void scaleImageWidthInDocBookBackend() throws Exception {
             var input = "image::images/sunset.jpg[Sunset,500,332,scaledwidth=25%]";
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//imagedata", output, 1);
             assertXpath("//imagedata[@width=\"25%\"]", output, 1);
             assertXpath("//imagedata[@depth]", output, 0);
@@ -3112,7 +3112,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("adds % to scaled width if no units given in DocBook backend ")
         void addsToScaledWidthIfNoUnitsGivenInDocBookBackend() throws Exception {
             var input = "image::images/sunset.jpg[Sunset,scaledwidth=25]";
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//imagedata", output, 1);
             assertXpath("//imagedata[@width=\"25%\"]", output, 1);
         }
@@ -3227,7 +3227,7 @@ public class BlocksTest extends TestHelper {
 
                     image::dot.gif[Dot]
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertEquals("fixtures", get(doc.getAttributes(), "imagesdir"));
             var output = doc.convert();
             assertXpath("//img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Dot\"]", output, 1);
@@ -3248,7 +3248,7 @@ public class BlocksTest extends TestHelper {
 
                     image::circle.svg[Tiger,100]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//img[starts-with(@src,\"data:image/svg+xml;base64,\")]", output, 1);
         }
 
@@ -3261,7 +3261,7 @@ public class BlocksTest extends TestHelper {
 
                     image::circle.svg[Tiger,100,link=self]
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertStringToEmbedded(input, Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//img[starts-with(@src,\"data:image/svg+xml;base64,\")]", output, 1);
             assertXpath("//a[starts-with(@href,\"data:image/svg+xml;base64,\")]", output, 1);
         }
@@ -3275,7 +3275,7 @@ public class BlocksTest extends TestHelper {
 
                     image::unreadable.gif[Dot]
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertEquals("fixtures", get(doc.getAttributes(), "imagesdir"));
             var output = doc.convert();
             assertXpath("//img[@src=\"data:image/gif;base64,\"]", output, 1);
@@ -3291,7 +3291,7 @@ public class BlocksTest extends TestHelper {
 
                     image::dot[Dot]
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertEquals("fixtures", get(doc.getAttributes(), "imagesdir"));
             var output = doc.convert();
             assertXpath("//img[starts-with(@src,\"data:application/octet-stream;base64,\")]", output, 1);
@@ -3301,7 +3301,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("embeds base64-encoded data uri for remote image when data-uri attribute is set")
         void embedsBase64EncodedDataUriForRemoteImageWhenDataUriAttributeIsSet() throws Exception {
             var input = (":data-uri:\n\nimage::http://" + str(resolveLocalhost()) + ":9876/fixtures/dot.gif[Dot]\n");
-            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
             assertXpath("//img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Dot\"]", output, 1);
         }
 
@@ -3309,7 +3309,7 @@ public class BlocksTest extends TestHelper {
         @DisplayName("embeds base64-encoded data uri for remote image when imagesdir is a URI and data-uri attribute is set")
         void embedsBase64EncodedDataUriForRemoteImageWhenImagesdirIsAURIAndDataUriAttributeIsSet() throws Exception {
             var input = (":data-uri:\n:imagesdir: http://" + str(resolveLocalhost()) + ":9876/fixtures\n\nimage::dot.gif[Dot]\n");
-            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
             assertXpath("//img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Dot\"]", output, 1);
         }
 
@@ -3324,7 +3324,7 @@ public class BlocksTest extends TestHelper {
         void usesRemoteImageUriWhenDataUriAttributeIsSetAndImageCannotBeRetrieved() throws Exception {
             var imageUri = ("http://" + str(resolveLocalhost()) + ":9876/fixtures/missing-image.gif");
             var input = (":data-uri:\n\nimage::" + str(imageUri) + "[Missing image]\n");
-            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
             assertXpath(("/*[@class=\"imageblock\"]//img[@src=\"" + str(imageUri) + "\"][@alt=\"Missing image\"]"), output, 1);
             assertMessage(logger, "WARN", "~could not retrieve image data from URI");
         }
@@ -3334,7 +3334,7 @@ public class BlocksTest extends TestHelper {
         void usesRemoteImageUriWhenDataUriAttributeIsSetAndAllowUriReadIsNotSet() throws Exception {
             var imageUri = ("http://" + str(resolveLocalhost()) + ":9876/fixtures/dot.gif");
             var input = (":data-uri:\n\nimage::" + str(imageUri) + "[Dot]\n");
-            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe")));
+            var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe")));
             assertXpath(("/*[@class=\"imageblock\"]//img[@src=\"" + str(imageUri) + "\"][@alt=\"Dot\"]"), output, 1);
         }
 
@@ -3367,7 +3367,7 @@ public class BlocksTest extends TestHelper {
 
                     image::dot.gif[Dot]
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertEquals("../..//fixtures/./../../fixtures", get(doc.getAttributes(), "imagesdir"));
             var output = doc.convert();
             assertXpath("//img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Dot\"]", output, 1);
@@ -3383,7 +3383,7 @@ public class BlocksTest extends TestHelper {
 
                     image::../..//fixtures/./../../fixtures/dot.gif[Dot]
                     """;
-            var doc = documentFromString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var doc = documentFromString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertEquals("./", get(doc.getAttributes(), "imagesdir"));
             var output = doc.convert();
             assertXpath("//img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Dot\"]", output, 1);
@@ -3393,7 +3393,7 @@ public class BlocksTest extends TestHelper {
         @Test
         @DisplayName("should use the imagesdir attribute set on the node when resolving the image path")
         void shouldUseTheImagesdirAttributeSetOnTheNodeWhenResolvingTheImagePath() throws Exception {
-            var image = blockFromString("image::rainbow.png[]", Options.of("attributes", Options.of("imagesdir", "images")));
+            var image = blockFromString("image::rainbow.png[]", Maps.of("attributes", Maps.of("imagesdir", "images")));
             image.setAttribute("imagesdir", "chapter-1/images");
             var imageUri = image.imageUri(image.getStringAttribute("target"));
             assertEquals("chapter-1/images/rainbow.png", imageUri);
@@ -3670,7 +3670,7 @@ public class BlocksTest extends TestHelper {
         @Test
         @DisplayName("should use the imagesdir attribute on the node when resolving the video path")
         void shouldUseTheImagesdirAttributeOnTheNodeWhenResolvingTheVideoPath() throws Exception {
-            var video = blockFromString("video::promo.mp4[]", Options.of("attributes", Options.of("imagesdir", "images")));
+            var video = blockFromString("video::promo.mp4[]", Maps.of("attributes", Maps.of("imagesdir", "images")));
             video.setAttribute("imagesdir", "chapter-1/videos");
             var videoUri = video.mediaUri(video.getStringAttribute("target"));
             assertEquals("chapter-1/videos/promo.mp4", videoUri);
@@ -3703,7 +3703,7 @@ public class BlocksTest extends TestHelper {
                     [TIP]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"./images/icons/tip.png\"][@alt=\"Tip\"]", output, 1);
         }
 
@@ -3717,7 +3717,7 @@ public class BlocksTest extends TestHelper {
                     [TIP]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"icons/tip.png\"][@alt=\"Tip\"]", output, 1);
         }
 
@@ -3730,7 +3730,7 @@ public class BlocksTest extends TestHelper {
                     [TIP,iconsdir=icons]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"icons/tip.png\"][@alt=\"Tip\"]", output, 1);
         }
 
@@ -3744,7 +3744,7 @@ public class BlocksTest extends TestHelper {
                     [TIP,icon=a]
                     Override the icon of an admonition block using an attribute
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"images/icons/a.png\"]", output, 1);
         }
 
@@ -3752,9 +3752,9 @@ public class BlocksTest extends TestHelper {
         @DisplayName("should allow icontype to be specified when using built-in admonition icon")
         void shouldAllowIcontypeToBeSpecifiedWhenUsingBuiltInAdmonitionIcon() throws Exception {
             var input = "TIP: Set the icontype using either the icontype attribute on the icons attribute.";
-            for (var attributes : list(Options.of("icons", "", "ext", "png"), Options.of("icons", "", "icontype", "jpg", "ext", "jpg"), Options.of("icons", "jpg", "ext", "jpg"), Options.of("icons", "image", "ext", "png"))) {
+            for (var attributes : list(Maps.of("icons", "", "ext", "png"), Maps.of("icons", "", "icontype", "jpg", "ext", "jpg"), Maps.of("icons", "jpg", "ext", "jpg"), Maps.of("icons", "image", "ext", "png"))) {
                 var expectedSrc = ("./images/icons/tip." + str(attributes.remove("ext")));
-                var output = convertString(input, Options.of("attributes", attributes));
+                var output = convertString(input, Maps.of("attributes", attributes));
                 assertXpath(("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"" + str(expectedSrc) + "\"]"), output, 1);
             }
         }
@@ -3766,9 +3766,9 @@ public class BlocksTest extends TestHelper {
                     [TIP,icon=hint]
                     Set the icontype using either the icontype attribute on the icons attribute.
                     """;
-            for (var attributes : list(Options.of("icons", "", "ext", "png"), Options.of("icons", "", "icontype", "jpg", "ext", "jpg"), Options.of("icons", "jpg", "ext", "jpg"), Options.of("icons", "image", "ext", "png"))) {
+            for (var attributes : list(Maps.of("icons", "", "ext", "png"), Maps.of("icons", "", "icontype", "jpg", "ext", "jpg"), Maps.of("icons", "jpg", "ext", "jpg"), Maps.of("icons", "image", "ext", "png"))) {
                 var expectedSrc = ("./images/icons/hint." + str(attributes.remove("ext")));
-                var output = convertString(input, Options.of("attributes", attributes));
+                var output = convertString(input, Maps.of("attributes", attributes));
                 assertXpath(("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"" + str(expectedSrc) + "\"]"), output, 1);
             }
         }
@@ -3785,7 +3785,7 @@ public class BlocksTest extends TestHelper {
                     [TIP]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Tip\"]", output, 1);
         }
 
@@ -3801,7 +3801,7 @@ public class BlocksTest extends TestHelper {
                     [TIP,icon=tip]
                     You can set a custom icon using the icon attribute on the block.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Tip\"]", output, 1);
         }
 
@@ -3817,7 +3817,7 @@ public class BlocksTest extends TestHelper {
                     [TIP]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("icons", "")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("icons", "")));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"fixtures/tip.gif\"][@alt=\"Tip\"]", output, 1);
         }
 
@@ -3833,7 +3833,7 @@ public class BlocksTest extends TestHelper {
                     [TIP]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=\"][@alt=\"Tip\"]", output, 1);
             assertMessage(logger, "WARN", "image has illegal reference to ancestor of jail; recovering automatically");
         }
@@ -3847,7 +3847,7 @@ public class BlocksTest extends TestHelper {
                     [TIP]
                     You can use icons for admonitions by setting the 'icons' attribute.
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertCss(("html > head > link[rel=\"stylesheet\"][href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/" + str(Asciidoctor.FONT_AWESOME_VERSION) + "/css/font-awesome.min.css\"]"), output, 1);
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/i[@class=\"fa icon-tip\"]", output, 1);
         }
@@ -3862,7 +3862,7 @@ public class BlocksTest extends TestHelper {
                     [TIP,icon=a.png]
                     Override the icon of an admonition block using an attribute
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SERVER.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SERVER.getLevel()));
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/i[@class=\"fa icon-tip\"]", output, 0);
             assertXpath("//*[@class=\"admonitionblock tip\"]//*[@class=\"icon\"]/img[@src=\"images/icons/a.png\"]", output, 1);
         }
@@ -3880,7 +3880,7 @@ public class BlocksTest extends TestHelper {
                     [source,ruby]
                     puts "AsciiDoc, FTW!"
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss(("html > head > link[rel=\"stylesheet\"][href=\"http://cdnjs.cloudflare.com/ajax/libs/font-awesome/" + str(Asciidoctor.FONT_AWESOME_VERSION) + "/css/font-awesome.min.css\"]"), output, 1);
             assertCss(("html > body > script[src=\"http://cdnjs.cloudflare.com/ajax/libs/highlight.js/" + str(Asciidoctor.HIGHLIGHT_JS_VERSION) + "/highlight.min.js\"]"), output, 1);
         }
@@ -3898,7 +3898,7 @@ public class BlocksTest extends TestHelper {
                     [source,ruby]
                     puts "AsciiDoc, FTW!"
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss(("html > head > link[rel=\"stylesheet\"][href=\"//cdnjs.cloudflare.com/ajax/libs/font-awesome/" + str(Asciidoctor.FONT_AWESOME_VERSION) + "/css/font-awesome.min.css\"]"), output, 1);
             assertCss(("html > body > script[src=\"//cdnjs.cloudflare.com/ajax/libs/highlight.js/" + str(Asciidoctor.HIGHLIGHT_JS_VERSION) + "/highlight.min.js\"]"), output, 1);
         }
@@ -3913,7 +3913,7 @@ public class BlocksTest extends TestHelper {
         void restrictsAccessToAncestorDirectoriesWhenSafeModeLevelIsAtLeastSAFE() throws Exception {
             var input = "image::asciidoctor.png[Asciidoctor]";
             var basedir = testdir();
-            var block = blockFromString(input, Options.of("attributes", Options.of("docdir", basedir)));
+            var block = blockFromString(input, Maps.of("attributes", Maps.of("docdir", basedir)));
             var doc = block.getDocument();
             assertTruthy((doc.getSafe() >= SafeMode.SAFE.getLevel()));
             assertEquals(joinPath(basedir, "images"), block.normalizeAssetPath("images"));
@@ -3926,7 +3926,7 @@ public class BlocksTest extends TestHelper {
         void doesNotRestrictAccessToAncestorDirectoriesWhenSafeModeIsDisabled() throws Exception {
             var input = "image::asciidoctor.png[Asciidoctor]";
             var basedir = testdir();
-            var block = blockFromString(input, Options.of("safe", SafeMode.UNSAFE.getLevel(), "attributes", Options.of("docdir", basedir)));
+            var block = blockFromString(input, Maps.of("safe", SafeMode.UNSAFE.getLevel(), "attributes", Maps.of("docdir", basedir)));
             var doc = block.getDocument();
             assertEquals(SafeMode.UNSAFE.getLevel(), doc.getSafe());
             assertEquals(joinPath(basedir, "images"), block.normalizeAssetPath("images"));
@@ -4154,7 +4154,7 @@ public class BlocksTest extends TestHelper {
                     And other stuff.
                     --
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("info > abstract", output, 1);
             assertCss("info > abstract > simpara", output, 2);
         }
@@ -4171,7 +4171,7 @@ public class BlocksTest extends TestHelper {
                     This article is about stuff.
                     --
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("info > abstract", output, 1);
             assertCss("info > abstract > title", output, 1);
             assertCss("info > abstract > title + simpara", output, 1);
@@ -4187,7 +4187,7 @@ public class BlocksTest extends TestHelper {
                     [abstract]
                     Abstract for book with title is valid
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("info > abstract", output, 1);
             assertCss("preface", output, 0);
         }
@@ -4201,7 +4201,7 @@ public class BlocksTest extends TestHelper {
                     [abstract]
                     Abstract for book is invalid.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("abstract", output, 0);
             assertMessage(logger, "WARN", "abstract block cannot be used in a document without a doctitle when doctype is book. Excluding block content.");
         }
@@ -4311,7 +4311,7 @@ public class BlocksTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("partintro", output, 1);
             assertCss("part[xml|id=\"_part_1\"] > partintro", output, 1);
             assertCss("partintro > simpara", output, 2);
@@ -4336,7 +4336,7 @@ public class BlocksTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("partintro", output, 1);
             assertCss("part[xml|id=\"_part_1\"] > partintro", output, 1);
             assertCss("partintro > title", output, 1);
@@ -4353,7 +4353,7 @@ public class BlocksTest extends TestHelper {
                     [partintro]
                     part intro paragraph
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("partintro", output, 0);
             assertMessage(logger, "ERROR", "partintro block can only be used when doctype is book and must be a child of a book part. Excluding block content.");
         }
@@ -4365,7 +4365,7 @@ public class BlocksTest extends TestHelper {
                     [partintro]
                     part intro paragraph
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("partintro", output, 0);
             assertMessage(logger, "ERROR", "partintro block can only be used when doctype is book and must be a child of a book part. Excluding block content.");
         }
@@ -4444,7 +4444,7 @@ public class BlocksTest extends TestHelper {
                     https://{application}.org[{gt}{gt}] <1>
                     ....
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var block = first(doc.getBlocks());
             assertEquals(list(Substitution.ATTRIBUTES, Substitution.SPECIAL_CHARACTERS, Substitution.MACROS), block.getSubs());
             var result = doc.convert();
@@ -4458,7 +4458,7 @@ public class BlocksTest extends TestHelper {
                     [subs="verbatim,-callouts"]
                     _hey now_ <1>
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var block = first(doc.getBlocks());
             assertEquals(list(Substitution.SPECIAL_CHARACTERS), block.getSubs());
             var result = doc.convert();
@@ -4587,7 +4587,7 @@ public class BlocksTest extends TestHelper {
             assertNotNull(ref);
             assertEquals("foo is bar", ref.getTitle());
             assertEquals("formal-para", doc.resolveId("foo is bar"));
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertInclude("<a href=\"#free-standing\">foo is still bar</a>", output);
             assertInclude("<h2 id=\"free-standing\" class=\"discrete\">foo is still bar</h2>", output);
         }

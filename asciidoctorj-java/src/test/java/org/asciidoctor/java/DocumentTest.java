@@ -54,27 +54,27 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("safe mode level set using string")
         void safeModeLevelSetUsingString() throws Exception {
-            var doc = emptyDocument(Options.of("safe", "server"));
+            var doc = emptyDocument(Maps.of("safe", "server"));
             assertEquals(SafeMode.SERVER.getLevel(), doc.getSafe());
-            doc = emptyDocument(Options.of("safe", "foo"));
+            doc = emptyDocument(Maps.of("safe", "foo"));
             assertEquals(SafeMode.SECURE.getLevel(), doc.getSafe());
         }
 
         @Test
         @DisplayName("safe mode level set using symbol")
         void safeModeLevelSetUsingSymbol() throws Exception {
-            var doc = emptyDocument(Options.of("safe", "server"));
+            var doc = emptyDocument(Maps.of("safe", "server"));
             assertEquals(SafeMode.SERVER.getLevel(), doc.getSafe());
-            doc = emptyDocument(Options.of("safe", "foo"));
+            doc = emptyDocument(Maps.of("safe", "foo"));
             assertEquals(SafeMode.SECURE.getLevel(), doc.getSafe());
         }
 
         @Test
         @DisplayName("safe mode level set using integer")
         void safeModeLevelSetUsingInteger() throws Exception {
-            var doc = emptyDocument(Options.of("safe", 10));
+            var doc = emptyDocument(Maps.of("safe", 10));
             assertEquals(SafeMode.SERVER.getLevel(), doc.getSafe());
-            doc = emptyDocument(Options.of("safe", 100));
+            doc = emptyDocument(Maps.of("safe", 100));
             assertEquals(100, doc.getSafe());
         }
 
@@ -93,7 +93,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("safe mode level can be set in the constructor")
         void safeModeLevelCanBeSetInTheConstructor() throws Exception {
-            var doc = new Document(new ArrayList<String>(), Options.of("safe", SafeMode.SAFE.getLevel()));
+            var doc = new Document(new ArrayList<String>(), Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertEquals(SafeMode.SAFE.getLevel(), doc.getSafe());
         }
 
@@ -107,7 +107,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("toc and sectnums should be enabled by default in DocBook backend")
         void tocAndSectnumsShouldBeEnabledByDefaultInDocBookBackend() throws Exception {
-            var doc = documentFromString("content", Options.of("backend", "docbook", "parse", true));
+            var doc = documentFromString("content", Maps.of("backend", "docbook", "parse", true));
             assertTruthy(doc.hasAttribute("toc"));
             assertTruthy(doc.hasAttribute("sectnums"));
             var result = doc.convert();
@@ -118,7 +118,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("maxdepth attribute should be set on asciidoc-toc and asciidoc-numbered processing instructions in DocBook backend")
         void maxdepthAttributeShouldBeSetOnAsciidocTocAndAsciidocNumberedProcessingInstructionsInDocBookBackend() throws Exception {
-            var doc = documentFromString("content", Options.of("backend", "docbook", "parse", true, "attributes", Options.of("toclevels", "1", "sectnumlevels", "1")));
+            var doc = documentFromString("content", Maps.of("backend", "docbook", "parse", true, "attributes", Maps.of("toclevels", "1", "sectnumlevels", "1")));
             assertTruthy(doc.hasAttribute("toc"));
             assertTruthy(doc.hasAttribute("sectnums"));
             var result = doc.convert();
@@ -134,7 +134,7 @@ public class DocumentTest extends TestHelper {
                     :toc!:
                     :sectnums!:
                     """;
-            var doc = documentFromString(input, Options.of("backend", "docbook"));
+            var doc = documentFromString(input, Maps.of("backend", "docbook"));
             assertFalsy(doc.hasAttribute("toc"));
             assertFalsy(doc.hasAttribute("sectnums"));
         }
@@ -148,7 +148,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var result = convertString(input, Options.of("backend", "docbook"));
+            var result = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/article", result, 1);
             assertXpath("/article/info", result, 0);
         }
@@ -160,7 +160,7 @@ public class DocumentTest extends TestHelper {
                     = Document Title
                     :numbered!:
                     """;
-            var doc = documentFromString(input, Options.of("backend", "docbook"));
+            var doc = documentFromString(input, Maps.of("backend", "docbook"));
             assertFalsy(doc.hasAttribute("sectnums"));
         }
     }
@@ -173,11 +173,11 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo files for html backend")
         void shouldIncludeDocinfoFilesForHtmlBackend() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var cases = Options.of("docinfo", Options.of("head_script", 1, "meta", 0, "top_link", 0, "footer_script", 1, "navbar", 1), "docinfo=private", Options.of("head_script", 1, "meta", 0, "top_link", 0, "footer_script", 1, "navbar", 1), "docinfo1", Options.of("head_script", 0, "meta", 1, "top_link", 1, "footer_script", 0, "navbar", 0), "docinfo=shared", Options.of("head_script", 0, "meta", 1, "top_link", 1, "footer_script", 0, "navbar", 0), "docinfo2", Options.of("head_script", 1, "meta", 1, "top_link", 1, "footer_script", 1, "navbar", 1), "docinfo docinfo2", Options.of("head_script", 1, "meta", 1, "top_link", 1, "footer_script", 1, "navbar", 1), "docinfo=private,shared", Options.of("head_script", 1, "meta", 1, "top_link", 1, "footer_script", 1, "navbar", 1), "docinfo=private-head", Options.of("head_script", 1, "meta", 0, "top_link", 0, "footer_script", 0, "navbar", 0), "docinfo=private-header", Options.of("head_script", 0, "meta", 0, "top_link", 0, "footer_script", 0, "navbar", 1), "docinfo=shared-head", Options.of("head_script", 0, "meta", 1, "top_link", 0, "footer_script", 0, "navbar", 0), "docinfo=private-footer", Options.of("head_script", 0, "meta", 0, "top_link", 0, "footer_script", 1, "navbar", 0), "docinfo=shared-footer", Options.of("head_script", 0, "meta", 0, "top_link", 1, "footer_script", 0, "navbar", 0), "docinfo=private-head\\ ,\\ shared-footer", Options.of("head_script", 1, "meta", 0, "top_link", 1, "footer_script", 0, "navbar", 0));
+            var cases = Maps.of("docinfo", Maps.of("head_script", 1, "meta", 0, "top_link", 0, "footer_script", 1, "navbar", 1), "docinfo=private", Maps.of("head_script", 1, "meta", 0, "top_link", 0, "footer_script", 1, "navbar", 1), "docinfo1", Maps.of("head_script", 0, "meta", 1, "top_link", 1, "footer_script", 0, "navbar", 0), "docinfo=shared", Maps.of("head_script", 0, "meta", 1, "top_link", 1, "footer_script", 0, "navbar", 0), "docinfo2", Maps.of("head_script", 1, "meta", 1, "top_link", 1, "footer_script", 1, "navbar", 1), "docinfo docinfo2", Maps.of("head_script", 1, "meta", 1, "top_link", 1, "footer_script", 1, "navbar", 1), "docinfo=private,shared", Maps.of("head_script", 1, "meta", 1, "top_link", 1, "footer_script", 1, "navbar", 1), "docinfo=private-head", Maps.of("head_script", 1, "meta", 0, "top_link", 0, "footer_script", 0, "navbar", 0), "docinfo=private-header", Maps.of("head_script", 0, "meta", 0, "top_link", 0, "footer_script", 0, "navbar", 1), "docinfo=shared-head", Maps.of("head_script", 0, "meta", 1, "top_link", 0, "footer_script", 0, "navbar", 0), "docinfo=private-footer", Maps.of("head_script", 0, "meta", 0, "top_link", 0, "footer_script", 1, "navbar", 0), "docinfo=shared-footer", Maps.of("head_script", 0, "meta", 0, "top_link", 1, "footer_script", 0, "navbar", 0), "docinfo=private-head\\ ,\\ shared-footer", Maps.of("head_script", 1, "meta", 0, "top_link", 1, "footer_script", 0, "navbar", 0));
             for (var entry : entries(cases)) {
                 var attrVal = entry.getKey();
                 var markup = entry.getValue();
-                var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", ("linkcss copycss! " + str(attrVal))));
+                var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", ("linkcss copycss! " + str(attrVal))));
                 refuteEmpty(output);
                 assertCss("script[src=\"modernizr.js\"]", output, get(markup, "head_script"));
                 assertCss("meta[http-equiv=\"imagetoolbar\"]", output, get(markup, "meta"));
@@ -192,7 +192,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo header even if noheader attribute is set")
         void shouldIncludeDocinfoHeaderEvenIfNoheaderAttributeIsSet() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "private-header", "noheader", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "private-header", "noheader", "")));
             refuteEmpty(output);
             assertCss("body > nav.navbar", output, 1);
             assertCss("body > nav.navbar + #content", output, 1);
@@ -202,7 +202,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo footer even if nofooter attribute is set")
         void shouldIncludeDocinfoFooterEvenIfNofooterAttributeIsSet() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo1", "", "nofooter", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo1", "", "nofooter", "")));
             refuteEmpty(output);
             assertCss("body > a#top", output, 1);
         }
@@ -211,8 +211,8 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include user docinfo after built-in docinfo")
         void shouldIncludeUserDocinfoAfterBuiltInDocinfo() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var attrs = Options.of("docinfo", "shared", "source-highlighter", "highlight.js", "linkcss", "", "copycss", null);
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", "safe", "attributes", attrs));
+            var attrs = Maps.of("docinfo", "shared", "source-highlighter", "highlight.js", "linkcss", "", "copycss", null);
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", "safe", "attributes", attrs));
             assertCss("link[rel=stylesheet] + meta[http-equiv=imagetoolbar]", output, 1);
             assertCss("meta[http-equiv=imagetoolbar] + *", output, 0);
             assertCss("script + a#top", output, 1);
@@ -223,19 +223,19 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo files for html backend with custom docinfodir")
         void shouldIncludeDocinfoFilesForHtmlBackendWithCustomDocinfodir() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "", "docinfodir", "custom-docinfodir")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "", "docinfodir", "custom-docinfodir")));
             refuteEmpty(output);
             assertCss("script[src=\"bootstrap.js\"]", output, 1);
             assertCss("meta[name=\"robots\"]", output, 0);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo1", "", "docinfodir", "custom-docinfodir")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo1", "", "docinfodir", "custom-docinfodir")));
             refuteEmpty(output);
             assertCss("script[src=\"bootstrap.js\"]", output, 0);
             assertCss("meta[name=\"robots\"]", output, 1);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo2", "", "docinfodir", "./custom-docinfodir")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo2", "", "docinfodir", "./custom-docinfodir")));
             refuteEmpty(output);
             assertCss("script[src=\"bootstrap.js\"]", output, 1);
             assertCss("meta[name=\"robots\"]", output, 1);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo2", "", "docinfodir", "custom-docinfodir/subfolder")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo2", "", "docinfodir", "custom-docinfodir/subfolder")));
             refuteEmpty(output);
             assertCss("script[src=\"bootstrap.js\"]", output, 0);
             assertCss("meta[name=\"robots\"]", output, 0);
@@ -245,18 +245,18 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo files in docbook backend")
         void shouldIncludeDocinfoFilesInDocbookBackend() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "")));
             refuteEmpty(output);
             assertCss("productname", output, 0);
             assertCss("copyright", output, 1);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo1", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo1", "")));
             refuteEmpty(output);
             assertCss("productname", output, 1);
             assertXpath("//xmlns:productname[text()=\"Asciidoctor™\"]", output, 1);
             assertCss("edition", output, 1);
             assertXpath("//xmlns:edition[text()=\"1.0\"]", output, 1);
             assertCss("copyright", output, 0);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo2", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo2", "")));
             refuteEmpty(output);
             assertCss("productname", output, 1);
             assertXpath("//xmlns:productname[text()=\"Asciidoctor™\"]", output, 1);
@@ -268,7 +268,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should use header docinfo in place of default header")
         void shouldUseHeaderDocinfoInPlaceOfDefaultHeader() throws Exception {
-            var output = Asciidoctor.convertFile(fixturePath("sample.adoc"), Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "private-header", "noheader", "")));
+            var output = Asciidoctor.convertFile(fixturePath("sample.adoc"), Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "private-header", "noheader", "")));
             refuteEmpty(output);
             assertCss("article > info", output, 1);
             assertCss("article > info > title", output, 1);
@@ -280,15 +280,15 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo footer files for html backend")
         void shouldIncludeDocinfoFooterFilesForHtmlBackend() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "")));
             refuteEmpty(output);
             assertCss("body script", output, 1);
             assertCss("a#top", output, 0);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo1", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo1", "")));
             refuteEmpty(output);
             assertCss("body script", output, 0);
             assertCss("a#top", output, 1);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo2", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo2", "")));
             refuteEmpty(output);
             assertCss("body script", output, 1);
             assertCss("a#top", output, 1);
@@ -298,16 +298,16 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include docinfo footer files in DocBook backend")
         void shouldIncludeDocinfoFooterFilesInDocBookBackend() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "")));
             refuteEmpty(output);
             assertCss("article > revhistory", output, 1);
             assertXpath("/xmlns:article/xmlns:revhistory/xmlns:revision/xmlns:revnumber[text()=\"1.0\"]", output, 1);
             assertCss("glossary", output, 0);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo1", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo1", "")));
             refuteEmpty(output);
             assertCss("article > revhistory", output, 0);
             assertCss("glossary[xml|id=\"_glossary\"]", output, 1);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo2", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo2", "")));
             refuteEmpty(output);
             assertCss("article > revhistory", output, 1);
             assertXpath("/xmlns:article/xmlns:revhistory/xmlns:revision/xmlns:revnumber[text()=\"1.0\"]", output, 1);
@@ -319,7 +319,7 @@ public class DocumentTest extends TestHelper {
         void shouldForceEncodingOfDocinfoFilesToUTF8() throws Exception {
             // NOTE Java does not have a default internal/external encoding; docinfo files are always read as UTF-8
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "private,shared")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "private,shared")));
             refuteEmpty(output);
             assertCss("productname", output, 1);
             assertIncludes(output, "<productname>Asciidoctor™</productname>");
@@ -332,11 +332,11 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should not include docinfo files by default")
         void shouldNotIncludeDocinfoFilesByDefault() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel()));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel()));
             refuteEmpty(output);
             assertCss("script[src=\"modernizr.js\"]", output, 0);
             assertCss("meta[http-equiv=\"imagetoolbar\"]", output, 0);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel()));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "safe", SafeMode.SERVER.getLevel()));
             refuteEmpty(output);
             assertCss("productname", output, 0);
             assertCss("copyright", output, 0);
@@ -346,11 +346,11 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should not include docinfo files if safe mode is SECURE or greater")
         void shouldNotIncludeDocinfoFilesIfSafeModeIsSECUREOrGreater() throws Exception {
             var sampleInputPath = fixturePath("basic.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "attributes", Options.of("docinfo2", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "attributes", Maps.of("docinfo2", "")));
             refuteEmpty(output);
             assertCss("script[src=\"modernizr.js\"]", output, 0);
             assertCss("meta[http-equiv=\"imagetoolbar\"]", output, 0);
-            output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "backend", "docbook", "attributes", Options.of("docinfo2", "")));
+            output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "backend", "docbook", "attributes", Maps.of("docinfo2", "")));
             refuteEmpty(output);
             assertCss("productname", output, 0);
             assertCss("copyright", output, 0);
@@ -361,7 +361,7 @@ public class DocumentTest extends TestHelper {
         void shouldSubstituteAttributesInDocinfoFilesByDefault() throws Exception {
             var sampleInputPath = fixturePath("subs.adoc");
             try (var logger = usingMemoryLogger()) {
-                var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", "server", "attributes", Options.of("docinfo", "", "bootstrap-version", null, "linkcss", "", "attribute-missing", "drop-line")));
+                var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", "server", "attributes", Maps.of("docinfo", "", "bootstrap-version", null, "linkcss", "", "attribute-missing", "drop-line")));
                 refuteEmpty(output);
                 assertCss("script", output, 0);
                 assertXpath("//meta[@name=\"copyright\"][@content=\"(C) OpenDevise\"]", output, 1);
@@ -373,7 +373,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should apply explicit substitutions to docinfo files")
         void shouldApplyExplicitSubstitutionsToDocinfoFiles() throws Exception {
             var sampleInputPath = fixturePath("subs.adoc");
-            var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", "server", "attributes", Options.of("docinfo", "", "docinfosubs", "attributes,replacements", "linkcss", "")));
+            var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", "server", "attributes", Maps.of("docinfo", "", "docinfosubs", "attributes,replacements", "linkcss", "")));
             refuteEmpty(output);
             assertCss("script[src=\"bootstrap.3.2.0.min.js\"]", output, 1);
             assertXpath(("//meta[@name=\"copyright\"][@content=\"" + str(decodeChar(169)) + " OpenDevise\"]"), output, 1);
@@ -387,7 +387,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should add MathJax script to HTML head if stem attribute is set")
         void shouldAddMathJaxScriptToHTMLHeadIfStemAttributeIsSet() throws Exception {
-            var output = convertString("", Options.of("attributes", Options.of("stem", "")));
+            var output = convertString("", Maps.of("attributes", Maps.of("stem", "")));
             assertMatch("<script type=\"text/x-mathjax-config\">", output);
             assertMatch("inlineMath: [[\"\\\\(\", \"\\\\)\"]]", output);
             assertMatch("displayMath: [[\"\\\\[\", \"\\\\]\"]]", output);
@@ -417,7 +417,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("convert methods on built-in converter are registered when backend is docbook5")
         void convertMethodsOnBuiltInConverterAreRegisteredWhenBackendIsDocbook5() throws Exception {
-            var doc = documentFromString("", Options.of("attributes", Options.of("backend", "docbook5")));
+            var doc = documentFromString("", Maps.of("attributes", Maps.of("backend", "docbook5")));
             assertEquals("docbook5", get(doc.getAttributes(), "backend"));
             assertTruthy(doc.getAttributes().containsKey("backend-docbook5"));
             assertEquals("docbook", get(doc.getAttributes(), "basebackend"));
@@ -438,7 +438,7 @@ public class DocumentTest extends TestHelper {
                 var val = it.get(0);
                 var href = it.get(1);
                 var type = it.get(2);
-                var result = convertString("= Untitled", Options.of("attributes", Options.of("favicon", val)));
+                var result = convertString("= Untitled", Maps.of("attributes", Maps.of("favicon", val)));
                 assertCss("link[rel=\"icon\"]", result, 1);
                 assertCss("link[rel=\"icon\"][href=\"" + href + "\"]", result, 1);
                 assertCss("link[rel=\"icon\"][type=\"" + type + "\"]", result, 1);
@@ -500,7 +500,7 @@ public class DocumentTest extends TestHelper {
 
                     +content+
                     """;
-            var doc = documentFromString(input, Options.of("attributes", Options.of("compat-mode", null)));
+            var doc = documentFromString(input, Maps.of("attributes", Maps.of("compat-mode", null)));
             assertTruthy(doc.isAttributeLocked("compat-mode"));
             assertNull(doc.getAttribute("compat-mode"));
             var result = doc.convert();
@@ -515,7 +515,7 @@ public class DocumentTest extends TestHelper {
 
                     contentfootnote:[placeholder]
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("max-width", "70em")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("max-width", "70em")));
             assertCss("body[style]", output, 0);
             assertCss("#header[style=\"max-width: 70em;\"]", output, 1);
             assertCss("#content[style=\"max-width: 70em;\"]", output, 1);
@@ -584,7 +584,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var doc = documentFromString(input, Options.of("attributes", Options.of("title-separator", " -")));
+            var doc = documentFromString(input, Maps.of("attributes", Maps.of("title-separator", " -")));
             var title = doc.getPartitionedDoctitle(null, true, false);
             assertTruthy(title.hasSubtitle());
             assertTruthy(title.isSanitized());
@@ -766,7 +766,7 @@ public class DocumentTest extends TestHelper {
 
                         {doctitle}
                         """;
-                var doc = documentFromString(input, Options.of("attributes", Options.of("attribute-missing", "warn")));
+                var doc = documentFromString(input, Maps.of("attributes", Maps.of("attribute-missing", "warn")));
                 assertEmpty(logger);
                 assertEquals("ACME Docs", doc.getAttribute("doctitle"));
                 assertEquals("ACME Docs", doc.getDoctitle());
@@ -784,7 +784,7 @@ public class DocumentTest extends TestHelper {
 
                         {doctitle}
                         """;
-                var doc = documentFromString(input, Options.of("attributes", Options.of("attribute-missing", "warn")));
+                var doc = documentFromString(input, Maps.of("attributes", Maps.of("attribute-missing", "warn")));
                 assertEmpty(logger);
                 assertEquals("{project-name} Docs", doc.getAttribute("doctitle"));
                 assertEquals("ACME Docs", doc.getDoctitle());
@@ -805,7 +805,7 @@ public class DocumentTest extends TestHelper {
 
                     text
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss("#header h1", output, 1);
             assertCss("#content h1", output, 0);
         }
@@ -826,7 +826,7 @@ public class DocumentTest extends TestHelper {
 
                     text
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss("#header h1", output, 1);
             assertCss("#content h1", output, 0);
         }
@@ -845,7 +845,7 @@ public class DocumentTest extends TestHelper {
 
                     text
                     """;
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel()));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel()));
             assertCss("#header h1", output, 1);
             assertCss("#content h1", output, 0);
         }
@@ -854,7 +854,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should recognize document title in include file when preceded by blank lines")
         void shouldRecognizeDocumentTitleInIncludeFileWhenPrecededByBlankLines() throws Exception {
             var input = "include::fixtures/include-with-leading-blank-line.adoc[]\n";
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//h1[text()=\"Document Title\"]", output, 1);
             assertCss("#toc", output, 1);
         }
@@ -863,7 +863,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should include specified lines even when leading lines are skipped")
         void shouldIncludeSpecifiedLinesEvenWhenLeadingLinesAreSkipped() throws Exception {
             var input = "include::fixtures/include-with-leading-blank-line.adoc[lines=6]\n";
-            var output = convertString(input, Options.of("safe", SafeMode.SAFE.getLevel(), "attributes", Options.of("docdir", testdir())));
+            var output = convertString(input, Maps.of("safe", SafeMode.SAFE.getLevel(), "attributes", Maps.of("docdir", testdir())));
             assertXpath("//h2[text()=\"Section\"]", output, 1);
         }
 
@@ -964,7 +964,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("revhistory", output, 1);
             assertCss("revhistory > revision", output, 1);
             assertCss("revhistory > revision > date", output, 1);
@@ -982,7 +982,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("revhistory", output, 1);
             assertCss("revhistory > revision", output, 1);
             assertCss("revhistory > revision > date", output, 1);
@@ -999,7 +999,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("revhistory", output, 0);
         }
 
@@ -1014,7 +1014,7 @@ public class DocumentTest extends TestHelper {
 
                     more info...
                     """;
-            var output = convertString(input, Options.of("backend", "docbook5"));
+            var output = convertString(input, Maps.of("backend", "docbook5"));
             assertXpath("/article/info", output, 1);
             assertXpath("/article/info/title[text()=\"AsciiDoc\"]", output, 1);
             assertXpath("/article/info/author/personname", output, 1);
@@ -1034,7 +1034,7 @@ public class DocumentTest extends TestHelper {
 
                     more info...
                     """;
-            var output = convertString(input, Options.of("backend", "docbook", "keep_namespaces", true));
+            var output = convertString(input, Maps.of("backend", "docbook", "keep_namespaces", true));
             assertCss("article:root[xml|id=\"document-id\"]", output, 1);
         }
 
@@ -1048,7 +1048,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/article/info/author", output, 1);
             assertXpath("/article/info/author/personname/firstname[text()=\"Doc\"]", output, 1);
             assertXpath("/article/info/author/personname/surname[text()=\"Writer\"]", output, 1);
@@ -1079,7 +1079,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//author", output, 1);
             assertXpath(("//author/personname/surname[text()=\"O" + str(decodeChar(8217)) + "Grady\"]"), output, 1);
         }
@@ -1141,7 +1141,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/article/info/author", output, 0);
             assertXpath("/article/info/authorgroup", output, 1);
             assertXpath("/article/info/authorgroup/author", output, 2);
@@ -1157,7 +1157,7 @@ public class DocumentTest extends TestHelper {
 
                     {lastname}, {firstname} ({authorinitials})
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             assertEquals("Doc Writer", doc.getAttribute("author"));
             assertNull(doc.getAttribute("author_1"));
             assertEquals("Writer", doc.getAttribute("lastname"));
@@ -1177,7 +1177,7 @@ public class DocumentTest extends TestHelper {
 
                     {lastname}, {firstname} ({authorinitials})
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             assertEquals("Doc Writer", doc.getAttribute("author"));
             assertEquals("DOC", doc.getAttribute("authorinitials"));
             assertEquals(1, doc.getAttribute("authorcount"));
@@ -1193,7 +1193,7 @@ public class DocumentTest extends TestHelper {
 
                     {lastname}, {firstname} ({authorinitials})
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             assertEquals("Doc Writer", doc.getAttribute("author"));
             assertEquals("Doc Writer, Other Author", doc.getAttribute("authors"));
             assertEquals("Doc Writer", doc.getAttribute("author_1"));
@@ -1219,7 +1219,7 @@ public class DocumentTest extends TestHelper {
 
                     {lastname}, {firstname} ({authorinitials})
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             assertEquals("Doc Writer", doc.getAttribute("author"));
             assertEquals("Doc Writer", doc.getAttribute("author_1"));
             assertEquals("DW", doc.getAttribute("authorinitials"));
@@ -1296,7 +1296,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/article/info/author", output, 0);
             assertXpath("/article/info/authorgroup", output, 1);
             assertXpath("/article/info/authorgroup/author", output, 2);
@@ -1315,7 +1315,7 @@ public class DocumentTest extends TestHelper {
 
                     Essential for catching road runners.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook5"));
+            var output = convertString(input, Maps.of("backend", "docbook5"));
             assertXpath("/article/info/copyright", output, 1);
             assertXpath("/article/info/copyright/holder[text()=\"ACME, Inc.\"]", output, 1);
         }
@@ -1329,7 +1329,7 @@ public class DocumentTest extends TestHelper {
 
                     Essential for catching road runners.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook5"));
+            var output = convertString(input, Maps.of("backend", "docbook5"));
             assertXpath("/article/info/copyright", output, 1);
             assertXpath("/article/info/copyright/holder[text()=\"ACME, Inc.\"]", output, 1);
             assertXpath("/article/info/copyright/year", output, 1);
@@ -1345,7 +1345,7 @@ public class DocumentTest extends TestHelper {
 
                     Essential for catching road runners.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook5"));
+            var output = convertString(input, Maps.of("backend", "docbook5"));
             assertXpath("/article/info/copyright", output, 1);
             assertXpath("/article/info/copyright/holder[text()=\"ACME, Inc.\"]", output, 1);
             assertXpath("/article/info/copyright/year", output, 1);
@@ -1380,7 +1380,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("can disable last updated in footer")
         void canDisableLastUpdatedInFooter() throws Exception {
-            var doc = documentFromString("= Document Title\n\npreamble", Options.of("attributes", Options.of("last-update-label!", "")));
+            var doc = documentFromString("= Document Title\n\npreamble", Maps.of("attributes", Maps.of("last-update-label!", "")));
             var result = doc.convert();
             assertXpath("//*[@id=\"footer-text\"]", result, 1);
             assertXpath("//*[@id=\"footer-text\"][normalize-space(text())=\"\"]", result, 1);
@@ -1389,7 +1389,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should create embedded document if standalone option passed to constructor is false")
         void shouldCreateEmbeddedDocumentIfStandaloneOptionPassedToConstructorIsFalse() throws Exception {
-            var doc = new Document("= Document Title\n\ncontent", Options.of("standalone", false)).parse();
+            var doc = new Document("= Document Title\n\ncontent", Maps.of("standalone", false)).parse();
             assertTruthy(doc.hasAttribute("embedded"));
             var result = doc.convert();
             assertXpath("/html", result, 0);
@@ -1402,9 +1402,9 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should create embedded document if standalone option passed to convert method is false")
         void shouldCreateEmbeddedDocumentIfStandaloneOptionPassedToConvertMethodIsFalse() throws Exception {
-            var doc = new Document("= Document Title\n\ncontent", Options.of("standalone", true)).parse();
+            var doc = new Document("= Document Title\n\ncontent", Maps.of("standalone", true)).parse();
             assertFalsy(doc.hasAttribute("embedded"));
-            var result = doc.convert(Options.of("standalone", false));
+            var result = doc.convert(Maps.of("standalone", false));
             assertXpath("/html", result, 0);
             assertXpath("/h1", result, 1);
             assertXpath("/*[@id=\"header\"]", result, 0);
@@ -1415,7 +1415,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should create embedded document if deprecated header_footer option is false")
         void shouldCreateEmbeddedDocumentIfDeprecatedHeader_footerOptionIsFalse() throws Exception {
-            var doc = new Document("= Document Title\n\ncontent", Options.of("header_footer", false)).parse();
+            var doc = new Document("= Document Title\n\ncontent", Maps.of("header_footer", false)).parse();
             assertTruthy(doc.hasAttribute("embedded"));
             var result = doc.convert();
             assertXpath("/html", result, 0);
@@ -1428,9 +1428,9 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should create embedded document if header_footer option passed to convert method is false")
         void shouldCreateEmbeddedDocumentIfHeader_footerOptionPassedToConvertMethodIsFalse() throws Exception {
-            var doc = new Document("= Document Title\n\ncontent", Options.of("header_footer", true)).parse();
+            var doc = new Document("= Document Title\n\ncontent", Maps.of("header_footer", true)).parse();
             assertFalsy(doc.hasAttribute("embedded"));
-            var result = doc.convert(Options.of("header_footer", false));
+            var result = doc.convert(Maps.of("header_footer", false));
             assertXpath("/html", result, 0);
             assertXpath("/h1", result, 1);
             assertXpath("/*[@id=\"header\"]", result, 0);
@@ -1446,7 +1446,7 @@ public class DocumentTest extends TestHelper {
 
                     content
                     """;
-            var result = convertStringToEmbedded(input, Options.of("attributes", Options.of("notitle!", "")));
+            var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("notitle!", "")));
             assertXpath("/html", result, 0);
             assertXpath("/h1", result, 1);
             assertXpath("/*[@id=\"header\"]", result, 0);
@@ -1459,11 +1459,11 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should be able to enable doctitle for embedded document")
         void shouldBeAbleToEnableDoctitleForEmbeddedDocument() throws Exception {
-            for (var entry : entries(list(list(Options.of("notitle", null), null), list(Options.of("notitle", null), list(":!showtitle:")), list(Options.of("notitle", false), null), list(Options.of("notitle", "@"), list(":!notitle:")), list(Options.of("notitle", "@"), list(":showtitle:")), list(Options.of("showtitle", ""), list(":notitle:")), list(Options.of("showtitle", "@"), null), list(Options.of("showtitle", false), list(":!notitle:")), list(Options.of(), list(":!notitle:")), list(Options.of(), list(":notitle:", ":showtitle:")), list(Options.of(), list(":showtitle:")), list(Options.of(), list(":!showtitle:", ":!notitle:"))))) {
+            for (var entry : entries(list(list(Maps.of("notitle", null), null), list(Maps.of("notitle", null), list(":!showtitle:")), list(Maps.of("notitle", false), null), list(Maps.of("notitle", "@"), list(":!notitle:")), list(Maps.of("notitle", "@"), list(":showtitle:")), list(Maps.of("showtitle", ""), list(":notitle:")), list(Maps.of("showtitle", "@"), null), list(Maps.of("showtitle", false), list(":!notitle:")), list(Maps.of(), list(":!notitle:")), list(Maps.of(), list(":notitle:", ":showtitle:")), list(Maps.of(), list(":showtitle:")), list(Maps.of(), list(":!showtitle:", ":!notitle:"))))) {
                 var apiAttrs = entry.getKey();
                 var attrEntries = entry.getValue();
                 var input = ("= Document Title" + str((isTruthy(attrEntries) ? ("\n" + join(attrEntries, "\n")) : "")) + "\n\nifdef::showtitle[showtitle: set]\nifndef::showtitle[showtitle: not set]\nifdef::notitle[notitle: set]\nifndef::notitle[notitle: not set]\n");
-                var result = convertStringToEmbedded(input, Options.of("attributes", apiAttrs));
+                var result = convertStringToEmbedded(input, Maps.of("attributes", apiAttrs));
                 assertXpath("/html", result, 0);
                 assertXpath("/h1", result, 1);
                 assertXpath("(/*)[1]/self::h1", result, 1);
@@ -1475,11 +1475,11 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should be able to explicitly disable doctitle for embedded document")
         void shouldBeAbleToExplicitlyDisableDoctitleForEmbeddedDocument() throws Exception {
-            for (var entry : entries(list(list(Options.of("notitle", ""), null), list(Options.of("notitle", "@"), null), list(Options.of("notitle", "@"), list(":!showtitle:")), list(Options.of("showtitle", null), null), list(Options.of("showtitle", false), null), list(Options.of("showtitle", "@"), list(":notitle:")), list(Options.of(), list(":notitle:")), list(Options.of(), list(":!showtitle:")), list(Options.of(), list(":!showtitle:", ":notitle:"))))) {
+            for (var entry : entries(list(list(Maps.of("notitle", ""), null), list(Maps.of("notitle", "@"), null), list(Maps.of("notitle", "@"), list(":!showtitle:")), list(Maps.of("showtitle", null), null), list(Maps.of("showtitle", false), null), list(Maps.of("showtitle", "@"), list(":notitle:")), list(Maps.of(), list(":notitle:")), list(Maps.of(), list(":!showtitle:")), list(Maps.of(), list(":!showtitle:", ":notitle:"))))) {
                 var apiAttrs = entry.getKey();
                 var attrEntries = entry.getValue();
                 var input = ("= Document Title" + str((isTruthy(attrEntries) ? ("\n" + join(attrEntries, "\n")) : "")) + "\n\nifdef::showtitle[showtitle: set]\nifndef::showtitle[showtitle: not set]\nifdef::notitle[notitle: set]\nifndef::notitle[notitle: not set]\n");
-                var result = convertStringToEmbedded(input, Options.of("attributes", apiAttrs));
+                var result = convertStringToEmbedded(input, Maps.of("attributes", apiAttrs));
                 assertXpath("/html", result, 0);
                 assertXpath("/h1", result, 0);
                 assertXpath("/*[@class=\"paragraph\"]", result, 1);
@@ -1497,7 +1497,7 @@ public class DocumentTest extends TestHelper {
 
                     preamble
                     """;
-            var doc = documentFromString(input, Options.of("parse_header_only", true));
+            var doc = documentFromString(input, Maps.of("parse_header_only", true));
             assertEquals("Document Title", doc.getDoctitle());
             assertEquals("Author Name", doc.getAuthor());
             assertEquals("bar", get(doc.getAttributes(), "foo"));
@@ -1516,7 +1516,7 @@ public class DocumentTest extends TestHelper {
 
                     cmd - does stuff
                     """;
-            var doc = documentFromString(input, Options.of("parse_header_only", true));
+            var doc = documentFromString(input, Maps.of("parse_header_only", true));
             assertEquals("cmd(1)", doc.getDoctitle());
             assertEquals("Author Name", doc.getAuthor());
             assertEquals("cmd", get(doc.getAttributes(), "mantitle"));
@@ -1535,7 +1535,7 @@ public class DocumentTest extends TestHelper {
                     :doctype: manpage
                     """;
             try (var logger = usingMemoryLogger()) {
-                var doc = documentFromString(input, Options.of("parse_header_only", true));
+                var doc = documentFromString(input, Maps.of("parse_header_only", true));
                 assertEmpty(logger.getMessages());
                 assertEquals("cmd(1)", doc.getDoctitle());
                 assertEquals("Author Name", doc.getAuthor());
@@ -1585,7 +1585,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("does not output footnotes block in embedded document if nofootnotes attribute is set")
         void doesNotOutputFootnotesBlockInEmbeddedDocumentIfNofootnotesAttributeIsSet() throws Exception {
             var input = "Text that has supporting information{empty}footnote:[An example footnote.].";
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("nofootnotes", "")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("nofootnotes", "")));
             assertCss("#footnotes", output, 0);
         }
     }
@@ -1642,7 +1642,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should return nil if there is already an entry for ID in the :refs table")
         void shouldReturnNilIfThereIsAlreadyAnEntryForIDInTheRefsTable() throws Exception {
             var doc = emptyDocument();
-            var ref = list("tigers", new Inline(doc, "anchor", "[tigers]", Options.of("type", "ref", "target", "tigers")), "[tigers]");
+            var ref = list("tigers", new Inline(doc, "anchor", "[tigers]", Maps.of("type", "ref", "target", "tigers")), "[tigers]");
             assertEquals(ref.get(1), doc.register("refs", ref));
             assertNull(doc.register("refs", ref));
         }
@@ -1650,7 +1650,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should record imagesdir when image is registered with catalog")
         void shouldRecordImagesdirWhenImageIsRegisteredWithCatalog() throws Exception {
-            var doc = emptyDocument(Options.of("attributes", Options.of("imagesdir", "img"), "catalog_assets", true));
+            var doc = emptyDocument(Maps.of("attributes", Maps.of("imagesdir", "img"), "catalog_assets", true));
             doc.register("images", "diagram.svg");
             assertEquals(1, size(doc.getCatalog().getImages()));
             assertEquals("diagram.svg", doc.getCatalog().getImages().get(0).getTarget());
@@ -1668,7 +1668,7 @@ public class DocumentTest extends TestHelper {
                     image::inner.png[]
                     |===
                     """;
-            var doc = documentFromString(input, Options.of("catalog_assets", true));
+            var doc = documentFromString(input, Maps.of("catalog_assets", true));
             var images = doc.getCatalog().getImages();
             refuteEmpty(images);
             assertEquals(2, size(images));
@@ -1683,7 +1683,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("html5 backend doctype article")
         void html5BackendDoctypeArticle() throws Exception {
-            var result = convertString("= Title\n\nparagraph", Options.of("attributes", Options.of("backend", "html5")));
+            var result = convertString("= Title\n\nparagraph", Maps.of("attributes", Maps.of("backend", "html5")));
             assertXpath("/html", result, 1);
             assertXpath("/html/body[@class=\"article\"]", result, 1);
             assertXpath("/html//*[@id=\"header\"]/h1[text()=\"Title\"]", result, 1);
@@ -1693,7 +1693,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("html5 backend doctype book")
         void html5BackendDoctypeBook() throws Exception {
-            var result = convertString("= Title\n\nparagraph", Options.of("attributes", Options.of("backend", "html5", "doctype", "book")));
+            var result = convertString("= Title\n\nparagraph", Maps.of("attributes", Maps.of("backend", "html5", "doctype", "book")));
             assertXpath("/html", result, 1);
             assertXpath("/html/body[@class=\"book\"]", result, 1);
             assertXpath("/html//*[@id=\"header\"]/h1[text()=\"Title\"]", result, 1);
@@ -1704,7 +1704,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("xhtml5 backend should map to html5 and set htmlsyntax to xml")
         void xhtml5BackendShouldMapToHtml5AndSetHtmlsyntaxToXml() throws Exception {
             var input = "content";
-            var doc = documentFromString(input, Options.of("backend", "xhtml5"));
+            var doc = documentFromString(input, Maps.of("backend", "xhtml5"));
             assertEquals("html5", doc.getBackend());
             assertEquals("xml", doc.getAttribute("htmlsyntax"));
         }
@@ -1713,7 +1713,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("xhtml backend should map to html5 and set htmlsyntax to xml")
         void xhtmlBackendShouldMapToHtml5AndSetHtmlsyntaxToXml() throws Exception {
             var input = "content";
-            var doc = documentFromString(input, Options.of("backend", "xhtml"));
+            var doc = documentFromString(input, Maps.of("backend", "xhtml"));
             assertEquals("html5", doc.getBackend());
             assertEquals("xml", doc.getAttribute("htmlsyntax"));
         }
@@ -1722,10 +1722,10 @@ public class DocumentTest extends TestHelper {
         @DisplayName("honor htmlsyntax attribute passed via API if backend is html")
         void honorHtmlsyntaxAttributePassedViaAPIIfBackendIsHtml() throws Exception {
             var input = "---";
-            var doc = documentFromString(input, Options.of("safe", "safe", "attributes", Options.of("htmlsyntax", "xml")));
+            var doc = documentFromString(input, Maps.of("safe", "safe", "attributes", Maps.of("htmlsyntax", "xml")));
             assertEquals("html5", doc.getBackend());
             assertEquals("xml", doc.getAttribute("htmlsyntax"));
-            var result = doc.convert(Options.of("standalone", false));
+            var result = doc.convert(Maps.of("standalone", false));
             assertEquals("<hr/>", result);
         }
 
@@ -1738,10 +1738,10 @@ public class DocumentTest extends TestHelper {
 
                     ---
                     """;
-            var doc = documentFromString(input, Options.of("safe", "safe"));
+            var doc = documentFromString(input, Maps.of("safe", "safe"));
             assertEquals("html5", doc.getBackend());
             assertEquals("xml", doc.getAttribute("htmlsyntax"));
-            var result = doc.convert(Options.of("standalone", false));
+            var result = doc.convert(Maps.of("standalone", false));
             assertEquals("<hr/>", result);
         }
 
@@ -1754,7 +1754,7 @@ public class DocumentTest extends TestHelper {
 
                     ---
                     """;
-            var result = convertStringToEmbedded(input, Options.of("safe", "safe"));
+            var result = convertStringToEmbedded(input, Maps.of("safe", "safe"));
             assertEquals("<hr>", result);
         }
 
@@ -1807,7 +1807,7 @@ public class DocumentTest extends TestHelper {
 
                     '''
                     """;
-            var result = convertString(input, Options.of("safe", "safe", "backend", "xhtml"));
+            var result = convertString(input, Maps.of("safe", "safe", "backend", "xhtml"));
             try {
                 assertWellFormedXml(result);
             } catch (Exception e) {
@@ -1819,7 +1819,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("xhtml backend should emit elements in proper namespace")
         void xhtmlBackendShouldEmitElementsInProperNamespace() throws Exception {
             var input = "content";
-            var result = convertString(input, Options.of("safe", "safe", "backend", "xhtml", "keep_namespaces", true));
+            var result = convertString(input, Maps.of("safe", "safe", "backend", "xhtml", "keep_namespaces", true));
             assertXpath("//*[not(namespace-uri()=\"http://www.w3.org/1999/xhtml\")]", result, 0);
         }
 
@@ -1832,7 +1832,7 @@ public class DocumentTest extends TestHelper {
 
                     text
                     """;
-            var result = convertString(input, Options.of("backend", "docbook5"));
+            var result = convertString(input, Maps.of("backend", "docbook5"));
             assertXpath("/book", result, 1);
             assertXpath("/book/info/title[text()=\"Document Title\"]", result, 1);
             assertXpath("/book/info/subtitle[text()=\"Subtitle\"]", result, 1);
@@ -1851,7 +1851,7 @@ public class DocumentTest extends TestHelper {
 
                     section body
                     """;
-            var result = convertString(input, Options.of("keep_namespaces", true, "attributes", Options.of("backend", "docbook5")));
+            var result = convertString(input, Maps.of("keep_namespaces", true, "attributes", Maps.of("backend", "docbook5")));
             assertXpath("/xmlns:article", result, 1);
             var doc = xmlnodesAtXpath("/xmlns:article", result, 1);
             assertEquals("http://docbook.org/ns/docbook", get(doc.getNamespaces(), "xmlns"));
@@ -1866,7 +1866,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should set doctype to article by default for document with no title when converting to DocBook")
         void shouldSetDoctypeToArticleByDefaultForDocumentWithNoTitleWhenConvertingToDocBook() throws Exception {
-            var result = convertString("text", Options.of("attributes", Options.of("backend", "docbook")));
+            var result = convertString("text", Maps.of("attributes", Maps.of("backend", "docbook")));
             assertXpath("/article", result, 1);
             assertXpath("/article/info/title", result, 1);
             assertXpath("/article/info/title[text()=\"Untitled\"]", result, 1);
@@ -1893,7 +1893,7 @@ public class DocumentTest extends TestHelper {
 
                     section body
                     """;
-            var result = convertString(input, Options.of("keep_namespaces", true, "attributes", Options.of("backend", "docbook5", "doctype", "manpage")));
+            var result = convertString(input, Maps.of("keep_namespaces", true, "attributes", Maps.of("backend", "docbook5", "doctype", "manpage")));
             assertXpath("/xmlns:article", result, 1);
             assertXpath("/xmlns:article/xmlns:refentry", result, 1);
             var doc = xmlnodesAtXpath("/xmlns:article", result, 1);
@@ -1927,7 +1927,7 @@ public class DocumentTest extends TestHelper {
 
                     some text
                     """;
-            var result = convertString(input, Options.of("keep_namespaces", true, "attributes", Options.of("backend", "docbook5", "doctype", "manpage")));
+            var result = convertString(input, Maps.of("keep_namespaces", true, "attributes", Maps.of("backend", "docbook5", "doctype", "manpage")));
             assertXpath(("/xmlns:article/xmlns:refentry/xmlns:refmeta/xmlns:refmiscinfo[@class=\"source\"][text()=\"" + str(decodeChar(160)) + "\"]"), result, 1);
             assertXpath(("/xmlns:article/xmlns:refentry/xmlns:refmeta/xmlns:refmiscinfo[@class=\"manual\"][text()=\"" + str(decodeChar(160)) + "\"]"), result, 1);
         }
@@ -1946,7 +1946,7 @@ public class DocumentTest extends TestHelper {
 
                     foo--bar - puts the foo in your bar
                     """;
-            var doc = Asciidoctor.load(input, Options.of("backend", "docbook", "standalone", true));
+            var doc = Asciidoctor.load(input, Maps.of("backend", "docbook", "standalone", true));
             assertEquals("foo\\--bar", doc.getAttribute("mantitle"));
             var result = doc.convert();
             assertXpath("/xmlns:article/xmlns:info/xmlns:title[text()=\"foo--bar(1)\"]", result, 1);
@@ -1966,7 +1966,7 @@ public class DocumentTest extends TestHelper {
 
                     chapter body
                     """;
-            var result = convertString(input, Options.of("keep_namespaces", true, "attributes", Options.of("backend", "docbook5", "doctype", "book")));
+            var result = convertString(input, Maps.of("keep_namespaces", true, "attributes", Maps.of("backend", "docbook5", "doctype", "book")));
             assertXpath("/xmlns:book", result, 1);
             var doc = xmlnodesAtXpath("/xmlns:book", result, 1);
             assertEquals("http://docbook.org/ns/docbook", get(doc.getNamespaces(), "xmlns"));
@@ -1981,7 +1981,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should be able to set doctype to book for document with no title when converting to DocBook")
         void shouldBeAbleToSetDoctypeToBookForDocumentWithNoTitleWhenConvertingToDocBook() throws Exception {
-            var result = convertString("text", Options.of("attributes", Options.of("backend", "docbook5", "doctype", "book")));
+            var result = convertString("text", Maps.of("attributes", Maps.of("backend", "docbook5", "doctype", "book")));
             assertXpath("/book", result, 1);
             assertXpath("/book/info/date", result, 1);
             assertXpath("/book/preface/simpara[text()=\"text\"]", result, 1);
@@ -2006,7 +2006,7 @@ public class DocumentTest extends TestHelper {
 
                     *eve* ['OPTION']... 'FILE'...
                     """;
-            var result = convertString(input, Options.of("backend", "docbook5"));
+            var result = convertString(input, Maps.of("backend", "docbook5"));
             assertXpath("/article/refentry/refnamediv/refname", result, 2);
             assertXpath("(/article/refentry/refnamediv/refname)[1][text()=\"eve\"]", result, 1);
             assertXpath("(/article/refentry/refnamediv/refname)[2][text()=\"islifeform\"]", result, 1);
@@ -2028,7 +2028,7 @@ public class DocumentTest extends TestHelper {
 
                     chapter body
                     """;
-            var result = convertString(input, Options.of("attributes", Options.of("backend", "docbook5")));
+            var result = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook5")));
             assertXpath("//info/cover[@role=\"front\"]", result, 1);
             assertXpath("//info/cover[@role=\"front\"]//imagedata[@fileref=\"images/front-cover.jpg\"]", result, 1);
             assertXpath("//info/cover[@role=\"back\"]", result, 1);
@@ -2038,28 +2038,28 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should be able to set backend using :backend option key")
         void shouldBeAbleToSetBackendUsingBackendOptionKey() throws Exception {
-            var doc = emptyDocument(Options.of("backend", "html5"));
+            var doc = emptyDocument(Maps.of("backend", "html5"));
             assertEquals("html5", get(doc.getAttributes(), "backend"));
         }
 
         @Test
         @DisplayName(":backend option should override backend attribute")
         void backendOptionShouldOverrideBackendAttribute() throws Exception {
-            var doc = emptyDocument(Options.of("backend", "html5", "attributes", Options.of("backend", "docbook5")));
+            var doc = emptyDocument(Maps.of("backend", "html5", "attributes", Maps.of("backend", "docbook5")));
             assertEquals("html5", get(doc.getAttributes(), "backend"));
         }
 
         @Test
         @DisplayName("should be able to set doctype using :doctype option key")
         void shouldBeAbleToSetDoctypeUsingDoctypeOptionKey() throws Exception {
-            var doc = emptyDocument(Options.of("doctype", "book"));
+            var doc = emptyDocument(Maps.of("doctype", "book"));
             assertEquals("book", get(doc.getAttributes(), "doctype"));
         }
 
         @Test
         @DisplayName(":doctype option should override doctype attribute")
         void doctypeOptionShouldOverrideDoctypeAttribute() throws Exception {
-            var doc = emptyDocument(Options.of("doctype", "book", "attributes", Options.of("doctype", "article")));
+            var doc = emptyDocument(Maps.of("doctype", "book", "attributes", Maps.of("doctype", "article")));
             assertEquals("book", get(doc.getAttributes(), "doctype"));
         }
 
@@ -2073,7 +2073,7 @@ public class DocumentTest extends TestHelper {
 
                     more info...
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("backend", "docbook5")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("backend", "docbook5")));
             assertXpath("/article/info/authorinitials[text()=\"SJR\"]", output, 1);
         }
 
@@ -2170,7 +2170,7 @@ public class DocumentTest extends TestHelper {
 
                     asciidoctor - converts AsciiDoc source files to HTML, DocBook and other formats
                     """;
-            var doc = documentFromString(input, Options.of("backend", "manpage"));
+            var doc = documentFromString(input, Maps.of("backend", "manpage"));
             assertEquals("asciidoctor", get(doc.getAttributes(), "docname"));
             assertEquals(".1", get(doc.getAttributes(), "outfilesuffix"));
         }
@@ -2313,7 +2313,7 @@ public class DocumentTest extends TestHelper {
 
                     text
                     """;
-            var exception = assertThrows(UnsupportedOperationException.class, () -> Asciidoctor.convert(input, Options.of("backend", "unknownBackend")));
+            var exception = assertThrows(UnsupportedOperationException.class, () -> Asciidoctor.convert(input, Maps.of("backend", "unknownBackend")));
             assertIncludes(exception.getMessage(), "missing converter for backend 'unknownBackend'");
         }
 
@@ -2327,7 +2327,7 @@ public class DocumentTest extends TestHelper {
 
                     text
                     """;
-            var exception = assertThrows(UnsupportedOperationException.class, () -> Asciidoctor.convert(input, Options.of("backend", "unknownBackend")));
+            var exception = assertThrows(UnsupportedOperationException.class, () -> Asciidoctor.convert(input, Maps.of("backend", "unknownBackend")));
             assertIncludes(exception.getMessage(), "missing converter for backend 'unknownBackend'");
         }
     }
@@ -2369,7 +2369,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should compute docyear and docdatetime from docdate and doctime")
         void shouldComputeDocyearAndDocdatetimeFromDocdateAndDoctime() throws Exception {
-            var doc = new Document(new ArrayList<String>(), Options.of("attributes", Options.of("docdate", "2015-01-01", "doctime", "10:00:00-0700")));
+            var doc = new Document(new ArrayList<String>(), Maps.of("attributes", Maps.of("docdate", "2015-01-01", "doctime", "10:00:00-0700")));
             assertEquals("2015-01-01", doc.getAttribute("docdate"));
             assertEquals("2015", doc.getAttribute("docyear"));
             assertEquals("10:00:00-0700", doc.getAttribute("doctime"));
@@ -2379,7 +2379,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should allow docdate and doctime to be overridden")
         void shouldAllowDocdateAndDoctimeToBeOverridden() throws Exception {
-            var doc = new Document(new ArrayList<String>(), Options.of("input_mtime", ZonedDateTime.now(), "attributes", Options.of("docdate", "2015-01-01", "doctime", "10:00:00-0700")));
+            var doc = new Document(new ArrayList<String>(), Maps.of("input_mtime", ZonedDateTime.now(), "attributes", Maps.of("docdate", "2015-01-01", "doctime", "10:00:00-0700")));
             assertEquals("2015-01-01", doc.getAttribute("docdate"));
             assertEquals("2015", doc.getAttribute("docyear"));
             assertEquals("10:00:00-0700", doc.getAttribute("doctime"));
@@ -2389,7 +2389,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should compute docdatetime from doctime")
         void shouldComputeDocdatetimeFromDoctime() throws Exception {
-            var doc = new Document(new ArrayList<String>(), Options.of("attributes", Options.of("doctime", "10:00:00-0700")));
+            var doc = new Document(new ArrayList<String>(), Maps.of("attributes", Maps.of("doctime", "10:00:00-0700")));
             assertEquals("10:00:00-0700", doc.getAttribute("doctime"));
             assertTruthy(endsWith(doc.getAttribute("docdatetime"), " 10:00:00-0700"));
         }
@@ -2397,7 +2397,7 @@ public class DocumentTest extends TestHelper {
         @Test
         @DisplayName("should compute docyear from docdate")
         void shouldComputeDocyearFromDocdate() throws Exception {
-            var doc = new Document(new ArrayList<String>(), Options.of("attributes", Options.of("docdate", "2015-01-01")));
+            var doc = new Document(new ArrayList<String>(), Maps.of("attributes", Maps.of("docdate", "2015-01-01")));
             assertEquals("2015", doc.getAttribute("docyear"));
             assertTruthy(startsWith(doc.getAttribute("docdatetime"), "2015-01-01 "));
         }
@@ -2406,7 +2406,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should allow doctime to be overridden")
         void shouldAllowDoctimeToBeOverridden() throws Exception {
             assumeTrue(System.getenv("SOURCE_DATE_EPOCH") == null);
-            var doc = new Document(new ArrayList<String>(), Options.of("input_mtime", ZonedDateTime.of(2019, 1, 2, 3, 4, 5, 0, ZoneOffset.of("+06:00")), "attributes", Options.of("doctime", "10:00:00-0700")));
+            var doc = new Document(new ArrayList<String>(), Maps.of("input_mtime", ZonedDateTime.of(2019, 1, 2, 3, 4, 5, 0, ZoneOffset.of("+06:00")), "attributes", Maps.of("doctime", "10:00:00-0700")));
             assertEquals("2019-01-02", doc.getAttribute("docdate"));
             assertEquals("2019", doc.getAttribute("docyear"));
             assertEquals("10:00:00-0700", doc.getAttribute("doctime"));
@@ -2417,7 +2417,7 @@ public class DocumentTest extends TestHelper {
         @DisplayName("should allow docdate to be overridden")
         void shouldAllowDocdateToBeOverridden() throws Exception {
             assumeTrue(System.getenv("SOURCE_DATE_EPOCH") == null);
-            var doc = new Document(new ArrayList<String>(), Options.of("input_mtime", ZonedDateTime.of(2019, 1, 2, 3, 4, 5, 0, ZoneOffset.of("+06:00")), "attributes", Options.of("docdate", "2015-01-01")));
+            var doc = new Document(new ArrayList<String>(), Maps.of("input_mtime", ZonedDateTime.of(2019, 1, 2, 3, 4, 5, 0, ZoneOffset.of("+06:00")), "attributes", Maps.of("docdate", "2015-01-01")));
             assertEquals("2015-01-01", doc.getAttribute("docdate"));
             assertEquals("2015", doc.getAttribute("docyear"));
             assertEquals("2015-01-01 03:04:05 +0600", doc.getAttribute("docdatetime"));

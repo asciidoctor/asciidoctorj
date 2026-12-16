@@ -293,7 +293,7 @@ public class SectionsTest extends TestHelper {
             var doc = documentFromString(input);
             var ref = (AbstractBlock) get(doc.getCatalog().getRefs(), "_section_baz");
             assertNotNull(ref);
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertXpath("//a[@href=\"#_section_baz\"][text()=\"Section baz\"]", output, 1);
             assertXpath("//h2[@id=\"_section_baz\"][text()=\"Section baz\"]", output, 1);
         }
@@ -317,7 +317,7 @@ public class SectionsTest extends TestHelper {
             var doc = documentFromString(input);
             var ref = (AbstractBlock) get(doc.getCatalog().getRefs(), "explicit");
             assertNotNull(ref);
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertXpath("//a[@href=\"#explicit\"][text()=\"Section baz\"]", output, 1);
             assertXpath("//h2[@id=\"explicit\"][text()=\"Section baz\"]", output, 1);
         }
@@ -657,7 +657,7 @@ public class SectionsTest extends TestHelper {
             @Test
             @DisplayName("document title created from leveloffset shift defined in API")
             void documentTitleCreatedFromLeveloffsetShiftDefinedInAPI() throws Exception {
-                assertXpath("//h1[not(@id)][text() = \"Document Title\"]", convertString("== Document Title", Options.of("attributes", Options.of("leveloffset", "-1@"))));
+                assertXpath("//h1[not(@id)][text() = \"Document Title\"]", convertString("== Document Title", Maps.of("attributes", Maps.of("leveloffset", "-1@"))));
             }
 
             @Test
@@ -1022,7 +1022,7 @@ public class SectionsTest extends TestHelper {
 
                     The one and only!
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("link-url", "https://acme.com", "link-text", "ACME", "tm", "(TM)")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("link-url", "https://acme.com", "link-text", "ACME", "tm", "(TM)")));
             assertCss("h2", output, 1);
             assertCss("h2 a[href=\"https://acme.com\"]", output, 1);
             assertXpath(("//h2[contains(text(),\"" + str(decodeChar(8482)) + "\")]"), output, 1);
@@ -1085,7 +1085,7 @@ public class SectionsTest extends TestHelper {
                     content
                     """;
             try (var logger = usingMemoryLogger()) {
-                convertStringToEmbedded(input, Options.of("attributes", Options.of("fragment", "")));
+                convertStringToEmbedded(input, Maps.of("attributes", Maps.of("fragment", "")));
                 assertEmpty(logger);
             }
         }
@@ -1101,7 +1101,7 @@ public class SectionsTest extends TestHelper {
                     ===== Nested Section
                     """;
             try (var logger = usingMemoryLogger()) {
-                convertStringToEmbedded(input, Options.of("attributes", Options.of("fragment", "")));
+                convertStringToEmbedded(input, Maps.of("attributes", Maps.of("fragment", "")));
                 assertMessage(logger, "WARN", "<stdin>: line 5: section title out of sequence: expected level 3, got level 4", LogMessage.class);
             }
         }
@@ -1437,7 +1437,7 @@ public class SectionsTest extends TestHelper {
 
                     not in section
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("sectids", null)));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("sectids", null)));
             assertXpath("/h3", output, 1);
             assertXpath("/h3[@id=\"_independent_heading\"]", output, 0);
             assertXpath("/h3[@class=\"float\"]", output, 1);
@@ -2067,7 +2067,7 @@ public class SectionsTest extends TestHelper {
 
                     == Section Three
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("numbered", "")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("numbered", "")));
             assertXpath("//h1[text()=\"Document Title\"]", output, 1);
             assertXpath("//h2[@id=\"_colophon_section\"][text()=\"Colophon Section\"]", output, 1);
             assertXpath("//h2[@id=\"_another_colophon_section\"][text()=\"Another Colophon Section\"]", output, 1);
@@ -2102,7 +2102,7 @@ public class SectionsTest extends TestHelper {
 
                     == Section Three
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("numbered!", "")));
+            var output = convertString(input, Maps.of("attributes", Maps.of("numbered!", "")));
             assertXpath("//h1[text()=\"Document Title\"]", output, 1);
             assertXpath("//h2[@id=\"_colophon_section\"][text()=\"Colophon Section\"]", output, 1);
             assertXpath("//h2[@id=\"_another_colophon_section\"][text()=\"Another Colophon Section\"]", output, 1);
@@ -2274,7 +2274,7 @@ public class SectionsTest extends TestHelper {
 
                     == The End
                     """;
-            var doc = documentFromString(input, Options.of("attributes", Options.of("sectnums", "")));
+            var doc = documentFromString(input, Maps.of("attributes", Maps.of("sectnums", "")));
             for (var sect : doc.getSections()) {
                 if (toInt(sect.getNumeral()) % 2 == 0) {
                     sect.setNumeral(Strings.succ(sect.getNumeral()));
@@ -2282,7 +2282,7 @@ public class SectionsTest extends TestHelper {
                     sect.setNumeral(String.valueOf(toInt(sect.getNumeral()) + 1));
                 }
             }
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertXpath("//h2[text()=\"2. Somewhere in the Middle\"]", output, 1);
             assertXpath("//h2[text()=\"3. A Bit Later\"]", output, 1);
             assertXpath("//h2[text()=\"4. Nearing the End\"]", output, 1);
@@ -2306,7 +2306,7 @@ public class SectionsTest extends TestHelper {
 
                     Linux installation instructions.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("sectanchors", "")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("sectanchors", "")));
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a", output, 1);
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a[@class=\"anchor\"][@href=\"#_installation\"]", output, 1);
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a/following-sibling::text()=\"Installation\"", output, true);
@@ -2327,7 +2327,7 @@ public class SectionsTest extends TestHelper {
 
                     Linux installation instructions.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("sectanchors", "after")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("sectanchors", "after")));
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a", output, 1);
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a[@class=\"anchor\"][@href=\"#_installation\"]", output, 1);
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a/preceding-sibling::text()=\"Installation\"", output, true);
@@ -2348,7 +2348,7 @@ public class SectionsTest extends TestHelper {
 
                     Linux installation instructions.
                     """;
-            var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("sectlinks", "")));
+            var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("sectlinks", "")));
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a", output, 1);
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a[@class=\"link\"][@href=\"#_installation\"]", output, 1);
             assertXpath("/*[@class=\"sect1\"]/h2[@id=\"_installation\"]/a[text()=\"Installation\"]", output, 1);
@@ -2395,7 +2395,7 @@ public class SectionsTest extends TestHelper {
 
                     content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//section", output, 2);
             assertXpath("//sect1", output, 0);
             assertXpath("//sect2", output, 0);
@@ -3033,7 +3033,7 @@ public class SectionsTest extends TestHelper {
                     [index]
                     = Index Title
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/book/chapter[@xml:id=\"abstract_title\"]", output, 1);
             assertXpath("/book/chapter[@xml:id=\"abstract_title\"]/title[text()=\"Abstract Title\"]", output, 1);
             assertXpath("/book/chapter/following-sibling::dedication[@xml:id=\"dedication_title\"]", output, 1);
@@ -3074,7 +3074,7 @@ public class SectionsTest extends TestHelper {
 
                     Abstract content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/article/info/abstract[@xml:id=\"abstract_title\"]", output, 1);
             assertXpath("/article/info/abstract[@xml:id=\"abstract_title\"]/title[text()=\"Abstract Title\"]", output, 1);
         }
@@ -3101,7 +3101,7 @@ public class SectionsTest extends TestHelper {
                     A second glossary term::
                     The corresponding definition.
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//glossary", output, 1);
             assertXpath("//chapter/glossary", output, 1);
             assertXpath("//glossary/title[text()=\"Glossary A\"]", output, 1);
@@ -3113,7 +3113,7 @@ public class SectionsTest extends TestHelper {
         void shouldDropTitleOnSpecialSectionInDocBookOutputIfNotitleOrUntitledOptionIsSet() throws Exception {
             for (var option : list("notitle", "untitled")) {
                 var input = ("[dedication%" + str(option) + "]\n== Dedication\n\ncontent\n");
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertXpath("/dedication", output, 1);
                 assertXpath("/dedication/title", output, 0);
             }
@@ -4082,7 +4082,7 @@ public class SectionsTest extends TestHelper {
 
                     content
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe"));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe"));
             assertXpath("/*[@id=\"toc\"]", output, 1);
             var tocLinks = xmlnodesAtXpath("/*[@id=\"toc\"]//li", output);
             assertEquals(3, size(tocLinks));
@@ -4127,7 +4127,7 @@ public class SectionsTest extends TestHelper {
 
                     That's all she wrote!
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//part", output, 0);
             assertXpath("//chapter", output, 0);
             assertXpath("/article/section", output, 2);
@@ -4285,7 +4285,7 @@ public class SectionsTest extends TestHelper {
 
                     Chapter content
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("/book/part[@xml:id=\"_part_1\"]", output, 1);
             assertXpath("/book/part[@xml:id=\"_part_1\"]/partintro", output, 1);
             assertXpath("/book/part[@xml:id=\"_part_1\"]/partintro[@xml:id=\"_part_intro\"]", output, 1);
@@ -4424,7 +4424,7 @@ public class SectionsTest extends TestHelper {
 
                     == Chapter 1
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//abstract", output, 1);
             assertXpath("//partintro/info/abstract", output, 1);
         }
@@ -4448,7 +4448,7 @@ public class SectionsTest extends TestHelper {
 
                     == Chapter 1
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//abstract", output, 1);
             assertXpath("//partintro/info/abstract", output, 1);
             assertXpath("//partintro/simpara", output, 1);
@@ -4506,7 +4506,7 @@ public class SectionsTest extends TestHelper {
 
                     That's all she wrote!
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertXpath("//chapter/chapter", output, 0);
             assertXpath("/book/part", output, 2);
             assertXpath("/book/part[1]/title[text() = \"Part 1\"]", output, 1);
@@ -4554,7 +4554,7 @@ public class SectionsTest extends TestHelper {
                     """;
             var output = new Ref<String>(null);
             try (var logger = usingMemoryLogger()) {
-                output.set(convertString(input, Options.of("backend", "docbook")));
+                output.set(convertString(input, Maps.of("backend", "docbook")));
                 assertEmpty(logger);
             }
             assertXpath("/book/preface", output.get(), 1);

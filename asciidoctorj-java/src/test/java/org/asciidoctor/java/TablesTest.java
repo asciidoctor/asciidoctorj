@@ -25,7 +25,7 @@ public class TablesTest extends TestHelper {
                     |=======
                     """;
             var cells = list(list("A", "B", "C"), list("a", "b", "c"), list("1", "2", "3"));
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var table = doc.getBlocks().get(0);
             assertEquals(100, sum(map(((Table) table).getColumns(), col -> get(col.getAttributes(), "colpcwidth"))));
             var output = doc.convert();
@@ -381,13 +381,13 @@ public class TablesTest extends TestHelper {
             assertEquals(15, get(tableRow0.get(0).getAttributes(), "width"));
             assertEquals(15, get(tableRow0.get(0).getAttributes(), "colpcwidth"));
             assertNotEquals("", get(tableRow0.get(0).getAttributes(), "autowidth-option"));
-            var expectedPcwidths = Options.of("1", 28.3333, "2", 28.3333, "3", 28.3334);
+            var expectedPcwidths = Maps.of("1", 28.3333, "2", 28.3333, "3", 28.3334);
             for (var i : range(1, 3)) {
                 assertEquals(28.3333, get(get(tableRow0, i).getAttributes(), "width"));
                 assertEquals(get(expectedPcwidths, i), get(get(tableRow0, i).getAttributes(), "colpcwidth"));
                 assertEquals("", get(get(tableRow0, i).getAttributes(), "autowidth-option"));
             }
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss("table", output, 1);
             assertCss("table colgroup col", output, 4);
             assertCss("table colgroup col[width]", output, 1);
@@ -412,7 +412,7 @@ public class TablesTest extends TestHelper {
                 assertEquals(25, get(get(tableRow0, i).getAttributes(), "colpcwidth"));
                 assertEquals("", get(get(tableRow0, i).getAttributes(), "autowidth-option"));
             }
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss("table", output, 1);
             assertCss("table[width=\"50%\"]", output, 1);
             assertCss("table colgroup col", output, 4);
@@ -430,7 +430,7 @@ public class TablesTest extends TestHelper {
                     |1 |2 |3 |4
                     |=======
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook5"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook5"));
             assertCss("tgroup[cols=\"4\"]", output, 1);
             assertCss("tgroup colspec", output, 4);
             assertCss("tgroup colspec[colwidth]", output, 4);
@@ -453,7 +453,7 @@ public class TablesTest extends TestHelper {
                     |1 |2 |3 |4
                     |=======
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook5"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook5"));
             assertCss("tgroup[cols=\"4\"]", output, 1);
             assertCss("tgroup colspec", output, 4);
             assertCss("tgroup colspec[colwidth]", output, 4);
@@ -669,7 +669,7 @@ public class TablesTest extends TestHelper {
                     |Total      |6
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertCss("table", output, 1);
             assertCss("table > title", output, 1);
             assertCss("table > tgroup", output, 1);
@@ -703,7 +703,7 @@ public class TablesTest extends TestHelper {
                     >|C1
                     |===
                     """;
-            var output = convertString(input, Options.of("backend", "docbook"));
+            var output = convertString(input, Maps.of("backend", "docbook"));
             assertCss("informaltable", output, 1);
             assertCss("informaltable thead > row > entry[align=\"left\"][valign=\"top\"]", output, 1);
             assertCss("informaltable thead > row > entry[align=\"center\"][valign=\"middle\"]", output, 1);
@@ -748,7 +748,7 @@ public class TablesTest extends TestHelper {
                     |A |B |C
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertCss("informaltable[frame=\"topbot\"]", output, 1);
         }
 
@@ -761,7 +761,7 @@ public class TablesTest extends TestHelper {
                     |A |B |C
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertCss("informaltable[frame=\"topbot\"]", output, 1);
         }
 
@@ -770,7 +770,7 @@ public class TablesTest extends TestHelper {
         void tableWithLandscapeOrientationInDocBook() throws Exception {
             for (var attrs : list("orientation=landscape", "%rotate")) {
                 var input = ("[" + str(attrs) + "]\n|===\n|Column A | Column B | Column C\n|===\n");
-                var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+                var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
                 assertCss("informaltable", output, 1);
                 assertCss("informaltable[orient=\"land\"]", output, 1);
             }
@@ -1258,7 +1258,7 @@ public class TablesTest extends TestHelper {
                     |One Column |One Column
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//colspec", output, 2);
             assertXpath("(//colspec)[1][@colname=\"col_1\"]", output, 1);
             assertXpath("(//colspec)[2][@colname=\"col_2\"]", output, 1);
@@ -1276,7 +1276,7 @@ public class TablesTest extends TestHelper {
                     |One Column |One Column |One Column
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//colspec", output, 3);
             assertXpath("(//colspec)[1][@colname=\"col_1\"]", output, 1);
             assertXpath("(//colspec)[2][@colname=\"col_2\"]", output, 1);
@@ -1299,7 +1299,7 @@ public class TablesTest extends TestHelper {
                     | Guest processes   | Core 2 | Core 3   | Core 6 | Core 7
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             assertXpath("//colspec", output, 5);
             for (var n : range(1, 5)) {
                 assertXpath(("(//colspec)[" + str(n) + "][@colname=\"col_" + str(n) + "\"]"), output, 1);
@@ -1559,7 +1559,7 @@ public class TablesTest extends TestHelper {
                     {backend-html5-doctype-book}
                     |===
                     """;
-            var result = convertStringToEmbedded(input, Options.of("attributes", Options.of("attribute-missing", "skip")));
+            var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("attribute-missing", "skip")));
             assertIncludes(result, "doctype=article");
             refuteIncludes(result, "{backend-html5-doctype-article}");
             assertIncludes(result, "{backend-html5-doctype-book}");
@@ -1584,7 +1584,7 @@ public class TablesTest extends TestHelper {
                     {backend-html5-doctype-article}
                     |===
                     """;
-            var result = convertStringToEmbedded(input, Options.of("attributes", Options.of("attribute-missing", "skip")));
+            var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("attribute-missing", "skip")));
             assertIncludes(result, "doctype=book");
             refuteIncludes(result, "{backend-html5-doctype-book}");
             assertIncludes(result, "{backend-html5-doctype-article}");
@@ -1601,7 +1601,7 @@ public class TablesTest extends TestHelper {
                     NOTE: This admonition does not have a font-based icon.
                     |===
                     """;
-            var result = convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("icons", "font")));
+            var result = convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("icons", "font")));
             assertCss("td.icon .title", result, 0);
             assertCss("td.icon i.icon-note", result, 1);
         }
@@ -1617,7 +1617,7 @@ public class TablesTest extends TestHelper {
                     NOTE: This admonition does not have a font-based icon.
                     |===
                     """;
-            var result = convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("icons", null)));
+            var result = convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("icons", null)));
             assertCss("td.icon .title", result, 1);
             assertCss("td.icon i.icon-note", result, 0);
             assertXpath("//td[@class=\"icon\"]/*[@class=\"title\"][text()=\"Note\"]", result, 1);
@@ -1692,7 +1692,7 @@ public class TablesTest extends TestHelper {
                     == Has ID
                     |===
                     """;
-            var result = convertStringToEmbedded(input, Options.of("attributes", Options.of("sectids", null)));
+            var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("sectids", null)));
             var headings = xmlnodesAtCss("h2", result);
             assertEquals(3, size(headings));
             for (var heading : headings) {
@@ -1716,7 +1716,7 @@ public class TablesTest extends TestHelper {
         void showtitleCanBeEnabledInAsciiDocTableCellIfUnsetByAPI() throws Exception {
             for (var name : list("showtitle", "notitle")) {
                 var input = ("= Document Title\n\n|===\na|\n= Nested Document Title\n:" + str((Objects.equals(name, "showtitle") ? "" : "!")) + str(name) + ":\n\ncontent\n|===\n");
-                var result = convertStringToEmbedded(input, Options.of("attributes", Options.of(name, (Objects.equals(name, "showtitle") ? null : ""))));
+                var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of(name, (Objects.equals(name, "showtitle") ? null : ""))));
                 assertCss("h1", result, 1);
                 assertCss(".tableblock h1", result, 1);
             }
@@ -1738,7 +1738,7 @@ public class TablesTest extends TestHelper {
         void showtitleCanBeDisabledInAsciiDocTableCellIfSetByAPI() throws Exception {
             for (var name : list("showtitle", "notitle")) {
                 var input = ("= Document Title\n\n|===\na|\n= Nested Document Title\n:" + str((Objects.equals(name, "showtitle") ? "!" : "")) + str(name) + ":\n\ncontent\n|===\n");
-                var result = convertStringToEmbedded(input, Options.of("attributes", Options.of(name, (Objects.equals(name, "showtitle") ? "" : null))));
+                var result = convertStringToEmbedded(input, Maps.of("attributes", Maps.of(name, (Objects.equals(name, "showtitle") ? "" : null))));
                 assertCss("h1", result, 1);
                 assertCss(".tableblock h1", result, 0);
             }
@@ -1774,7 +1774,7 @@ public class TablesTest extends TestHelper {
                     output file name is used.
                     |===
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             var table = first(doc.getBlocks());
             assertNotNull(table);
             var tbody = ((Table) table).getRows().getBody();
@@ -1790,7 +1790,7 @@ public class TablesTest extends TestHelper {
             assertEquals(6, bodyCell13.getInnerDocument().getLineNumber());
             var note = bodyCell13.getInnerDocument().findBy(AbstractBlock.Selector.any().withContext("admonition")).get(0);
             assertEquals(9, note.getLineNumber());
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss("table.tableblock > tbody > tr", output, 2);
             assertCss("table.tableblock > tbody > tr:nth-child(1) > td:nth-child(3) div.admonitionblock", output, 1);
             assertCss("table.tableblock > tbody > tr:nth-child(2) > td:nth-child(3) div.dlist", output, 1);
@@ -1806,14 +1806,14 @@ public class TablesTest extends TestHelper {
                     a| paragraph
                     |===
                     """;
-            var doc = documentFromString(input, Options.of("sourcemap", true));
+            var doc = documentFromString(input, Maps.of("sourcemap", true));
             var table = doc.getBlocks().get(0);
             var tbody = ((Table) table).getRows().getBody();
             assertEquals(1, table.getLineNumber());
             assertEquals(2, tbody.get(0).get(0).getLineNumber());
             assertEquals(3, tbody.get(0).get(0).getInnerDocument().getLineNumber());
             assertEquals(4, tbody.get(1).get(0).getLineNumber());
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertCss("td", output, 2);
             assertXpath("(//td)[1]//*[@class=\"literalblock\"]", output, 1);
             assertXpath("(//td)[2]//*[@class=\"paragraph\"]", output, 1);
@@ -1829,7 +1829,7 @@ public class TablesTest extends TestHelper {
                     a|include::fixtures/include-file.adoc[]
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", testdir()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", testdir()));
             assertMatch(rx("included content"), output);
         }
 
@@ -1850,7 +1850,7 @@ public class TablesTest extends TestHelper {
                         """);
                 var input = "first\n\ninclude::" + tmpIncludePath + "[]\n\nlast\n";
                 try (var logger = usingMemoryLogger()) {
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", tmpIncludeDir));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", tmpIncludeDir));
                     assertIncludes(output, "Unresolved directive in " + tmpIncludePath);
                     assertMessage(logger, "ERROR", tmpIncludePath + ": line 5: include file not found: " + tmpInclude.resolveSibling("does-not-exist.adoc").toString().replace('\\', '/'), LogMessage.class);
                 }
@@ -1898,7 +1898,7 @@ public class TablesTest extends TestHelper {
             var refs = doc.getCatalog().getRefs();
             assertTruthy(refs.containsKey("mount-evans"));
             assertTruthy(refs.containsKey("grays-peak"));
-            var output = doc.convert(Options.of("standalone", false));
+            var output = doc.convert(Maps.of("standalone", false));
             assertXpath("(//p)[1]/a[@href=\"#grays-peak\"][text()=\"Grays Peak\"]", output, 1);
             assertXpath("(//p)[1]/a[@href=\"#mount-evans\"][text()=\"Mount Evans\"]", output, 1);
             assertXpath("(//table/tbody/tr)[1]//td//a[@id=\"mount-evans\"]", output, 1);
@@ -1998,7 +1998,7 @@ public class TablesTest extends TestHelper {
                     ----
                     <1> Third callout
                     """;
-            var result = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+            var result = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
             var conums = xmlnodesAtXpath("//co", result);
             assertEquals(3, size(conums));
             var conumList = list("CO1-1", "CO2-1", "CO3-1");
@@ -2130,7 +2130,7 @@ public class TablesTest extends TestHelper {
                     a|
                     AsciiDoc table cell
                     |===
-                    """, Options.of("parse", true, "to_dir", testdir()));
+                    """, Maps.of("parse", true, "to_dir", testdir()));
             var nestedDoc = (Document) doc.getBlocks().get(0).findBy(AbstractBlock.Selector.any().withContext("document").withTraverseDocuments(true)).get(0);
             assertTruthy(nestedDoc.isNested());
             assertEquals(get(doc.getOptions(), "to_dir"), get(nestedDoc.getOptions(), "to_dir"));
@@ -2198,7 +2198,7 @@ public class TablesTest extends TestHelper {
                     content
                     |===
                     """;
-            var output = convertString(input, Options.of("attributes", Options.of("toc", null)));
+            var output = convertString(input, Maps.of("attributes", Maps.of("toc", null)));
             assertCss(".toc", output, 1);
             assertCss("table .toc", output, 1);
         }
@@ -2350,7 +2350,7 @@ public class TablesTest extends TestHelper {
                     |Item 1     |1
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook5"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook5"));
             assertIncludes(output, "<?dbfo keep-together=\"auto\"?>");
         }
 
@@ -2365,7 +2365,7 @@ public class TablesTest extends TestHelper {
                     |Item 1     |1
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("backend", "docbook5"));
+            var output = convertStringToEmbedded(input, Maps.of("backend", "docbook5"));
             assertIncludes(output, "<?dbfo keep-together=\"always\"?>");
         }
 
@@ -2409,7 +2409,7 @@ public class TablesTest extends TestHelper {
                     nobody:x:99:99:Nobody:/:/sbin/nologin
                     |===
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var table = doc.getBlocks().get(0);
             assertEquals(100, sum(map(((Table) table).getColumns(), col -> get(col.getAttributes(), "colpcwidth"))));
             var output = doc.convert();
@@ -2554,7 +2554,7 @@ public class TablesTest extends TestHelper {
                     include::fixtures/data.tsv[]
                     |===
                     """;
-            var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", testdir()));
+            var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", testdir()));
             assertCss("table > tbody > tr", output, 3);
             assertCss("table > tbody > tr:nth-child(1) > td", output, 3);
             assertCss("table > tbody > tr:nth-child(2) > td", output, 3);

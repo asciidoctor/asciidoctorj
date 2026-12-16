@@ -21,7 +21,7 @@ public class TextTest extends TestHelper {
     @Test
     @DisplayName("proper encoding to handle utf8 characters in embedded document using html backend")
     void properEncodingToHandleUtf8CharactersInEmbeddedDocumentUsingHtmlBackend() throws Exception {
-        var output = exampleDocument("encoding", Options.of("standalone", false)).convert();
+        var output = exampleDocument("encoding", Maps.of("standalone", false)).convert();
         assertXpath("//p", output, 4);
         assertXpath("//a", output, 1);
     }
@@ -29,7 +29,7 @@ public class TextTest extends TestHelper {
     @Test
     @DisplayName("proper encoding to handle utf8 characters in document using docbook backend")
     void properEncodingToHandleUtf8CharactersInDocumentUsingDocbookBackend() throws Exception {
-        var output = exampleDocument("encoding", Options.of("attributes", Options.of("backend", "docbook", "xmlns", ""))).convert();
+        var output = exampleDocument("encoding", Maps.of("attributes", Maps.of("backend", "docbook", "xmlns", ""))).convert();
         assertXpath("//xmlns:simpara", output, 4);
         assertXpath("//xmlns:link", output, 1);
     }
@@ -37,7 +37,7 @@ public class TextTest extends TestHelper {
     @Test
     @DisplayName("proper encoding to handle utf8 characters in embedded document using docbook backend")
     void properEncodingToHandleUtf8CharactersInEmbeddedDocumentUsingDocbookBackend() throws Exception {
-        var output = exampleDocument("encoding", Options.of("standalone", false, "attributes", Options.of("backend", "docbook"))).convert();
+        var output = exampleDocument("encoding", Maps.of("standalone", false, "attributes", Maps.of("backend", "docbook"))).convert();
         assertXpath("//simpara", output, 4);
         assertXpath("//link", output, 1);
     }
@@ -58,7 +58,7 @@ public class TextTest extends TestHelper {
     @DisplayName("proper encoding to handle utf8 characters from included file")
     void properEncodingToHandleUtf8CharactersFromIncludedFile() throws Exception {
         var input = "include::fixtures/encoding.adoc[tags=romé]";
-        var doc = emptySafeDocument(Options.of("base_dir", testdir()));
+        var doc = emptySafeDocument(Maps.of("base_dir", testdir()));
         var reader = new PreprocessorReader(doc, input, null, true);
         var block = Parser.nextBlock(reader, doc);
         var output = block.convert();
@@ -80,7 +80,7 @@ public class TextTest extends TestHelper {
     @Test
     @DisplayName("single- and double-quoted text")
     void singleAndDoubleQuotedText() throws Exception {
-        var output = convertStringToEmbedded("``Where?,'' she said, flipping through her copy of `The New Yorker.'", Options.of("attributes", Options.of("compat-mode", "")));
+        var output = convertStringToEmbedded("``Where?,'' she said, flipping through her copy of `The New Yorker.'", Maps.of("attributes", Maps.of("compat-mode", "")));
         assertMatch(rx("&#8220;Where\\?,&#8221;"), output);
         assertMatch(rx("&#8216;The New Yorker.&#8217;"), output);
         output = convertStringToEmbedded("\"`Where?,`\" she said, flipping through her copy of '`The New Yorker.`'");
@@ -91,7 +91,7 @@ public class TextTest extends TestHelper {
     @Test
     @DisplayName("multiple double-quoted text on a single line")
     void multipleDoubleQuotedTextOnASingleLine() throws Exception {
-        assertEquals("&#8220;Our business is constantly changing&#8221; or &#8220;We need faster time to market.&#8221;", convertInlineString("``Our business is constantly changing'' or ``We need faster time to market.''", Options.of("attributes", Options.of("compat-mode", ""))));
+        assertEquals("&#8220;Our business is constantly changing&#8221; or &#8220;We need faster time to market.&#8221;", convertInlineString("``Our business is constantly changing'' or ``We need faster time to market.''", Maps.of("attributes", Maps.of("compat-mode", ""))));
         assertEquals("&#8220;Our business is constantly changing&#8221; or &#8220;We need faster time to market.&#8221;", convertInlineString("\"`Our business is constantly changing`\" or \"`We need faster time to market.`\""));
     }
 
@@ -162,14 +162,14 @@ public class TextTest extends TestHelper {
     @DisplayName("emphasized text with single quote using apostrophe characters")
     void emphasizedTextWithSingleQuoteUsingApostropheCharacters() throws Exception {
         var rsquo = decodeChar(8217);
-        assertXpath(("//em[text()=\"Johnny" + str(rsquo) + "s\"]"), convertString("It's 'Johnny's' phone", Options.of("attributes", Options.of("compat-mode", ""))));
+        assertXpath(("//em[text()=\"Johnny" + str(rsquo) + "s\"]"), convertString("It's 'Johnny's' phone", Maps.of("attributes", Maps.of("compat-mode", ""))));
         assertXpath(("//p[text()=\"It" + str(rsquo) + "s 'Johnny" + str(rsquo) + "s' phone\"]"), convertString("It's 'Johnny's' phone"));
     }
 
     @Test
     @DisplayName("emphasized text with escaped single quote using apostrophe characters")
     void emphasizedTextWithEscapedSingleQuoteUsingApostropheCharacters() throws Exception {
-        assertXpath("//em[text()=\"Johnny's\"]", convertString("It's 'Johnny\\'s' phone", Options.of("attributes", Options.of("compat-mode", ""))));
+        assertXpath("//em[text()=\"Johnny's\"]", convertString("It's 'Johnny\\'s' phone", Maps.of("attributes", Maps.of("compat-mode", ""))));
         assertXpath("//p[text()=\"It's 'Johnny's' phone\"]", convertString("It\\'s 'Johnny\\'s' phone"));
     }
 
@@ -182,8 +182,8 @@ public class TextTest extends TestHelper {
     @Test
     @DisplayName("unescape escaped single quote emphasis in compat mode only")
     void unescapeEscapedSingleQuoteEmphasisInCompatModeOnly() throws Exception {
-        assertXpath("//p[text()=\"A 'single quoted string' example\"]", convertStringToEmbedded("A \\'single quoted string' example", Options.of("attributes", Options.of("compat-mode", ""))));
-        assertXpath("//p[text()=\"'single quoted string'\"]", convertStringToEmbedded("\\'single quoted string'", Options.of("attributes", Options.of("compat-mode", ""))));
+        assertXpath("//p[text()=\"A 'single quoted string' example\"]", convertStringToEmbedded("A \\'single quoted string' example", Maps.of("attributes", Maps.of("compat-mode", ""))));
+        assertXpath("//p[text()=\"'single quoted string'\"]", convertStringToEmbedded("\\'single quoted string'", Maps.of("attributes", Maps.of("compat-mode", ""))));
         assertXpath("//p[text()=\"A \\'single quoted string' example\"]", convertStringToEmbedded("A \\'single quoted string' example"));
         assertXpath("//p[text()=\"\\'single quoted string'\"]", convertStringToEmbedded("\\'single quoted string'"));
     }
@@ -216,7 +216,7 @@ public class TextTest extends TestHelper {
     @DisplayName("backticks and straight quotes in text")
     void backticksAndStraightQuotesInText() throws Exception {
         var backslash = "\\";
-        assertEquals("run <code>foo</code> <em>dog</em>", convertInlineString("run `foo` 'dog'", Options.of("attributes", Options.of("compat-mode", ""))));
+        assertEquals("run <code>foo</code> <em>dog</em>", convertInlineString("run `foo` 'dog'", Maps.of("attributes", Maps.of("compat-mode", ""))));
         assertEquals("run <code>foo</code> 'dog'", convertInlineString("run `foo` 'dog'"));
         assertEquals("run `foo` 'dog'", convertInlineString(("run " + str(backslash) + "`foo` 'dog'")));
         assertEquals("run &#8216;foo` 'dog&#8217;", convertInlineString("run '`foo` 'dog`'"));
@@ -280,13 +280,13 @@ public class TextTest extends TestHelper {
         @DisplayName("passthrough")
         void passthrough() throws Exception {
             assertXpath("//code", convertString("This is +passed through+."), 0);
-            assertXpath("//code", convertString("This is +passed through and monospaced+.", Options.of("attributes", Options.of("compat-mode", ""))), 1);
+            assertXpath("//code", convertString("This is +passed through and monospaced+.", Maps.of("attributes", Maps.of("compat-mode", ""))), 1);
         }
 
         @Test
         @DisplayName("nested styles")
         void nestedStyles() throws Exception {
-            var output = convertString("Winning *big _time_* in the +city *boyeeee*+.", Options.of("attributes", Options.of("compat-mode", "")));
+            var output = convertString("Winning *big _time_* in the +city *boyeeee*+.", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertXpath("//strong/em", output);
             assertXpath("//code/strong", output);
             output = convertString("Winning *big _time_* in the `city *boyeeee*`.");
@@ -297,7 +297,7 @@ public class TextTest extends TestHelper {
         @Test
         @DisplayName("unconstrained quotes")
         void unconstrainedQuotes() throws Exception {
-            var output = convertString("**B**__I__++M++[role]++M++", Options.of("attributes", Options.of("compat-mode", "")));
+            var output = convertString("**B**__I__++M++[role]++M++", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertXpath("//strong", output, 1);
             assertXpath("//em", output, 1);
             assertXpath("//code[not(@class)]", output, 1);

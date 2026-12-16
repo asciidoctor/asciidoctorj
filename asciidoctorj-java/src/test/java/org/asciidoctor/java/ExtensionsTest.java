@@ -423,7 +423,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("does not crash when querying for extensions if none are registered")
         void doesNotCrashWhenQueryingForExtensionsIfNoneAreRegistered() throws Exception {
             var registry = Extensions.create();
-            var doc = documentFromString("= Document Title\n\ncontent", Options.of("extension_registry", registry));
+            var doc = documentFromString("= Document Title\n\ncontent", Maps.of("extension_registry", registry));
             assertNotNull(doc.getExtensions());
             assertFalsy(doc.getExtensions().isRegisteredForBlock("unknown", "paragraph"));
             assertNull(doc.getExtensions().findBlockExtension("unknown"));
@@ -440,7 +440,7 @@ public class ExtensionsTest extends TestHelper {
             var registry = Extensions.create((Group) reg -> {
                 reg.treeProcessor(SampleTreeProcessor);
             });
-            var doc = documentFromString("= Document Title\n\ncontent", Options.of("extension_registry", registry));
+            var doc = documentFromString("= Document Title\n\ncontent", Maps.of("extension_registry", registry));
             assertNotNull(doc.getExtensions());
             assertEquals(1, size(doc.getExtensions().getGroups()));
             assertTruthy(doc.getExtensions().hasTreeProcessors());
@@ -453,7 +453,7 @@ public class ExtensionsTest extends TestHelper {
         void canProvideExtensionRegistryCreatedWithoutAnyGroupsAsOption() throws Exception {
             var registry = Extensions.create();
             registry.treeProcessor(SampleTreeProcessor);
-            var doc = documentFromString("= Document Title\n\ncontent", Options.of("extension_registry", registry));
+            var doc = documentFromString("= Document Title\n\ncontent", Maps.of("extension_registry", registry));
             assertNotNull(doc.getExtensions());
             assertEquals(0, size(doc.getExtensions().getGroups()));
             assertTruthy(doc.getExtensions().hasTreeProcessors());
@@ -464,7 +464,7 @@ public class ExtensionsTest extends TestHelper {
         @Test
         @DisplayName("can provide extensions proc as option")
         void canProvideExtensionsProcAsOption() throws Exception {
-            var doc = documentFromString("= Document Title\n\ncontent", Options.of("extensions", (Group) registry -> registry.treeProcessor(SampleTreeprocessor.class)));
+            var doc = documentFromString("= Document Title\n\ncontent", Maps.of("extensions", (Group) registry -> registry.treeProcessor(SampleTreeprocessor.class)));
             assertNotNull(doc.getExtensions());
             assertEquals(1, size(doc.getExtensions().getGroups()));
             assertTruthy(doc.getExtensions().hasTreeProcessors());
@@ -481,7 +481,7 @@ public class ExtensionsTest extends TestHelper {
                 });
                 assertNotNull(Extensions.getGroups());
                 assertEquals(1, size(Extensions.getGroups()));
-                var doc = emptyDocument(Options.of("extensions", false));
+                var doc = emptyDocument(Maps.of("extensions", false));
                 assertFalsy(doc.hasExtensions(), "Extensions should not be enabled if :extensions option is false");
             } finally {
                 Extensions.unregisterAll();
@@ -526,7 +526,7 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.includeProcessor(BoilerplateTextIncludeProcessor.class);
                 });
-                var result = convertString(input, Options.of("safe", "secure"));
+                var result = convertString(input, Maps.of("safe", "secure"));
                 assertCss(".paragraph > p", result, 3);
                 assertIncludes(result, "before");
                 assertIncludes(result, "Lorem ipsum");
@@ -564,8 +564,8 @@ public class ExtensionsTest extends TestHelper {
                     });
                 });
             });
-            var document = emptyDocument(Options.of("base_dir", testdir(), "extension_registry", registry, "safe", "safe"));
-            var reader = new PreprocessorReader(document, input, null, Options.of("normalize", true));
+            var document = emptyDocument(Maps.of("base_dir", testdir(), "extension_registry", registry, "safe", "safe"));
+            var reader = new PreprocessorReader(document, input, null, Maps.of("normalize", true));
             var lines = new ArrayList<String>();
             lines.add(reader.readLine());
             assertEquals("line after skip", last(lines));
@@ -608,8 +608,8 @@ public class ExtensionsTest extends TestHelper {
                     }
                 });
             });
-            var document = emptyDocument(Options.of("base_dir", testdir(), "extension_registry", registry, "safe", "safe"));
-            var reader = new PreprocessorReader(document, input, null, Options.of("normalize", true));
+            var document = emptyDocument(Maps.of("base_dir", testdir(), "extension_registry", registry, "safe", "safe"));
+            var reader = new PreprocessorReader(document, input, null, Maps.of("normalize", true));
             var lines = new ArrayList<String>();
             lines.add(reader.readLine());
             lines.add(reader.readLine());
@@ -645,13 +645,13 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.treeProcessor(processor -> {
                         processor.process(doc -> {
-                            var para = processor.createParagraph((AbstractBlock) last(doc.getBlocks()).getParent(), ("file: " + str(doc.getFile()) + ", lineno: " + str(doc.getLineNumber())), Options.of());
+                            var para = processor.createParagraph((AbstractBlock) last(doc.getBlocks()).getParent(), ("file: " + str(doc.getFile()) + ", lineno: " + str(doc.getLineNumber())), Maps.of());
                             return doc.append(para);
                         });
                     });
                 });
                 var sampleDoc = fixturePath("sample.adoc");
-                var doc = Asciidoctor.loadFile(sampleDoc, Options.of("sourcemap", true));
+                var doc = Asciidoctor.loadFile(sampleDoc, Maps.of("sourcemap", true));
                 assertIncludes(doc.convert(), "file: sample.adoc, lineno: 1");
             } finally {
                 Extensions.unregisterAll();
@@ -717,26 +717,26 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.treeProcessor(processor -> {
                         processor.process(doc -> {
-                            doc.append(processor.createParagraph(doc, "d", Options.of()));
+                            doc.append(processor.createParagraph(doc, "d", Maps.of()));
                             return null;
                         });
                     });
                     registry.treeProcessor(processor -> {
                         processor.prefer();
                         processor.process(doc -> {
-                            doc.append(processor.createParagraph(doc, "c", Options.of()));
+                            doc.append(processor.createParagraph(doc, "c", Maps.of()));
                             return null;
                         });
                     });
                     registry.prefer(registry.treeProcessor(processor -> {
                         processor.process(doc -> {
-                            doc.append(processor.createParagraph(doc, "b", Options.of()));
+                            doc.append(processor.createParagraph(doc, "b", Maps.of()));
                             return null;
                         });
                     }));
                     registry.prefer(registry.treeProcessor(processor -> {
                         processor.process(doc -> {
-                            doc.append(processor.createParagraph(doc, "a", Options.of()));
+                            doc.append(processor.createParagraph(doc, "a", Maps.of()));
                             return null;
                         });
                     }));
@@ -776,7 +776,7 @@ public class ExtensionsTest extends TestHelper {
             try {
                 Extensions.register((Group) registry -> {
                     registry.treeProcessor(processor -> {
-                        processor.process(doc -> doc.append(processor.createParagraph(doc, "bye!", Options.of())));
+                        processor.process(doc -> doc.append(processor.createParagraph(doc, "bye!", Maps.of())));
                     });
                 });
                 var output = convertStringToEmbedded(input);
@@ -846,7 +846,7 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.block("eval", processor -> {
                         processor.onContext("literal");
-                        processor.process((parent, reader, attrs) -> processor.createParagraph(parent, "yolo".repeat(5), Options.of()));
+                        processor.process((parent, reader, attrs) -> processor.createParagraph(parent, "yolo".repeat(5), Maps.of()));
                     });
                 });
                 var output = convertStringToEmbedded(input);
@@ -894,7 +894,7 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.block("ex", processor -> {
                         processor.onContext("paragraph");
-                        processor.process((parent, reader, ignored) -> processor.createExampleBlock(parent, reader.readLines(), Options.of(), Options.of("content_model", "compound")));
+                        processor.process((parent, reader, ignored) -> processor.createExampleBlock(parent, reader.readLines(), Maps.of(), Maps.of("content_model", "compound")));
                     });
                 });
                 var output = convertStringToEmbedded(input);
@@ -975,7 +975,7 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.blockMacro(SnippetMacro.class, "snippet");
                 });
-                var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("gist-id", "12345")));
+                var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("gist-id", "12345")));
                 assertIncludes(output, "<script src=\"http://example.com/12345.js?_mode=edit\"></script>");
             } finally {
                 Extensions.unregisterAll();
@@ -1045,7 +1045,7 @@ public class ExtensionsTest extends TestHelper {
                 var doc = new Ref<Document>(null);
                 var output = new Ref<String>(null);
                 try (var logger = usingMemoryLogger()) {
-                    doc.set(documentFromString(input, Options.of("attributes", Options.of("attribute-missing", "drop-line"))));
+                    doc.set(documentFromString(input, Maps.of("attributes", Maps.of("attribute-missing", "drop-line"))));
                     assertEquals(1, size(doc.get().getBlocks()));
                     assertEquals("paragraph", doc.get().getBlocks().get(0).getContext());
                     output.set(doc.get().convert());
@@ -1069,7 +1069,7 @@ public class ExtensionsTest extends TestHelper {
             try {
                 Extensions.register((Group) registry -> {
                     registry.blockMacro("message", processor -> {
-                        processor.process((parent, target, attrs) -> processor.createParagraph(parent, target.toUpperCase(), Options.of()));
+                        processor.process((parent, target, attrs) -> processor.createParagraph(parent, target.toUpperCase(), Maps.of()));
                     });
                 });
                 var output = convertStringToEmbedded(input);
@@ -1090,7 +1090,7 @@ public class ExtensionsTest extends TestHelper {
                         processor.named("custom-toc");
                         processor.process((parent, target, attrs) -> {
                             resolvedTarget.set(target);
-                            return processor.createPassBlock(parent, "<!-- custom toc goes here -->", Options.of(), Options.of("content_model", "raw"));
+                            return processor.createPassBlock(parent, "<!-- custom toc goes here -->", Maps.of(), Maps.of("content_model", "raw"));
                         });
                     });
                 });
@@ -1142,7 +1142,7 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.blockMacro("diag", processor -> {
                         processor.option("pos_attrs", list("target", "format"));
-                        processor.process((parent, ignored, attrs) -> processor.createImageBlock(parent, Options.of("target", (str(get(attrs, "target")) + "." + str(get(attrs, "format"))))));
+                        processor.process((parent, ignored, attrs) -> processor.createImageBlock(parent, Maps.of("target", (str(get(attrs, "target")) + "." + str(get(attrs, "format"))))));
                     });
                 });
                 var result = convertStringToEmbedded("diag::[filename,png]");
@@ -1194,9 +1194,9 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro(TemperatureMacro.class, "deg");
                 });
-                var output = convertStringToEmbedded("Room temperature is deg:25[C,precision=0].", Options.of("attributes", Options.of("temperature-unit", "F")));
+                var output = convertStringToEmbedded("Room temperature is deg:25[C,precision=0].", Maps.of("attributes", Maps.of("temperature-unit", "F")));
                 assertIncludes(output, "Room temperature is 25 &#176;C.");
-                output = convertStringToEmbedded("Normal body temperature is deg:37[].", Options.of("attributes", Options.of("temperature-unit", "F")));
+                output = convertStringToEmbedded("Normal body temperature is deg:37[].", Maps.of("attributes", Maps.of("temperature-unit", "F")));
                 assertIncludes(output, "Normal body temperature is 98.6 &#176;F.");
             } finally {
                 Extensions.unregisterAll();
@@ -1212,7 +1212,7 @@ public class ExtensionsTest extends TestHelper {
                     registry.inlineMacro("del", processor -> {
                         processor.matchFormat("short");
                         processor.resolveAttributes(false);
-                        processor.process((parent, ignored, attrs) -> processor.createInline(parent, "quoted", (String) get(attrs, "text"), Options.of("type", "unquoted", "attributes", Options.of("role", "line-through"))));
+                        processor.process((parent, ignored, attrs) -> processor.createInline(parent, "quoted", (String) get(attrs, "text"), Maps.of("type", "unquoted", "attributes", Maps.of("role", "line-through"))));
                     });
                 });
                 var output = convertStringToEmbedded(input);
@@ -1231,7 +1231,7 @@ public class ExtensionsTest extends TestHelper {
                     registry.inlineMacro("del", processor -> {
                         processor.matchFormat("short");
                         processor.contentModel(ContentModel.TEXT);
-                        processor.process((parent, ignored, attrs) -> processor.createInline(parent, "quoted", (String) get(attrs, "text"), Options.of("type", "unquoted", "attributes", Options.of("role", "line-through"))));
+                        processor.process((parent, ignored, attrs) -> processor.createInline(parent, "quoted", (String) get(attrs, "text"), Maps.of("type", "unquoted", "attributes", Maps.of("role", "line-through"))));
                     });
                 });
                 var output = convertStringToEmbedded(input);
@@ -1298,9 +1298,9 @@ public class ExtensionsTest extends TestHelper {
                         });
                     });
                 });
-                var output = convertStringToEmbedded("json:[a=A,b=B,c=C]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("json:[a=A,b=B,c=C]", Maps.of("doctype", "inline"));
                 assertEquals("{ \"a\": \"A\", \"b\": \"B\", \"c\": \"C\" }", output);
-                output = convertStringToEmbedded("data:json[a=A,b=B,c=C]", Options.of("doctype", "inline"));
+                output = convertStringToEmbedded("data:json[a=A,b=B,c=C]", Maps.of("doctype", "inline"));
                 assertEquals("{ \"a\": \"A\", \"b\": \"B\", \"c\": \"C\" }", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1326,7 +1326,7 @@ public class ExtensionsTest extends TestHelper {
                     });
                     registry.inlineMacro(processor -> {
                         processor.named("full-attributes");
-                        processor.resolveAttributes(Options.of("1:name", null));
+                        processor.resolveAttributes(Maps.of("1:name", null));
                         processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("target=" + str(Strings.inspect(target)) + ", attributes=" + inspectAttributes(attrs))));
                     });
                     registry.inlineMacro(processor -> {
@@ -1386,7 +1386,7 @@ public class ExtensionsTest extends TestHelper {
                             if (isEmpty(text)) {
                                 text = ("@" + str(target));
                             }
-                            return processor.createAnchor(parent, text, Options.of("type", "link", "target", ("https://github.com/" + str(target))));
+                            return processor.createAnchor(parent, text, Maps.of("type", "link", "target", ("https://github.com/" + str(target))));
                         });
                     });
                 });
@@ -1409,7 +1409,7 @@ public class ExtensionsTest extends TestHelper {
                     });
                 });
                 try (var logger = usingMemoryLogger()) {
-                    var output = convertStringToEmbedded("-skipme:[]-", Options.of("doctype", "inline"));
+                    var output = convertStringToEmbedded("-skipme:[]-", Maps.of("doctype", "inline"));
                     assertEquals("--", output);
                     assertEmpty(logger);
                 }
@@ -1429,7 +1429,7 @@ public class ExtensionsTest extends TestHelper {
                     });
                 });
                 try (var logger = usingMemoryLogger()) {
-                    var output = convertStringToEmbedded("say:yo[]", Options.of("doctype", "inline"));
+                    var output = convertStringToEmbedded("say:yo[]", Maps.of("doctype", "inline"));
                     assertEquals("yo", output);
                     assertMessage(logger, "INFO", "expected substitution value for custom inline macro to be of type Inline; got String: say:yo[]");
                 }
@@ -1445,10 +1445,10 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro(processor -> {
                         processor.named("say");
-                        processor.process((parent, target, attrs) -> processor.createInline(parent, "quoted", ("*" + str(target) + "*"), Options.of("type", "emphasis")));
+                        processor.process((parent, target, attrs) -> processor.createInline(parent, "quoted", ("*" + str(target) + "*"), Maps.of("type", "emphasis")));
                     });
                 });
-                var output = convertStringToEmbedded("say:yo[]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("say:yo[]", Maps.of("doctype", "inline"));
                 assertEquals("<em>*yo*</em>", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1462,10 +1462,10 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro(processor -> {
                         processor.named("say");
-                        processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("*" + str(target) + "*"), Options.of("attributes", Options.of("subs", "normal"))));
+                        processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("*" + str(target) + "*"), Maps.of("attributes", Maps.of("subs", "normal"))));
                     });
                 });
-                var output = convertStringToEmbedded("say:yo[]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("say:yo[]", Maps.of("doctype", "inline"));
                 assertEquals("<strong>yo</strong>", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1479,10 +1479,10 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro(processor -> {
                         processor.named("say");
-                        processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("*" + str(target) + "*"), Options.of("attributes", Options.of("subs", list("specialchars", "quotes")))));
+                        processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("*" + str(target) + "*"), Maps.of("attributes", Maps.of("subs", list("specialchars", "quotes")))));
                     });
                 });
-                var output = convertStringToEmbedded("say:{lt}message{gt}[]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("say:{lt}message{gt}[]", Maps.of("doctype", "inline"));
                 assertEquals("<strong>&lt;message&gt;</strong>", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1496,10 +1496,10 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro(processor -> {
                         processor.named("say");
-                        processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("*" + str(target) + "*"), Options.of("attributes", Options.of("subs", "specialchars,quotes"))));
+                        processor.process((parent, target, attrs) -> processor.createInlinePass(parent, ("*" + str(target) + "*"), Maps.of("attributes", Maps.of("subs", "specialchars,quotes"))));
                     });
                 });
-                var output = convertStringToEmbedded("say:{lt}message{gt}[]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("say:{lt}message{gt}[]", Maps.of("doctype", "inline"));
                 assertEquals("<strong>&lt;message&gt;</strong>", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1513,12 +1513,12 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro("attrs", processor -> {
                         processor.matchFormat("short");
-                        processor.defaultAttributes(Options.of("1", "a", "2", "b", "foo", "baz"));
+                        processor.defaultAttributes(Maps.of("1", "a", "2", "b", "foo", "baz"));
                         processor.positionalAttributes("a", "b");
                         processor.process((parent, ignored, attrs) -> processor.createInlinePass(parent, ("a=" + str(get(attrs, "a")) + ",2=" + str(attrs.get("2")) + ",b=" + str(orElse(get(attrs, "b"), "nil")) + ",foo=" + str(get(attrs, "foo")))));
                     });
                 });
-                var output = convertStringToEmbedded("attrs:[A,foo=bar]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("attrs:[A,foo=bar]", Maps.of("doctype", "inline"));
                 assertEquals("a=A,2=b,b=nil,foo=bar", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1536,7 +1536,7 @@ public class ExtensionsTest extends TestHelper {
                         processor.process((parent, ignored, attrs) -> processor.createInlinePass(parent, ("a=" + str(get(attrs, "a")) + ",b=" + str(get(attrs, "b")))));
                     });
                 });
-                var output = convertStringToEmbedded("attrs:[A,B]", Options.of("doctype", "inline"));
+                var output = convertStringToEmbedded("attrs:[A,B]", Maps.of("doctype", "inline"));
                 assertEquals("a=A,b=B", output);
             } finally {
                 Extensions.unregisterAll();
@@ -1618,7 +1618,7 @@ public class ExtensionsTest extends TestHelper {
                         processor.process((parent, reader, attrs) -> {
                             var originalAttrs = copy(attrs);
                             attrs.remove("title");
-                            return processor.createParagraph(parent, reader.readLines(), merge(originalAttrs, Options.of("id", "value")));
+                            return processor.createParagraph(parent, reader.readLines(), merge(originalAttrs, Maps.of("id", "value")));
                         });
                     });
                 });
@@ -1679,7 +1679,7 @@ public class ExtensionsTest extends TestHelper {
                     registry.block(processor -> {
                         processor.named("sect");
                         processor.onContext("open");
-                        processor.process((parent, ignored, attrs) -> processor.createSection(parent, (String) get(attrs, "title"), Options.of()));
+                        processor.process((parent, ignored, attrs) -> processor.createSection(parent, (String) get(attrs, "title"), Maps.of()));
                     });
                 });
                 var input = """
@@ -1842,8 +1842,8 @@ public class ExtensionsTest extends TestHelper {
                         processor.named("attrs");
                         processor.onContext("open");
                         processor.process((parent, reader, attrs) -> {
-                            parsedAttrs.set(processor.parseAttributes(parent, reader.readLine(), Options.of("positional_attributes", list("a", "b"))));
-                            parsedAttrs.get().putAll(processor.parseAttributes(parent, "foo={foo}", Options.of("sub_attributes", true)));
+                            parsedAttrs.set(processor.parseAttributes(parent, reader.readLine(), Maps.of("positional_attributes", list("a", "b"))));
+                            parsedAttrs.get().putAll(processor.parseAttributes(parent, "foo={foo}", Maps.of("sub_attributes", true)));
                             return null;
                         });
                     });
@@ -1876,7 +1876,7 @@ public class ExtensionsTest extends TestHelper {
                         processor.named("sect");
                         processor.process((parent, ignored, attrs) -> {
                             var level = attrs.remove("level");
-                            Map<String, Object> opts = level != null ? Options.of("level", toInt(level)) : Options.of();
+                            Map<String, Object> opts = level != null ? Maps.of("level", toInt(level)) : Maps.of();
                             if (Objects.equals(get(attrs, "id"), "false")) {
                                 attrs.put("id", false);
                             }
@@ -1898,18 +1898,18 @@ public class ExtensionsTest extends TestHelper {
                 var cases = new LinkedHashMap<String, java.util.List<Object>>();
                 cases.put("", list("chapter", 1, false, true, "_section_title", null));
                 cases.put("level=0", list("part", 0, false, false, "_section_title", null));
-                cases.put("level=0,alt", list("part", 0, false, true, "_section_title", Options.of("partnums", "")));
+                cases.put("level=0,alt", list("part", 0, false, true, "_section_title", Maps.of("partnums", "")));
                 cases.put("level=0,style=appendix", list("appendix", 1, true, true, "_section_title", null));
                 cases.put("style=appendix", list("appendix", 1, true, true, "_section_title", null));
                 cases.put("style=glossary", list("glossary", 1, true, false, "_section_title", null));
-                cases.put("style=glossary,alt", list("glossary", 1, true, "chapter", "_section_title", Options.of("sectnums", "all")));
+                cases.put("style=glossary,alt", list("glossary", 1, true, "chapter", "_section_title", Maps.of("sectnums", "all")));
                 cases.put("style=abstract", list("chapter", 1, false, true, "_section_title", null));
                 cases.put("id=section-title", list("chapter", 1, false, true, "section-title", null));
                 cases.put("id=false", list("chapter", 1, false, true, null, null));
                 for (var entry : cases.entrySet()) {
                     var expected = entry.getValue();
                     var input = inputTpl.formatted(entry.getKey());
-                    documentFromString(input, Options.of("safe", "server", "attributes", expected.get(5)));
+                    documentFromString(input, Maps.of("safe", "server", "attributes", expected.get(5)));
                     assertEquals(expected.get(0), sect.get().getSectionName());
                     assertEquals(expected.get(1), sect.get().getLevel());
                     assertEquals(expected.get(2), sect.get().isSpecial());
@@ -1956,13 +1956,13 @@ public class ExtensionsTest extends TestHelper {
             try {
                 Extensions.register((Group) registry -> {
                     registry.docinfoProcessor(MetaAppDocinfoProcessor.class);
-                    registry.docinfoProcessor(MetaRobotsDocinfoProcessor.class, Options.of("position", ">>"));
+                    registry.docinfoProcessor(MetaRobotsDocinfoProcessor.class, Maps.of("position", ">>"));
                     registry.docinfoProcessor(processor -> {
                         processor.atLocation("footer");
                         processor.process(doc -> "<script><!-- analytics code --></script>");
                     });
                 });
-                var doc = documentFromString(input, Options.of("safe", "server"));
+                var doc = documentFromString(input, Maps.of("safe", "server"));
                 assertEquals("<meta name=\"robots\" content=\"index,follow\">\n<meta name=\"application-name\" content=\"Asciidoctor App\">", doc.getDocinfo());
                 assertEquals("<script><!-- analytics code --></script>", doc.getDocinfo("footer"));
             } finally {
@@ -1978,7 +1978,7 @@ public class ExtensionsTest extends TestHelper {
                     registry.docinfoProcessor(MetaRobotsDocinfoProcessor.class);
                 });
                 var sampleInputPath = fixturePath("basic.adoc");
-                var output = Asciidoctor.convertFile(sampleInputPath, Options.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("docinfo", "")));
+                var output = Asciidoctor.convertFile(sampleInputPath, Maps.of("to_file", false, "standalone", true, "safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("docinfo", "")));
                 refuteEmpty(output);
                 assertCss("script[src=\"modernizr.js\"]", output, 1);
                 assertCss("meta[name=\"robots\"]", output, 1);
@@ -2017,7 +2017,7 @@ public class ExtensionsTest extends TestHelper {
 
                 });
             });
-            var exception = assertThrows(IllegalStateException.class, () -> convertStringToEmbedded("content", Options.of("extension_registry", extensionRegistry)));
+            var exception = assertThrows(IllegalStateException.class, () -> convertStringToEmbedded("content", Maps.of("extension_registry", extensionRegistry)));
             assertMatch(rx("No block specified to process tree processor extension"), exception.getMessage());
         }
 
@@ -2029,7 +2029,7 @@ public class ExtensionsTest extends TestHelper {
 
                 });
             });
-            var exception = assertThrows(IllegalStateException.class, () -> convertStringToEmbedded("foo::bar[]", Options.of("extension_registry", extensionRegistry)));
+            var exception = assertThrows(IllegalStateException.class, () -> convertStringToEmbedded("foo::bar[]", Maps.of("extension_registry", extensionRegistry)));
             assertMatch(rx("No block specified to process block macro extension"), exception.getMessage());
         }
 
@@ -2043,7 +2043,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("should raise an exception if mandatory target attribute is not provided for image block")
         void shouldRaiseAnExceptionIfMandatoryTargetAttributeIsNotProvidedForImageBlock() throws Exception {
             var input = "cat_in_sink::[]";
-            var exception = assertThrows(IllegalArgumentException.class, () -> convertStringToEmbedded(input, Options.of("extension_registry", createCatInSinkBlockMacro())));
+            var exception = assertThrows(IllegalArgumentException.class, () -> convertStringToEmbedded(input, Maps.of("extension_registry", createCatInSinkBlockMacro())));
             assertMatch(rx("target attribute is required"), exception.getMessage());
         }
 
@@ -2051,7 +2051,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("should assign alt attribute to image block if alt is not provided")
         void shouldAssignAltAttributeToImageBlockIfAltIsNotProvided() throws Exception {
             var input = "cat_in_sink::25[]";
-            var doc = documentFromString(input, Options.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
+            var doc = documentFromString(input, Maps.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
             var image = doc.getBlocks().get(0);
             assertEquals("cat in sink day 25", image.getAttribute("alt"));
             assertEquals("cat in sink day 25", image.getAttribute("default-alt"));
@@ -2063,7 +2063,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("should create an image block if mandatory attributes are provided")
         void shouldCreateAnImageBlockIfMandatoryAttributesAreProvided() throws Exception {
             var input = "cat_in_sink::30[cat in sink (yes)]";
-            var doc = documentFromString(input, Options.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
+            var doc = documentFromString(input, Maps.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
             var image = doc.getBlocks().get(0);
             assertEquals("cat in sink (yes)", image.getAttribute("alt"));
             assertFalsy(image.hasAttribute("default-alt"));
@@ -2075,7 +2075,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("should not assign caption on image block if title is not set on custom block macro")
         void shouldNotAssignCaptionOnImageBlockIfTitleIsNotSetOnCustomBlockMacro() throws Exception {
             var input = "cat_in_sink::30[]";
-            var doc = documentFromString(input, Options.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
+            var doc = documentFromString(input, Maps.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
             var output = doc.convert();
             assertXpath("/*[@class=\"imageblock\"]/*[@class=\"title\"]", output, 0);
         }
@@ -2087,7 +2087,7 @@ public class ExtensionsTest extends TestHelper {
                     .Cat in Sink?
                     cat_in_sink::30[]
                     """;
-            var doc = documentFromString(input, Options.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
+            var doc = documentFromString(input, Maps.of("standalone", false, "extension_registry", createCatInSinkBlockMacro()));
             var output = doc.convert();
             assertXpath("/*[@class=\"imageblock\"]/*[@class=\"title\"][text()=\"Figure 1. Cat in Sink?\"]", output, 1);
         }
@@ -2098,7 +2098,7 @@ public class ExtensionsTest extends TestHelper {
             try {
                 Extensions.register((Group) registry -> {
                     registry.blockMacro("no_alt", processor -> {
-                        processor.process((parent, target, attrs) -> processor.createBlock(parent, "image", null, Options.of("target", "picture.jpg")));
+                        processor.process((parent, target, attrs) -> processor.createBlock(parent, "image", null, Maps.of("target", "picture.jpg")));
                     });
                 });
                 var output = Asciidoctor.convert("no_alt::[]");
@@ -2115,7 +2115,7 @@ public class ExtensionsTest extends TestHelper {
                 Extensions.register((Group) registry -> {
                     registry.inlineMacro("no_alt", processor -> {
                         processor.matchFormat("short");
-                        processor.process((parent, target, attrs) -> processor.createInline(parent, "image", null, Options.of("target", "picture.jpg")));
+                        processor.process((parent, target, attrs) -> processor.createInline(parent, "image", null, Maps.of("target", "picture.jpg")));
                     });
                 });
                 var output = Asciidoctor.convert("no_alt:[]");
@@ -2129,7 +2129,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("should assign id and role on list items unordered")
         void shouldAssignIdAndRoleOnListItemsUnordered() throws Exception {
             var input = "santa_list::ulist[]";
-            var doc = documentFromString(input, Options.of("standalone", false, "extension_registry", createSantaListBlockMacro()));
+            var doc = documentFromString(input, Maps.of("standalone", false, "extension_registry", createSantaListBlockMacro()));
             var output = doc.convert();
             assertXpath("/div[@class=\"ulist\"]/ul/li[@class=\"friendly\"][@id=\"santa-list-guillaume\"]", output, 1);
             assertXpath("/div[@class=\"ulist\"]/ul/li[@class=\"kind contributor java\"]", output, 1);
@@ -2143,7 +2143,7 @@ public class ExtensionsTest extends TestHelper {
         @DisplayName("should assign id and role on list items ordered")
         void shouldAssignIdAndRoleOnListItemsOrdered() throws Exception {
             var input = "santa_list::olist[]";
-            var doc = documentFromString(input, Options.of("standalone", false, "extension_registry", createSantaListBlockMacro()));
+            var doc = documentFromString(input, Maps.of("standalone", false, "extension_registry", createSantaListBlockMacro()));
             var output = doc.convert();
             assertXpath("/div[@class=\"olist\"]/ol/li[@class=\"friendly\"][@id=\"santa-list-guillaume\"]", output, 1);
             assertXpath("/div[@class=\"olist\"]/ol/li[@class=\"kind contributor java\"]", output, 1);
@@ -2294,7 +2294,7 @@ public class ExtensionsTest extends TestHelper {
         @Override
         public AbstractBlock process(AbstractBlock parent, String target, Map<String, Object> attributes) {
             return createPassBlock(parent, "<script src=\"http://example.com/" + target + ".js?_mode=" + attributes.get("mode") + "\"></script>",
-                    new LinkedHashMap<>(), Options.of("content_model", ContentModel.RAW));
+                    new LinkedHashMap<>(), Maps.of("content_model", ContentModel.RAW));
         }
     }
 
@@ -2306,7 +2306,7 @@ public class ExtensionsTest extends TestHelper {
 
         @Override
         public AbstractBlock process(AbstractBlock parent, String target, Map<String, Object> attrs) {
-            return createImageBlock(parent, Options.of("target", attrs.get("target") + "." + attrs.get("format")));
+            return createImageBlock(parent, Maps.of("target", attrs.get("target") + "." + attrs.get("format")));
         }
     }
 
@@ -2326,8 +2326,8 @@ public class ExtensionsTest extends TestHelper {
             var precision = Strings.toInt(attributes.get("precision"));
             var c = Strings.toDouble(target);
             return switch (units) {
-                case "C" -> createInline(parent, "quoted", round(c, precision) + " &#176;C", Options.of("type", "unquoted"));
-                case "F" -> createInline(parent, "quoted", round(c * 1.8 + 32, precision) + " &#176;F", Options.of("type", "unquoted"));
+                case "C" -> createInline(parent, "quoted", round(c, precision) + " &#176;C", Maps.of("type", "unquoted"));
+                case "F" -> createInline(parent, "quoted", round(c * 1.8 + 32, precision) + " &#176;F", Maps.of("type", "unquoted"));
                 default -> throw new IllegalArgumentException("Unknown temperature units: " + units);
             };
         }

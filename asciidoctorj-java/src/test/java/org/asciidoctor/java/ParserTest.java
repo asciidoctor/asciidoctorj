@@ -37,7 +37,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("store attribute with negated value")
     void storeAttributeWithNegatedValue() throws Exception {
-        for (var entry : entries(Options.of("foo!", null, "!foo", null, "foo", null))) {
+        for (var entry : entries(Maps.of("foo!", null, "!foo", null, "foo", null))) {
             var name = entry.getKey();
             var value = entry.getValue();
             var masgn = Parser.storeAttribute(name, (String) value);
@@ -53,7 +53,7 @@ public class ParserTest extends TestHelper {
     void storeAccessibleAttributeOnDocumentWithValue() throws Exception {
         var doc = emptyDocument();
         doc.setDocumentAttribute("foo", "baz");
-        var attrs = Options.of();
+        var attrs = Maps.of();
         var masgn = Parser.storeAttribute("foo", "bar", doc, attrs);
         var attrName = get(masgn, 0);
         var attrValue = get(masgn, 1);
@@ -72,7 +72,7 @@ public class ParserTest extends TestHelper {
         var doc = emptyDocument();
         doc.setDocumentAttribute("foo", "baz");
         doc.setDocumentAttribute("release", "ultramega");
-        var attrs = Options.of();
+        var attrs = Maps.of();
         var masgn = Parser.storeAttribute("foo", "{release}", doc, attrs);
         var attrName = get(masgn, 0);
         var attrValue = get(masgn, 1);
@@ -88,8 +88,8 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("store inaccessible attribute on document with value")
     void storeInaccessibleAttributeOnDocumentWithValue() throws Exception {
-        var doc = emptyDocument(Options.of("attributes", Options.of("foo", "baz")));
-        var attrs = Options.of();
+        var doc = emptyDocument(Maps.of("attributes", Maps.of("foo", "baz")));
+        var attrs = Maps.of();
         var masgn = Parser.storeAttribute("foo", "bar", doc, attrs);
         var attrName = get(masgn, 0);
         var attrValue = get(masgn, 1);
@@ -102,12 +102,12 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("store accessible attribute on document with negated value")
     void storeAccessibleAttributeOnDocumentWithNegatedValue() throws Exception {
-        for (var entry : entries(Options.of("foo!", null, "!foo", null, "foo", null))) {
+        for (var entry : entries(Maps.of("foo!", null, "!foo", null, "foo", null))) {
             var name = entry.getKey();
             var value = entry.getValue();
             var doc = emptyDocument();
             doc.setDocumentAttribute("foo", "baz");
-            var attrs = Options.of();
+            var attrs = Maps.of();
             var masgn = Parser.storeAttribute(name, (String) value, doc, attrs);
             var attrName = get(masgn, 0);
             var attrValue = get(masgn, 1);
@@ -123,11 +123,11 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("store inaccessible attribute on document with negated value")
     void storeInaccessibleAttributeOnDocumentWithNegatedValue() throws Exception {
-        for (var entry : entries(Options.of("foo!", null, "!foo", null, "foo", null))) {
+        for (var entry : entries(Maps.of("foo!", null, "!foo", null, "foo", null))) {
             var name = entry.getKey();
             var value = entry.getValue();
-            var doc = emptyDocument(Options.of("attributes", Options.of("foo", "baz")));
-            var attrs = Options.of();
+            var doc = emptyDocument(Maps.of("attributes", Maps.of("foo", "baz")));
+            var attrs = Maps.of();
             var masgn = Parser.storeAttribute(name, (String) value, doc, attrs);
             var attrName = get(masgn, 0);
             var attrValue = get(masgn, 1);
@@ -140,7 +140,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with id and role")
     void parseStyleAttributeWithIdAndRole() throws Exception {
-        var attributes = Options.of("1", "style#id.role");
+        var attributes = Maps.of("1", "style#id.role");
         var style = Parser.parseStyleAttribute(attributes);
         assertEquals("style", style);
         assertEquals("style", get(attributes, "style"));
@@ -152,7 +152,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with style, role, id and option")
     void parseStyleAttributeWithStyleRoleIdAndOption() throws Exception {
-        var attributes = Options.of("1", "style.role#id%fragment");
+        var attributes = Maps.of("1", "style.role#id%fragment");
         var style = Parser.parseStyleAttribute(attributes);
         assertEquals("style", style);
         assertEquals("style", get(attributes, "style"));
@@ -166,7 +166,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with style, id and multiple roles")
     void parseStyleAttributeWithStyleIdAndMultipleRoles() throws Exception {
-        var attributes = Options.of("1", "style#id.role1.role2");
+        var attributes = Maps.of("1", "style#id.role1.role2");
         var style = Parser.parseStyleAttribute(attributes);
         assertEquals("style", style);
         assertEquals("style", get(attributes, "style"));
@@ -178,7 +178,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with style, multiple roles and id")
     void parseStyleAttributeWithStyleMultipleRolesAndId() throws Exception {
-        var attributes = Options.of("1", "style.role1.role2#id");
+        var attributes = Maps.of("1", "style.role1.role2#id");
         var style = Parser.parseStyleAttribute(attributes);
         assertEquals("style", style);
         assertEquals("style", get(attributes, "style"));
@@ -190,7 +190,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with positional and original style")
     void parseStyleAttributeWithPositionalAndOriginalStyle() throws Exception {
-        var attributes = Options.of("1", "new_style", "style", "original_style");
+        var attributes = Maps.of("1", "new_style", "style", "original_style");
         var style = Parser.parseStyleAttribute(attributes);
         assertEquals("new_style", style);
         assertEquals("new_style", get(attributes, "style"));
@@ -200,7 +200,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with id and role only")
     void parseStyleAttributeWithIdAndRoleOnly() throws Exception {
-        var attributes = Options.of("1", "#id.role");
+        var attributes = Maps.of("1", "#id.role");
         var style = Parser.parseStyleAttribute(attributes);
         assertNull(style);
         assertEquals("id", get(attributes, "id"));
@@ -211,7 +211,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse empty style attribute")
     void parseEmptyStyleAttribute() throws Exception {
-        var attributes = Options.of("1", null);
+        var attributes = Maps.of("1", null);
         var style = Parser.parseStyleAttribute(attributes);
         assertNull(style);
         assertNull(get(attributes, "id"));
@@ -222,7 +222,7 @@ public class ParserTest extends TestHelper {
     @Test
     @DisplayName("parse style attribute with option should preserve existing options")
     void parseStyleAttributeWithOptionShouldPreserveExistingOptions() throws Exception {
-        var attributes = Options.of("1", "%header", "footer-option", "");
+        var attributes = Maps.of("1", "%header", "footer-option", "");
         var style = Parser.parseStyleAttribute(attributes);
         assertNull(style);
         assertEquals("", get(attributes, "header-option"));
@@ -606,7 +606,7 @@ public class ParserTest extends TestHelper {
                 Author Name
                 {project-version}, {release-date}: {release-summary}
                 """;
-        var doc = documentFromString(input, Options.of("attributes", Options.of("project-version", "1.0.1", "release-date", "2018-05-15", "release-summary", "The one you can count on!")));
+        var doc = documentFromString(input, Maps.of("attributes", Maps.of("project-version", "1.0.1", "release-date", "2018-05-15", "release-summary", "The one you can count on!")));
         assertEquals("1.0.1", doc.getAttribute("revnumber"));
         assertEquals("2018-05-15", doc.getAttribute("revdate"));
         assertEquals("The one you can count on!", doc.getAttribute("revremark"));

@@ -24,7 +24,7 @@ public class LinksTest extends TestHelper {
     @Test
     @DisplayName("qualified http url inline with hide-uri-scheme set")
     void qualifiedHttpUrlInlineWithHideUriSchemeSet() throws Exception {
-        assertXpath("//a[@href=\"http://asciidoc.org\"][@class=\"bare\"][text() = \"asciidoc.org\"]", convertString("The AsciiDoc project is located at http://asciidoc.org.", Options.of("attributes", Options.of("hide-uri-scheme", ""))));
+        assertXpath("//a[@href=\"http://asciidoc.org\"][@class=\"bare\"][text() = \"asciidoc.org\"]", convertString("The AsciiDoc project is located at http://asciidoc.org.", Maps.of("attributes", Maps.of("hide-uri-scheme", ""))));
     }
 
     @Test
@@ -36,7 +36,7 @@ public class LinksTest extends TestHelper {
     @Test
     @DisplayName("qualified file url inline with hide-uri-scheme set")
     void qualifiedFileUrlInlineWithHideUriSchemeSet() throws Exception {
-        assertXpath("//a[@href=\"file:///etc/app.conf\"][text() = \"/etc/app.conf\"]", convertString("Edit the configuration file link:file:///etc/app.conf[]", Options.of("attributes", Options.of("hide-uri-scheme", ""))));
+        assertXpath("//a[@href=\"file:///etc/app.conf\"][text() = \"/etc/app.conf\"]", convertString("Edit the configuration file link:file:///etc/app.conf[]", Maps.of("attributes", Maps.of("hide-uri-scheme", ""))));
     }
 
     @Test
@@ -45,7 +45,7 @@ public class LinksTest extends TestHelper {
         for (var entry : entries(smap("link:https://[]", "https://", "link:ssh://[]", "ssh://"))) {
             var input = entry.getKey();
             var expected = entry.getValue();
-            assertXpath(("/a[text() = \"" + str(expected) + "\"]"), convertInlineString(input, Options.of("attributes", Options.of("hide-uri-scheme", ""))));
+            assertXpath(("/a[text() = \"" + str(expected) + "\"]"), convertInlineString(input, Maps.of("attributes", Maps.of("hide-uri-scheme", ""))));
         }
     }
 
@@ -89,9 +89,9 @@ public class LinksTest extends TestHelper {
     @DisplayName("qualified url with label containing square brackets using link macro")
     void qualifiedUrlWithLabelContainingSquareBracketsUsingLinkMacro() throws Exception {
         var str = "http://example.com[[bracket1\\]]";
-        var doc = documentFromString(str, Options.of("standalone", false, "doctype", "inline"));
+        var doc = documentFromString(str, Maps.of("standalone", false, "doctype", "inline"));
         assertMatch("<a href=\"http://example.com\">[bracket1]</a>", doc.convert(), 1);
-        doc = documentFromString(str, Options.of("standalone", false, "backend", "docbook", "doctype", "inline"));
+        doc = documentFromString(str, Maps.of("standalone", false, "backend", "docbook", "doctype", "inline"));
         assertMatch("<link xl:href=\"http://example.com\">[bracket1]</link>", doc.convert(), 1);
     }
 
@@ -611,7 +611,7 @@ public class LinksTest extends TestHelper {
         var input = "[[no-such-id,{empty}]]text";
         var doc = documentFromString(input);
         assertEmpty(doc.getCatalog().getRefs());
-        var output = doc.convert(Options.of("standalone", false));
+        var output = doc.convert(Maps.of("standalone", false));
         assertIncludes(output, sub(input, "{empty}", ""));
     }
 
@@ -621,7 +621,7 @@ public class LinksTest extends TestHelper {
         var input = "anchor:id-only[{empty}]text\\n\\nsee <<id-only>>";
         var doc = documentFromString(input);
         assertTruthy(doc.getCatalog().getRefs().containsKey("id-only"));
-        var output = doc.convert(Options.of("standalone", false));
+        var output = doc.convert(Maps.of("standalone", false));
         assertXpath("//a[@id=\"id-only\"]", output, 1);
         assertXpath("//a[@href=\"#id-only\"]", output, 1);
         assertXpath("//a[@href=\"#id-only\"][text()=\"[id-only]\"]", output, 1);
@@ -644,7 +644,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("should encode double quotes in reftext of anchor macro in DocBook output")
     void shouldEncodeDoubleQuotesInReftextOfAnchorMacroInDocBookOutput() throws Exception {
         var input = "anchor:uncola[the \"un\"-cola]";
-        var result = convertInlineString(input, Options.of("backend", "docbook"));
+        var result = convertInlineString(input, Maps.of("backend", "docbook"));
         assertEquals("<anchor xml:id=\"uncola\" xreflabel=\"the &quot;un&quot;-cola\"/>", result);
     }
 
@@ -652,7 +652,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("should substitute attribute references in reftext when registering inline ref")
     void shouldSubstituteAttributeReferencesInReftextWhenRegisteringInlineRef() throws Exception {
         for (var anchor : list("[[tigers,{label-tigers}]]", "anchor:tigers[{label-tigers}]")) {
-            var doc = documentFromString(("Here you can read about tigers." + str(anchor)), Options.of("attributes", Options.of("label-tigers", "Tigers")));
+            var doc = documentFromString(("Here you can read about tigers." + str(anchor)), Maps.of("attributes", Maps.of("label-tigers", "Tigers")));
             doc.convert();
             assertInstanceOf(Inline.class, get(doc.getCatalog().getRefs(), "tigers"));
             assertEquals("Tigers", ((Inline) get(doc.getCatalog().getRefs(), "tigers")).getText());
@@ -663,8 +663,8 @@ public class LinksTest extends TestHelper {
     @DisplayName("inline ref with reftext converted to DocBook")
     void inlineRefWithReftextConvertedToDocBook() throws Exception {
         for (var anchor : list("[[tigers,<Tigers>]]", "anchor:tigers[<Tigers>]")) {
-            var doc = documentFromString(("Here you can read about tigers." + str(anchor)), Options.of("backend", "docbook"));
-            var output = doc.convert(Options.of("standalone", false));
+            var doc = documentFromString(("Here you can read about tigers." + str(anchor)), Maps.of("backend", "docbook"));
+            var output = doc.convert(Maps.of("standalone", false));
             assertInstanceOf(Inline.class, get(doc.getCatalog().getRefs(), "tigers"));
             assertEquals("<Tigers>", ((Inline) get(doc.getCatalog().getRefs(), "tigers")).getText());
             assertIncludes(output, "<anchor xml:id=\"tigers\" xreflabel=\"&lt;Tigers&gt;\"/>");
@@ -698,7 +698,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("assigns xreflabel value for anchor macro without reftext in DocBook output")
     void assignsXreflabelValueForAnchorMacroWithoutReftextInDocBookOutput() throws Exception {
         for (var input : list("anchor:foo[]bar", "[[foo]]bar")) {
-            var result = convertInlineString(input, Options.of("backend", "docbook"));
+            var result = convertInlineString(input, Maps.of("backend", "docbook"));
             assertEquals("<anchor xml:id=\"foo\" xreflabel=\"[foo]\"/>bar", result);
         }
     }
@@ -723,7 +723,7 @@ public class LinksTest extends TestHelper {
 
                 [[foo,[FOO] ]]foo
                 """;
-        var result = convertStringToEmbedded(input, Options.of("backend", "docbook"));
+        var result = convertStringToEmbedded(input, Maps.of("backend", "docbook"));
         assertIncludes(result, " xreflabel=\"[FOO]\"");
     }
 
@@ -743,7 +743,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("unescapes square bracket in reftext of anchor macro in DocBook output")
     void unescapesSquareBracketInReftextOfAnchorMacroInDocBookOutput() throws Exception {
         var input = "anchor:foo[b[a\\]r]";
-        var result = convertInlineString(input, Options.of("backend", "docbook"));
+        var result = convertInlineString(input, Maps.of("backend", "docbook"));
         assertEquals("<anchor xml:id=\"foo\" xreflabel=\"b[a]r\"/>", result);
     }
 
@@ -751,7 +751,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using angled bracket syntax")
     void xrefUsingAngledBracketSyntax() throws Exception {
         var doc = documentFromString("<<tigers>>");
-        doc.register("refs", list("tigers", new Inline(doc, "anchor", "[tigers]", Options.of("type", "ref", "target", "tigers")), "[tigers]"));
+        doc.register("refs", list("tigers", new Inline(doc, "anchor", "[tigers]", Maps.of("type", "ref", "target", "tigers")), "[tigers]"));
         assertXpath("//a[@href=\"#tigers\"][text() = \"[tigers]\"]", doc.convert(), 1);
     }
 
@@ -759,7 +759,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using angled bracket syntax with explicit hash")
     void xrefUsingAngledBracketSyntaxWithExplicitHash() throws Exception {
         var doc = documentFromString("<<#tigers>>");
-        doc.register("refs", list("tigers", new Inline(doc, "anchor", "Tigers", Options.of("type", "ref", "target", "tigers")), "Tigers"));
+        doc.register("refs", list("tigers", new Inline(doc, "anchor", "Tigers", Maps.of("type", "ref", "target", "tigers")), "Tigers"));
         assertXpath("//a[@href=\"#tigers\"][text() = \"Tigers\"]", doc.convert(), 1);
     }
 
@@ -815,7 +815,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("should not interpret path sans extension in xref with angled bracket syntax in compat mode")
     void shouldNotInterpretPathSansExtensionInXrefWithAngledBracketSyntaxInCompatMode() throws Exception {
         try (var logger = usingMemoryLogger()) {
-            var doc = documentFromString("<<tigers#>>", Options.of("standalone", false, "attributes", Options.of("compat-mode", "")));
+            var doc = documentFromString("<<tigers#>>", Maps.of("standalone", false, "attributes", Maps.of("compat-mode", "")));
             assertXpath("//a[@href=\"#tigers#\"][text() = \"[tigers#]\"]", doc.convert(), 1);
             assertEmpty(logger);
         }
@@ -824,7 +824,7 @@ public class LinksTest extends TestHelper {
     @Test
     @DisplayName("xref using angled bracket syntax with path sans extension")
     void xrefUsingAngledBracketSyntaxWithPathSansExtension() throws Exception {
-        var doc = documentFromString("<<tigers#>>", Options.of("standalone", false));
+        var doc = documentFromString("<<tigers#>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"tigers.html\"][text() = \"tigers.html\"]", doc.convert(), 1);
     }
 
@@ -906,21 +906,21 @@ public class LinksTest extends TestHelper {
     @Test
     @DisplayName("xref using angled bracket syntax with path sans extension using docbook backend")
     void xrefUsingAngledBracketSyntaxWithPathSansExtensionUsingDocbookBackend() throws Exception {
-        var doc = documentFromString("<<tigers#>>", Options.of("standalone", false, "backend", "docbook"));
+        var doc = documentFromString("<<tigers#>>", Maps.of("standalone", false, "backend", "docbook"));
         assertMatch("<link xl:href=\"tigers.xml\">tigers.xml</link>", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with ancestor path sans extension")
     void xrefUsingAngledBracketSyntaxWithAncestorPathSansExtension() throws Exception {
-        var doc = documentFromString("<<../tigers#,tigers>>", Options.of("standalone", false));
+        var doc = documentFromString("<<../tigers#,tigers>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"../tigers.html\"][text() = \"tigers\"]", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with absolute path sans extension")
     void xrefUsingAngledBracketSyntaxWithAbsolutePathSansExtension() throws Exception {
-        var doc = documentFromString("<</path/to/tigers#,tigers>>", Options.of("standalone", false));
+        var doc = documentFromString("<</path/to/tigers#,tigers>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"/path/to/tigers.html\"][text() = \"tigers\"]", doc.convert(), 1);
     }
 
@@ -928,7 +928,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using angled bracket syntax with path and extension")
     void xrefUsingAngledBracketSyntaxWithPathAndExtension() throws Exception {
         try (var logger = usingMemoryLogger()) {
-            var doc = documentFromString("<<tigers.adoc>>", Options.of("standalone", false));
+            var doc = documentFromString("<<tigers.adoc>>", Maps.of("standalone", false));
             assertXpath("//a[@href=\"#tigers.adoc\"][text() = \"[tigers.adoc]\"]", doc.convert(), 1);
             assertEmpty(logger);
         }
@@ -937,14 +937,14 @@ public class LinksTest extends TestHelper {
     @Test
     @DisplayName("xref using angled bracket syntax with path and extension with hash")
     void xrefUsingAngledBracketSyntaxWithPathAndExtensionWithHash() throws Exception {
-        var doc = documentFromString("<<tigers.adoc#>>", Options.of("standalone", false));
+        var doc = documentFromString("<<tigers.adoc#>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"tigers.html\"][text() = \"tigers.html\"]", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with path and extension with fragment")
     void xrefUsingAngledBracketSyntaxWithPathAndExtensionWithFragment() throws Exception {
-        var doc = documentFromString("<<tigers.adoc#id>>", Options.of("standalone", false));
+        var doc = documentFromString("<<tigers.adoc#id>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"tigers.html#id\"][text() = \"tigers.html\"]", doc.convert(), 1);
     }
 
@@ -952,7 +952,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using macro syntax with path and extension in compat mode")
     void xrefUsingMacroSyntaxWithPathAndExtensionInCompatMode() throws Exception {
         try (var logger = usingMemoryLogger()) {
-            var doc = documentFromString("xref:tigers.adoc[]", Options.of("standalone", false, "attributes", Options.of("compat-mode", "")));
+            var doc = documentFromString("xref:tigers.adoc[]", Maps.of("standalone", false, "attributes", Maps.of("compat-mode", "")));
             assertXpath("//a[@href=\"#tigers.adoc\"][text() = \"[tigers.adoc]\"]", doc.convert(), 1);
             assertEmpty(logger);
         }
@@ -961,37 +961,37 @@ public class LinksTest extends TestHelper {
     @Test
     @DisplayName("xref using macro syntax with path and extension")
     void xrefUsingMacroSyntaxWithPathAndExtension() throws Exception {
-        var doc = documentFromString("xref:tigers.adoc[]", Options.of("standalone", false));
+        var doc = documentFromString("xref:tigers.adoc[]", Maps.of("standalone", false));
         assertXpath("//a[@href=\"tigers.html\"][text() = \"tigers.html\"]", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with path and fragment")
     void xrefUsingAngledBracketSyntaxWithPathAndFragment() throws Exception {
-        var doc = documentFromString("<<tigers#about>>", Options.of("standalone", false));
+        var doc = documentFromString("<<tigers#about>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"tigers.html#about\"][text() = \"tigers.html\"]", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with path, fragment and text")
     void xrefUsingAngledBracketSyntaxWithPathFragmentAndText() throws Exception {
-        var doc = documentFromString("<<tigers#about,About Tigers>>", Options.of("standalone", false));
+        var doc = documentFromString("<<tigers#about,About Tigers>>", Maps.of("standalone", false));
         assertXpath("//a[@href=\"tigers.html#about\"][text() = \"About Tigers\"]", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with path and custom relfilesuffix and outfilesuffix")
     void xrefUsingAngledBracketSyntaxWithPathAndCustomRelfilesuffixAndOutfilesuffix() throws Exception {
-        var attributes = Options.of("relfileprefix", "../", "outfilesuffix", "/");
-        var doc = documentFromString("<<tigers#about,About Tigers>>", Options.of("standalone", false, "attributes", attributes));
+        var attributes = Maps.of("relfileprefix", "../", "outfilesuffix", "/");
+        var doc = documentFromString("<<tigers#about,About Tigers>>", Maps.of("standalone", false, "attributes", attributes));
         assertXpath("//a[@href=\"../tigers/#about\"][text() = \"About Tigers\"]", doc.convert(), 1);
     }
 
     @Test
     @DisplayName("xref using angled bracket syntax with path and custom relfilesuffix")
     void xrefUsingAngledBracketSyntaxWithPathAndCustomRelfilesuffix() throws Exception {
-        var attributes = Options.of("relfilesuffix", "/");
-        var doc = documentFromString("<<tigers#about,About Tigers>>", Options.of("standalone", false, "attributes", attributes));
+        var attributes = Maps.of("relfilesuffix", "/");
+        var doc = documentFromString("<<tigers#about,About Tigers>>", Maps.of("standalone", false, "attributes", attributes));
         assertXpath("//a[@href=\"tigers/#about\"][text() = \"About Tigers\"]", doc.convert(), 1);
     }
 
@@ -1000,7 +1000,7 @@ public class LinksTest extends TestHelper {
     void xrefUsingAngledBracketSyntaxWithPathWhichHasBeenIncludedInThisDocument() throws Exception {
         try (var logger = usingMemoryLogger()) {
             try (var verbose = inVerboseMode()) {
-                var doc = documentFromString("<<tigers#about,About Tigers>>", Options.of("standalone", false));
+                var doc = documentFromString("<<tigers#about,About Tigers>>", Maps.of("standalone", false));
                 doc.getCatalog().getIncludes().put("tigers", true);
                 var output = doc.convert();
                 assertXpath("//a[@href=\"#about\"][text() = \"About Tigers\"]", output, 1);
@@ -1014,7 +1014,7 @@ public class LinksTest extends TestHelper {
     void xrefUsingAngledBracketSyntaxWithNestedPathWhichHasBeenIncludedInThisDocument() throws Exception {
         try (var logger = usingMemoryLogger()) {
             try (var verbose = inVerboseMode()) {
-                var doc = documentFromString("<<part1/tigers#about,About Tigers>>", Options.of("standalone", false));
+                var doc = documentFromString("<<part1/tigers#about,About Tigers>>", Maps.of("standalone", false));
                 doc.getCatalog().getIncludes().put("part1/tigers", true);
                 var output = doc.convert();
                 assertXpath("//a[@href=\"#about\"][text() = \"About Tigers\"]", output, 1);
@@ -1075,7 +1075,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using macro syntax")
     void xrefUsingMacroSyntax() throws Exception {
         var doc = documentFromString("xref:tigers[]");
-        doc.register("refs", list("tigers", new Inline(doc, "anchor", "[tigers]", Options.of("type", "ref", "target", "tigers")), "[tigers]"));
+        doc.register("refs", list("tigers", new Inline(doc, "anchor", "[tigers]", Maps.of("type", "ref", "target", "tigers")), "[tigers]"));
         assertXpath("//a[@href=\"#tigers\"][text() = \"[tigers]\"]", doc.convert(), 1);
     }
 
@@ -1100,7 +1100,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using macro syntax with explicit hash")
     void xrefUsingMacroSyntaxWithExplicitHash() throws Exception {
         var doc = documentFromString("xref:#tigers[]");
-        doc.register("refs", list("tigers", new Inline(doc, "anchor", "Tigers", Options.of("type", "ref", "target", "tigers")), "Tigers"));
+        doc.register("refs", list("tigers", new Inline(doc, "anchor", "Tigers", Maps.of("type", "ref", "target", "tigers")), "Tigers"));
         assertXpath("//a[@href=\"#tigers\"][text() = \"Tigers\"]", doc.convert(), 1);
     }
 
@@ -1182,7 +1182,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("xref using invalid macro syntax does not create link")
     void xrefUsingInvalidMacroSyntaxDoesNotCreateLink() throws Exception {
         var doc = documentFromString("xref:tigers");
-        doc.register("refs", list("tigers", new Inline(doc, "anchor", "Tigers", Options.of("type", "ref", "target", "tigers")), "Tigers"));
+        doc.register("refs", list("tigers", new Inline(doc, "anchor", "Tigers", Maps.of("type", "ref", "target", "tigers")), "Tigers"));
         assertXpath("//a", doc.convert(), 0);
     }
 
@@ -1219,7 +1219,7 @@ public class LinksTest extends TestHelper {
                 """;
         try (var logger = usingMemoryLogger()) {
             try (var verbose = inVerboseMode()) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("compat-mode", "")));
+                var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("compat-mode", "")));
                 assertXpath("//a[@href=\"#foobar\"][text() = \"Foobar\"]", output, 1);
                 assertEmpty(logger);
             }
@@ -1262,7 +1262,7 @@ public class LinksTest extends TestHelper {
 
                 include::other-chapters.adoc[]
                 """;
-        var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", fixturedir()));
+        var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", fixturedir()));
         assertTruthy(doc.getCatalog().getIncludes().containsKey("other-chapters"));
         assertTruthy(get(doc.getCatalog().getIncludes(), "other-chapters"));
         var output = doc.convert();
@@ -1285,7 +1285,7 @@ public class LinksTest extends TestHelper {
 
                 include::other-chapters.adoc[tags=**]
                 """;
-        var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", fixturedir()));
+        var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", fixturedir()));
         assertXpath("//a[@href=\"#ch2\"][text()=\"Chapter 2\"]", output, 1);
     }
 
@@ -1305,7 +1305,7 @@ public class LinksTest extends TestHelper {
 
                 include::other-chapters.adoc[tags=ch2]
                 """;
-        var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", fixturedir()));
+        var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", fixturedir()));
         assertTruthy(doc.getCatalog().getIncludes().containsKey("other-chapters"));
         assertFalsy(get(doc.getCatalog().getIncludes(), "other-chapters"));
         var output = doc.convert();
@@ -1330,7 +1330,7 @@ public class LinksTest extends TestHelper {
 
                 include::other-chapters.adoc[tag=ch2-noid]
                 """;
-        var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", fixturedir()));
+        var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", fixturedir()));
         assertTruthy(doc.getCatalog().getIncludes().containsKey("other-chapters"));
         assertTruthy(get(doc.getCatalog().getIncludes(), "other-chapters"));
         var output = doc.convert();
@@ -1350,7 +1350,7 @@ public class LinksTest extends TestHelper {
                 """;
         try (var logger = usingMemoryLogger()) {
             try (var verbose = inVerboseMode()) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+                var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
                 assertXpath("//a[@href=\"#foobaz\"][text() = \"[foobaz]\"]", output, 1);
                 assertMessage(logger, "INFO", "possible invalid reference: foobaz");
             }
@@ -1365,7 +1365,7 @@ public class LinksTest extends TestHelper {
 
                 See xref:test.adoc[]
                 """;
-        var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
         assertInclude("<a href=\"#\">Links &amp; Stuff at https://example.org</a>", output);
     }
 
@@ -1379,7 +1379,7 @@ public class LinksTest extends TestHelper {
                 a|See xref:test.adoc[]
                 |===
                 """;
-        var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
         assertInclude("<a href=\"#\">Document Title</a>", output);
     }
 
@@ -1392,7 +1392,7 @@ public class LinksTest extends TestHelper {
 
                 See xref:test.adoc[]
                 """;
-        var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
         assertInclude("<a href=\"#\">Links and Stuff</a>", output);
     }
 
@@ -1405,7 +1405,7 @@ public class LinksTest extends TestHelper {
 
                 See xref:#[]
                 """;
-        var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
         assertInclude("<a href=\"#\">Links and Stuff</a>", output);
     }
 
@@ -1413,7 +1413,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("should use fallback link text if inter-document xref points to current doc without header and no link text is provided")
     void shouldUseFallbackLinkTextIfInterDocumentXrefPointsToCurrentDocWithoutHeaderAndNoLinkTextIsProvided() throws Exception {
         var input = "See xref:test.adoc[]\n";
-        var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
         assertInclude("<a href=\"#\">[^top]</a>", output);
     }
 
@@ -1421,7 +1421,7 @@ public class LinksTest extends TestHelper {
     @DisplayName("should use fallback link text if fragment of internal xref is empty and no link text is provided")
     void shouldUseFallbackLinkTextIfFragmentOfInternalXrefIsEmptyAndNoLinkTextIsProvided() throws Exception {
         var input = "See xref:#[]\n";
-        var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("docname", "test")));
         assertInclude("<a href=\"#\">[^top]</a>", output);
     }
 
@@ -1434,7 +1434,7 @@ public class LinksTest extends TestHelper {
 
                 See xref:test.adoc[]
                 """;
-        var output = convertStringToEmbedded(input, Options.of("backend", "docbook", "attributes", Options.of("docname", "test")));
+        var output = convertStringToEmbedded(input, Maps.of("backend", "docbook", "attributes", Maps.of("docname", "test")));
         assertInclude("<xref linkend=\"docid\"/>", output);
     }
 
@@ -1446,7 +1446,7 @@ public class LinksTest extends TestHelper {
 
                 See xref:test.adoc[]
                 """;
-        var doc = documentFromString(input, Options.of("backend", "docbook", "attributes", Options.of("docname", "test")));
+        var doc = documentFromString(input, Maps.of("backend", "docbook", "attributes", Maps.of("docname", "test")));
         assertNull(doc.getId());
         var output = doc.convert();
         assertNull(doc.getId());
@@ -1464,9 +1464,9 @@ public class LinksTest extends TestHelper {
 
                 include::../section-a.adoc[]
                 """;
-        var doc = documentFromString(input, Options.of("safe", "unsafe", "base_dir", joinPath(fixturedir(), "subdir")));
+        var doc = documentFromString(input, Maps.of("safe", "unsafe", "base_dir", joinPath(fixturedir(), "subdir")));
         assertIncludes(doc.getCatalog().getIncludes(), "../section-a");
-        var output = doc.convert(Options.of("standalone", false));
+        var output = doc.convert(Maps.of("standalone", false));
         assertXpath("//a[@href=\"#section-a\"][text()=\"Section A\"]", output, 1);
     }
 

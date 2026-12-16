@@ -292,7 +292,7 @@ public class ReaderTest extends TestHelper {
             @Test
             @DisplayName("unshift puts line onto Reader as next line to read")
             void unshiftPutsLineOntoReaderAsNextLineToRead() throws Exception {
-                var reader = new Reader(SAMPLE_DATA, null, Options.of("normalize", true));
+                var reader = new Reader(SAMPLE_DATA, null, Maps.of("normalize", true));
                 reader.unshift("line zero");
                 assertEquals("line zero", reader.peekLine());
                 assertEquals("line zero", reader.readLine());
@@ -382,7 +382,7 @@ public class ReaderTest extends TestHelper {
 
                         This is another paragraph.
                         """);
-                var reader = new Reader(lines, null, Options.of("normalize", true));
+                var reader = new Reader(lines, null, Maps.of("normalize", true));
                 var result = reader.readLinesUntil(Reader.ReadOptions.create());
                 assertEquals(3, size(result));
                 assertEquals(map(lines, (String it) -> Strings.chomp(it)), result);
@@ -398,7 +398,7 @@ public class ReaderTest extends TestHelper {
 
                         This is another paragraph.
                         """);
-                var reader = new Reader(lines, null, Options.of("normalize", true));
+                var reader = new Reader(lines, null, Maps.of("normalize", true));
                 var result = reader.readLinesUntil(Reader.ReadOptions.create().breakOnBlankLines());
                 assertEquals(1, size(result));
                 assertEquals(Strings.chomp(first(lines)), first(result));
@@ -493,8 +493,8 @@ public class ReaderTest extends TestHelper {
                         not captured
                         """);
                 var expected = list("captured", "", "also captured");
-                var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                var reader = new PreprocessorReader(doc, lines, null, Options.of("normalize", true));
+                var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                var reader = new PreprocessorReader(doc, lines, null, Maps.of("normalize", true));
                 var terminator = reader.readLine();
                 var result = reader.readLinesUntil(Reader.ReadOptions.create().terminator(terminator).skipProcessing());
                 assertEquals(expected, result);
@@ -514,8 +514,8 @@ public class ReaderTest extends TestHelper {
                         """);
                 var expected = map(slice(lines, range(1, -1)), (String it) -> Strings.chomp(it));
                 try (var logger = usingMemoryLogger()) {
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                    var reader = new PreprocessorReader(doc, lines, null, Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                    var reader = new PreprocessorReader(doc, lines, null, Maps.of("normalize", true));
                     var terminator = reader.peekLine();
                     var result = reader.readLinesUntil(Reader.ReadOptions.create().terminator(terminator).skipFirstLine().skipProcessing());
                     assertEquals(expected, result);
@@ -641,7 +641,7 @@ public class ReaderTest extends TestHelper {
 
                         preamble
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("skip-front-matter", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("skip-front-matter", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 assertEquals("---", reader.peekLine());
                 assertFalsy(doc.getAttributes().containsKey("front-matter"));
@@ -658,7 +658,7 @@ public class ReaderTest extends TestHelper {
                         tags: [ first, second ]
                         """);
                 var input = ("---\n" + str(frontMatter) + "\n---\n= Document Title\nAuthor Name\n\npreamble\n");
-                var doc = new Document(input, Options.of("attributes", Options.of("skip-front-matter", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("skip-front-matter", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 assertEquals("= Document Title", reader.peekLine());
                 assertEquals(frontMatter, get(doc.getAttributes(), "front-matter"));
@@ -675,7 +675,7 @@ public class ReaderTest extends TestHelper {
                         tags = ['first', 'second']
                         """);
                 var input = ("+++\n" + str(frontMatter) + "\n+++\n= Document Title\nAuthor Name\n\npreamble\n");
-                var doc = new Document(input, Options.of("attributes", Options.of("skip-front-matter", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("skip-front-matter", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 assertEquals("= Document Title", reader.peekLine());
                 assertEquals(frontMatter, get(doc.getAttributes(), "front-matter"));
@@ -690,7 +690,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/with-front-matter.adoc[]
                         ....
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "parse", false, "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "parse", false, "base_dir", DIRNAME));
                 var reader = (PreprocessorReader) doc.getReader();
                 var expected = list("....", "---", "name: value", "---", "content", "....");
                 assertEquals(expected, reader.readLines());
@@ -705,7 +705,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/with-front-matter.adoc[opts=skip-front-matter]
                         ....
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "parse", false, "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "parse", false, "base_dir", DIRNAME));
                 var reader = (PreprocessorReader) doc.getReader();
                 var expected = list("....", "content", "....");
                 assertEquals(expected, reader.readLines());
@@ -831,7 +831,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("should not add role to link macro used to replace include directive in compat mode")
             void shouldNotAddRoleToLinkMacroUsedToReplaceIncludeDirectiveInCompatMode() throws Exception {
                 var input = "include::include-file.adoc[]";
-                var doc = new Document(input, Options.of("attributes", Options.of("compat-mode", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("compat-mode", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 assertEquals("link:include-file.adoc[]", reader.readLine());
             }
@@ -859,7 +859,7 @@ public class ReaderTest extends TestHelper {
             void shouldReplaceIncludeDirectiveWithLinkMacroIfSafeModeAllowsItButAllowUriReadIsNotSet() throws Exception {
                 try (var logger = usingMemoryLogger()) {
                     var input = "include::https://example.org/dist/info.adoc[]";
-                    var doc = new Document(input, Options.of("safe", "safe"));
+                    var doc = new Document(input, Maps.of("safe", "safe"));
                     var reader = (PreprocessorReader) doc.getReader();
                     assertEquals("link:https://example.org/dist/info.adoc[role=include]", reader.readLine());
                     assertMessage(logger, "WARN", "<stdin>: line 1: cannot include contents of URI: https://example.org/dist/info.adoc (allow-uri-read attribute not enabled)", LogMessage.class);
@@ -871,7 +871,7 @@ public class ReaderTest extends TestHelper {
             void shouldNotAddRoleToLinkMacroThatReplacesIncludeDirectiveWithRemoteTargetInCompatMode() throws Exception {
                 var input = "include::https://example.org/dist/info.adoc[]";
                 try (var logger = usingMemoryLogger()) {
-                    var doc = new Document(input, Options.of("safe", "safe", "attributes", Options.of("compat-mode", "")));
+                    var doc = new Document(input, Maps.of("safe", "safe", "attributes", Maps.of("compat-mode", "")));
                     var reader = (PreprocessorReader) doc.getReader();
                     assertEquals("link:https://example.org/dist/info.adoc[]", reader.readLine());
                     assertMessage(logger, "WARN", "<stdin>: line 1: cannot include contents of URI: https://example.org/dist/info.adoc (allow-uri-read attribute not enabled)", LogMessage.class);
@@ -883,7 +883,7 @@ public class ReaderTest extends TestHelper {
             void shouldEscapeSpacesInTargetWhenGeneratingLinkFromRemoteIncludeDirective() throws Exception {
                 try (var logger = usingMemoryLogger()) {
                     var input = "include::https://example.org/no such file.adoc[]";
-                    var doc = new Document(input, Options.of("safe", "safe"));
+                    var doc = new Document(input, Maps.of("safe", "safe"));
                     var reader = (PreprocessorReader) doc.getReader();
                     assertEquals("link:pass:c[https://example.org/no such file.adoc][role=include]", reader.readLine());
                     assertMessage(logger, "WARN", "<stdin>: line 1: cannot include contents of URI: https://example.org/no such file.adoc (allow-uri-read attribute not enabled)", LogMessage.class);
@@ -895,7 +895,7 @@ public class ReaderTest extends TestHelper {
             void shouldPreserveAttrlistWhenReplacingRemoveIncludeDirectiveWithLinkMacro() throws Exception {
                 try (var logger = usingMemoryLogger()) {
                     var input = "include::https://example.org/dist/info.adoc[leveloffset=+1]";
-                    var doc = new Document(input, Options.of("safe", "safe"));
+                    var doc = new Document(input, Maps.of("safe", "safe"));
                     var reader = (PreprocessorReader) doc.getReader();
                     assertEquals("link:https://example.org/dist/info.adoc[role=include,leveloffset=+1]", reader.readLine());
                     assertMessage(logger, "WARN", "<stdin>: line 1: cannot include contents of URI: https://example.org/dist/info.adoc (allow-uri-read attribute not enabled)", LogMessage.class);
@@ -907,7 +907,7 @@ public class ReaderTest extends TestHelper {
             void includeDirectiveWithRemoteTargetIsConvertedToALinkWhenAllowUriReadIsNotSet() throws Exception {
                 try (var logger = usingMemoryLogger()) {
                     var input = "include::http://example.org/team.adoc[]";
-                    var doc = new Document(input, Options.of("safe", "safe"));
+                    var doc = new Document(input, Maps.of("safe", "safe"));
                     var reader = (PreprocessorReader) doc.getReader();
                     assertEquals("link:http://example.org/team.adoc[role=include]", reader.readLine());
                     assertMessage(logger, "WARN", "<stdin>: line 1: cannot include contents of URI: http://example.org/team.adoc (allow-uri-read attribute not enabled)", LogMessage.class);
@@ -919,7 +919,7 @@ public class ReaderTest extends TestHelper {
             void includeDirectiveWithRemoteTargetIsConvertedToALinkWhenSafeModeIsSecure() throws Exception {
                 try (var logger = usingMemoryLogger()) {
                     var input = "include::http://example.org/team.adoc[]";
-                    var doc = new Document(input, Options.of("safe", "secure"));
+                    var doc = new Document(input, Maps.of("safe", "secure"));
                     var reader = (PreprocessorReader) doc.getReader();
                     assertEquals("link:http://example.org/team.adoc[role=include]", reader.readLine());
                     assertEmpty(logger.getMessages());
@@ -930,7 +930,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive is enabled when safe mode is less than SECURE")
             void includeDirectiveIsEnabledWhenSafeModeIsLessThanSECURE() throws Exception {
                 var input = "include::fixtures/include-file.adoc[]";
-                var doc = documentFromString(input, Options.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
                 var output = doc.convert();
                 assertMatch(rx("included content"), output);
                 assertTruthy(get(doc.getCatalog().getIncludes(), "fixtures/include-file"));
@@ -940,7 +940,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("should strip BOM from include file")
             void shouldStripBOMFromIncludeFile() throws Exception {
                 var input = ":showtitle:\ninclude::fixtures/file-with-utf8-bom.adoc[]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertCss(".paragraph", output, 0);
                 assertCss("h1", output, 1);
                 assertMatch(rx("<h1>人</h1>"), output);
@@ -960,7 +960,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/circle.svg[]
                         ----
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
                 assertEmpty(doc.getCatalog().getIncludes());
             }
 
@@ -972,7 +972,7 @@ public class ReaderTest extends TestHelper {
                 var includeFileWithSp = joinPath(DIRNAME, "fixtures", "include file.adoc");
                 try {
                     copyFile(includeFile, includeFileWithSp);
-                    var doc = documentFromString(input, Options.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
                     var output = doc.convert();
                     assertMatch(rx("included content"), output);
                 } finally {
@@ -988,7 +988,7 @@ public class ReaderTest extends TestHelper {
                 var includeFileWithSp = joinPath(DIRNAME, "fixtures", "include file.adoc");
                 try {
                     copyFile(includeFile, includeFileWithSp);
-                    var doc = documentFromString(input, Options.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "standalone", false, "base_dir", DIRNAME));
                     var output = doc.convert();
                     assertMatch(rx("included content"), output);
                 } finally {
@@ -1016,7 +1016,7 @@ public class ReaderTest extends TestHelper {
 
                             include::{target}[]
                             """;
-                    var doc = Asciidoctor.load(input, Options.of("safe", "safe", "base_dir", fixturedir()));
+                    var doc = Asciidoctor.load(input, Maps.of("safe", "safe", "base_dir", fixturedir()));
                     var lines = lines(doc.getBlocks().get(0));
                     assertEquals(list("Unresolved directive in <stdin> - include::not-a-file.adoc +\nhttp://example.org/team.adoc[]"), lines);
                     assertMessage(logger, "ERROR", ("<stdin>: line 4: include file not found: " + str(fixturePath("not-a-file.adoc")) + " +\nhttp://example.org/team.adoc"), LogMessage.class);
@@ -1032,8 +1032,8 @@ public class ReaderTest extends TestHelper {
                 var parentIncludeDocfile = joinPath(fixturesDir, "parent-include.adoc");
                 var childIncludeDocfile = joinPath(fixturesDir, "child-include.adoc");
                 var grandchildIncludeDocfile = joinPath(fixturesDir, "grandchild-include.adoc");
-                var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                var reader = new PreprocessorReader(doc, input, pseudoDocfile, Options.of("normalize", true));
+                var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                var reader = new PreprocessorReader(doc, input, pseudoDocfile, Maps.of("normalize", true));
                 assertEquals(pseudoDocfile, reader.getFile());
                 assertEquals(DIRNAME, reader.getDir());
                 assertEquals("main.adoc", reader.getPath());
@@ -1070,7 +1070,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive should process lines when file extension of target is .asciidoc")
             void includeDirectiveShouldProcessLinesWhenFileExtensionOfTargetIsAsciidoc() throws Exception {
                 var input = "include::fixtures/include-alt-extension.asciidoc[]";
-                var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertEquals(3, size(doc.getBlocks()));
                 assertEquals(list("first line"), lines(doc.getBlocks().get(0)));
                 assertEquals(list("Asciidoctor!"), lines(doc.getBlocks().get(1)));
@@ -1085,7 +1085,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/data.tsv[]
                         ....
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertEquals(1, size(doc.getBlocks()));
                 assertTruthy(endsWith(lines(doc.getBlocks().get(0)).get(2), "\t"));
             }
@@ -1099,7 +1099,7 @@ public class ReaderTest extends TestHelper {
                         ....
                         """;
                 assertThrows(AsciidoctorException.class, () -> {
-                    var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals(1, size(doc.getBlocks()));
                     assertNotEquals(list("Où est l'hôpital ?"), lines(doc.getBlocks().get(0)));
                     doc.convert();
@@ -1114,7 +1114,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/encoding.adoc[tag=romé,encoding=iso-1000-1]
                         ....
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertEquals(1, size(doc.getBlocks()));
                 assertEquals(list("Gregory Romé has written an AsciiDoc plugin for the Redmine project management application."), lines(doc.getBlocks().get(0)));
             }
@@ -1127,7 +1127,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/iso-8859-1.txt[encoding=iso-8859-1]
                         ....
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertEquals(1, size(doc.getBlocks()));
                 assertEquals(list("Où est l'hôpital ?"), lines(doc.getBlocks().get(0)));
             }
@@ -1141,7 +1141,7 @@ public class ReaderTest extends TestHelper {
                         trailing content
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals(1, size(doc.getBlocks()));
                     assertEquals(list("trailing content"), lines(doc.getBlocks().get(0)));
                     assertMessage(logger, "INFO", "~<stdin>: line 1: optional include dropped because include file not found", LogMessage.class);
@@ -1157,7 +1157,7 @@ public class ReaderTest extends TestHelper {
                         trailing content
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals(1, size(doc.getBlocks()));
                     assertEquals(list("trailing content"), lines(doc.getBlocks().get(0)));
                     assertMessage(logger, "INFO", "~<stdin>: line 1: optional include dropped because include file not found", LogMessage.class);
@@ -1173,7 +1173,7 @@ public class ReaderTest extends TestHelper {
                         trailing content
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals(2, size(doc.getBlocks()));
                     assertEquals(list("Unresolved directive in <stdin> - include::fixtures/no-such-file.adoc[]"), lines(doc.getBlocks().get(0)));
                     assertEquals(list("trailing content"), lines(doc.getBlocks().get(1)));
@@ -1195,7 +1195,7 @@ public class ReaderTest extends TestHelper {
                         """;
                 try {
                     try (var logger = usingMemoryLogger()) {
-                        var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                        var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                         assertEquals(2, size(doc.getBlocks()));
                         assertEquals(list("Unresolved directive in <stdin> - include::fixtures/chapter-a.adoc[]"), lines(doc.getBlocks().get(0)));
                         assertEquals(list("trailing content"), lines(doc.getBlocks().get(1)));
@@ -1211,9 +1211,9 @@ public class ReaderTest extends TestHelper {
             void canResolveIncludeDirectiveWithAbsolutePath() throws Exception {
                 var includePath = joinPath(DIRNAME, "fixtures", "chapter-a.adoc");
                 var input = ("include::" + str(includePath) + "[]");
-                var result = documentFromString(input, Options.of("safe", "safe"));
+                var result = documentFromString(input, Maps.of("safe", "safe"));
                 assertEquals("Chapter A", result.getDoctitle());
-                result = documentFromString(input, Options.of("safe", "unsafe", "base_dir", System.getProperty("java.io.tmpdir")));
+                result = documentFromString(input, Maps.of("safe", "unsafe", "base_dir", System.getProperty("java.io.tmpdir")));
                 assertEquals("Chapter A", result.getDoctitle());
             }
 
@@ -1223,7 +1223,7 @@ public class ReaderTest extends TestHelper {
                 var url = ("http://" + str(resolveLocalhost()) + ":9876/name/asciidoctor");
                 var input = ("....\ninclude::" + str(url) + "[]\n....\n");
                 var expect = rx("\\{\"name\": \"asciidoctor\"\\}");
-                var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+                var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
                 assertNotNull(output);
                 assertMatch(expect, output);
             }
@@ -1236,7 +1236,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/outer-include.adoc[]
                         ....
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         first line of outer
 
@@ -1258,7 +1258,7 @@ public class ReaderTest extends TestHelper {
             void nestedRemoteIncludeDirectiveIsResolvedRelativeToUriOfCurrentFile() throws Exception {
                 var url = ("http://" + str(resolveLocalhost()) + ":9876/fixtures/outer-include.adoc");
                 var input = ("....\ninclude::" + str(url) + "[]\n....\n");
-                var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+                var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
                 var expected = Strings.chop("""
                         first line of outer
 
@@ -1282,7 +1282,7 @@ public class ReaderTest extends TestHelper {
                 var nestedIncludeUrl = "no-such-file.adoc";
                 var input = ("....\ninclude::" + str(includeUrl) + "[]\n....\n");
                 try (var logger = usingMemoryLogger()) {
-                    var result = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+                    var result = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
                     assertIncludes(result, ("Unresolved directive in " + str(includeUrl) + " - include::" + str(nestedIncludeUrl) + "[]"));
                     assertMessage(logger, "ERROR", (str(includeUrl) + ": line 1: include uri not readable: http://" + str(resolveLocalhost()) + ":9876/fixtures/" + str(nestedIncludeUrl)), LogMessage.class);
                 }
@@ -1293,7 +1293,7 @@ public class ReaderTest extends TestHelper {
             void shouldSupportTagFilteringForRemoteIncludes() throws Exception {
                 var url = ("http://" + str(resolveLocalhost()) + ":9876/fixtures/tagged-class.rb");
                 var input = ("[source,ruby]\n----\ninclude::" + str(url) + "[tag=init,indent=0]\n----\n");
-                var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+                var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
                 var expected = Strings.chop("""
                         <code class="language-ruby" data-lang="ruby">def initialize breed
                           @breed = breed
@@ -1308,7 +1308,7 @@ public class ReaderTest extends TestHelper {
                 var url = ("http://" + str(resolveLocalhost()) + ":9876/no_such_file");
                 var input = ("....\ninclude::" + str(url) + "[]\n....\n");
                 try (var logger = usingMemoryLogger()) {
-                    var output = usingTestWebserver(() -> convertStringToEmbedded(input, Options.of("safe", "safe", "attributes", Options.of("allow-uri-read", ""))));
+                    var output = usingTestWebserver(() -> convertStringToEmbedded(input, Maps.of("safe", "safe", "attributes", Maps.of("allow-uri-read", ""))));
                     assertNotNull(output);
                     assertMatch(rx("Unresolved directive"), output);
                     assertMessage(logger, "ERROR", ("<stdin>: line 2: include uri not readable: " + str(url)), LogMessage.class);
@@ -1319,7 +1319,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive supports selecting lines by line number")
             void includeDirectiveSupportsSelectingLinesByLineNumber() throws Exception {
                 var input = "include::fixtures/include-file.adoc[lines=1;3..4;6..-1]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("first line"), output);
                 refuteMatch(rx("second line"), output);
                 assertMatch(rx("third line"), output);
@@ -1335,7 +1335,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive supports line ranges separated by commas in quoted attribute value")
             void includeDirectiveSupportsLineRangesSeparatedByCommasInQuotedAttributeValue() throws Exception {
                 var input = "include::fixtures/include-file.adoc[lines=\"1,3..4,6..-1\"]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("first line"), output);
                 refuteMatch(rx("second line"), output);
                 assertMatch(rx("third line"), output);
@@ -1351,7 +1351,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive ignores spaces between line ranges in quoted attribute value")
             void includeDirectiveIgnoresSpacesBetweenLineRangesInQuotedAttributeValue() throws Exception {
                 var input = "include::fixtures/include-file.adoc[lines=\"1, 3..4 , 6 .. -1\"]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("first line"), output);
                 refuteMatch(rx("second line"), output);
                 assertMatch(rx("third line"), output);
@@ -1367,7 +1367,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive supports implicit endless range")
             void includeDirectiveSupportsImplicitEndlessRange() throws Exception {
                 var input = "include::fixtures/include-file.adoc[lines=6..]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 refuteMatch(rx("first line"), output);
                 refuteMatch(rx("second line"), output);
                 refuteMatch(rx("third line"), output);
@@ -1387,7 +1387,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/include-file.adoc[lines=]
                         ++++
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertIncludes(output, "first line of included content");
                 assertIncludes(output, "last line of included content");
             }
@@ -1400,7 +1400,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/include-file.adoc[lines=10..5]
                         ++++
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertIncludes(output, "first line of included content");
                 assertIncludes(output, "last line of included content");
             }
@@ -1409,7 +1409,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive supports selecting lines by tag")
             void includeDirectiveSupportsSelectingLinesByTag() throws Exception {
                 var input = "include::fixtures/include-file.adoc[tag=snippetA]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("snippetA content"), output);
                 refuteMatch(rx("snippetB content"), output);
                 refuteMatch(rx("non-tagged content"), output);
@@ -1420,7 +1420,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive supports selecting lines by tags")
             void includeDirectiveSupportsSelectingLinesByTags() throws Exception {
                 var input = "include::fixtures/include-file.adoc[tags=snippetA;snippetB]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("snippetA content"), output);
                 assertMatch(rx("snippetB content"), output);
                 refuteMatch(rx("non-tagged content"), output);
@@ -1434,7 +1434,7 @@ public class ReaderTest extends TestHelper {
                     var filename = entry.getKey();
                     var expect = entry.getValue();
                     var input = ("[source,xml]\n----\ninclude::fixtures/" + str(filename) + "[tag=snippet,indent=0]\n----\n");
-                    var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals(expect, ((Block) doc.getBlocks().get(0)).getSource());
                 }
             }
@@ -1446,7 +1446,7 @@ public class ReaderTest extends TestHelper {
                 try {
                     Files.writeString(tmpInclude, "do not include\r\ntag::include-me[]\r\nincluded line\r\nend::include-me[]\r\ndo not include\r\n");
                     var input = "include::" + tmpInclude.getFileName() + "[tag=include-me]";
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", tmpInclude.getParent().toString()));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", tmpInclude.getParent().toString()));
                     assertIncludes(output, "included line");
                     refuteIncludes(output, "do not include");
                 } finally {
@@ -1462,7 +1462,7 @@ public class ReaderTest extends TestHelper {
                     Files.writeString(tmpInclude, "line not included\ntag::include-me[]\nline included\nend::include-me[]");
                     var input = "include::" + tmpInclude.getFileName() + "[tag=include-me]";
                     try (var logger = usingMemoryLogger()) {
-                        var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", tmpInclude.getParent().toString()));
+                        var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", tmpInclude.getParent().toString()));
                         assertEmpty(logger);
                         assertIncludes(output, "line included");
                         refuteIncludes(output, "line not included");
@@ -1480,7 +1480,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/include-file.adoc[tags=snippet]
                         ++++
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         snippetA content
 
@@ -1499,7 +1499,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class-enclosed.rb[tags=all;!bark]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1518,7 +1518,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=**]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1545,7 +1545,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=**;!bark]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1564,7 +1564,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=**;!init]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
 
@@ -1588,7 +1588,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=**;!*]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                         end
@@ -1604,7 +1604,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=!*]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = "class Dog\nend";
                 assertIncludes(output, ("<pre>" + str(expected) + "</pre>"));
             }
@@ -1617,7 +1617,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=**;bark-beagle;bark-all]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1644,7 +1644,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=**;bark]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1671,7 +1671,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=!**;!init]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                           def bark
                             if @breed == 'beagle'
@@ -1692,7 +1692,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tag=!bark]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1711,7 +1711,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=!bark;!init]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                         end
@@ -1727,7 +1727,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=init;**;*;!bark-other]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1752,7 +1752,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=*]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                           def initialize breed
                             @breed = breed
@@ -1777,7 +1777,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class-enclosed.rb[tags=*]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                           def initialize breed
@@ -1804,7 +1804,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class-enclosed.rb[tags=*;!init]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
 
@@ -1825,7 +1825,7 @@ public class ReaderTest extends TestHelper {
             void includeDirectiveSkipsAllTaggedRegionsExceptOnesReEnabledWhenValueOfTagsAttributeIsNegatedWildcardFollowedByTagName() throws Exception {
                 for (var pattern : list("!*;init", "**;!*;init")) {
                     var input = ("----\ninclude::fixtures/tagged-class.rb[tags=" + str(pattern) + "]\n----\n");
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     var expected = Strings.chop("""
                             class Dog
                               def initialize breed
@@ -1845,7 +1845,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=!*;bark]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
 
@@ -1861,7 +1861,7 @@ public class ReaderTest extends TestHelper {
             void includeDirectiveIncludesLinesInsideTagExceptForLinesInsideNestedTagsWhenTagIsFollowedByNegatedWildcard() throws Exception {
                 for (var pattern : list("bark;!*", "!**;bark;!*", "!**;!*;bark")) {
                     var input = ("----\ninclude::fixtures/tagged-class.rb[tags=" + str(pattern) + "]\n----\n");
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     var expected = Strings.chop("""
                               def bark
                               end
@@ -1878,7 +1878,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=!**;!*;bark]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                           def bark
                           end
@@ -1894,7 +1894,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=!*;init;!init]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         class Dog
                         end
@@ -1907,7 +1907,7 @@ public class ReaderTest extends TestHelper {
             void includeDirectiveOnlySelectsLinesInsideSpecifiedTagEvenIfProceededByNegatedDoubleAsterisk() throws Exception {
                 for (var pattern : list("bark", "!**;bark")) {
                     var input = ("----\ninclude::fixtures/tagged-class.rb[tags=" + str(pattern) + "]\n----\n");
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     var expected = Strings.chop("""
                               def bark
                                 if @breed == 'beagle'
@@ -1930,7 +1930,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/tagged-class.rb[tags=bark;!bark-other]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var expected = Strings.chop("""
                         def bark
                           if @breed == 'beagle'
@@ -1946,7 +1946,7 @@ public class ReaderTest extends TestHelper {
             void shouldWarnIfSpecifiedTagIsNotFoundInIncludeFile() throws Exception {
                 var input = "include::fixtures/include-file.adoc[tag=no-such-tag]";
                 try (var logger = usingMemoryLogger()) {
-                    convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertMessage(logger, "WARN", "~<stdin>: line 1: tag 'no-such-tag' not found in include file", LogMessage.class);
                 }
             }
@@ -1975,7 +1975,7 @@ public class ReaderTest extends TestHelper {
                         end
                         """);
                 try (var logger = usingMemoryLogger()) {
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertIncludes(output, ("<pre>" + str(expected) + "</pre>"));
                     assertEmpty(logger);
                 }
@@ -1990,7 +1990,7 @@ public class ReaderTest extends TestHelper {
                         ++++
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     var expectedTags = "no-such-tag-b, no-such-tag-a";
                     assertMessage(logger, "WARN", ("~<stdin>: line 2: tags '" + str(expectedTags) + "' not found in include file"), LogMessage.class);
                 }
@@ -2020,7 +2020,7 @@ public class ReaderTest extends TestHelper {
                         end
                         """);
                 try (var logger = usingMemoryLogger()) {
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertIncludes(output, ("<pre>" + str(expected) + "</pre>"));
                     assertEmpty(logger);
                 }
@@ -2035,7 +2035,7 @@ public class ReaderTest extends TestHelper {
                         ++++
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var result = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var result = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals("a", result);
                     assertMessage(logger, "WARN", "~<stdin>: line 2: detected unclosed tag 'a' starting at line 2 of include file", LogMessage.class);
                     assertNotNull(((LogMessage) logger.getMessages().get(0).message()).includeLocation());
@@ -2052,7 +2052,7 @@ public class ReaderTest extends TestHelper {
                         """;
                 var incPath = joinPath(DIRNAME, "fixtures/mismatched-end-tag.adoc");
                 try (var logger = usingMemoryLogger()) {
-                    var result = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var result = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals("a\nb", result);
                     assertMessage(logger, "WARN", ("<stdin>: line 2: mismatched end tag (expected 'b' but found 'a') at line 5 of include file: " + str(incPath)), LogMessage.class);
                     assertNotNull(((LogMessage) logger.getMessages().get(0).message()).includeLocation());
@@ -2069,7 +2069,7 @@ public class ReaderTest extends TestHelper {
                         """;
                 var incPath = joinPath(DIRNAME, "fixtures/unexpected-end-tag.adoc");
                 try (var logger = usingMemoryLogger()) {
-                    var result = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var result = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertEquals("a", result);
                     assertMessage(logger, "WARN", ("<stdin>: line 2: unexpected end tag 'a' at line 4 of include file: " + str(incPath)), LogMessage.class);
                     assertNotNull(((LogMessage) logger.getMessages().get(0).message()).includeLocation());
@@ -2081,7 +2081,7 @@ public class ReaderTest extends TestHelper {
             void includeDirectiveIgnoresTagsAttributeWhenEmpty() throws Exception {
                 for (var attrName : list("tag", "tags")) {
                     var input = ("++++\ninclude::fixtures/include-file.xml[" + str(attrName) + "=]\n++++\n");
-                    var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                    var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                     assertMatch(rx("(?:tag|end)::"), output, 2);
                 }
             }
@@ -2090,7 +2090,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("lines attribute takes precedence over tags attribute in include directive")
             void linesAttributeTakesPrecedenceOverTagsAttributeInIncludeDirective() throws Exception {
                 var input = "include::fixtures/include-file.adoc[lines=1, tags=snippetA;snippetB]";
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("first line of included content"), output);
                 refuteMatch(rx("snippetA content"), output);
                 refuteMatch(rx("snippetB content"), output);
@@ -2105,7 +2105,7 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/basic-docinfo.xml[lines=2..3, indent=0]
                         ----
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var result = xmlnodesAtXpath("//pre", output, 1).getText();
                 assertEquals("<year>2013</year>\n<holder>Acme™, Inc.</holder>", result);
             }
@@ -2117,7 +2117,7 @@ public class ReaderTest extends TestHelper {
                         :name-of-tag: snippetA
                         include::fixtures/include-file.adoc[tag={name-of-tag}]
                         """;
-                var output = convertStringToEmbedded(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var output = convertStringToEmbedded(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 assertMatch(rx("snippetA content"), output);
                 refuteMatch(rx("snippetB content"), output);
                 refuteMatch(rx("non-tagged content"), output);
@@ -2135,7 +2135,7 @@ public class ReaderTest extends TestHelper {
                         throw new AssertionError("TestIncludeHandler should not have been invoked");
                     });
                 });
-                var document = emptySafeDocument(Options.of("base_dir", DIRNAME, "extension_registry", registry));
+                var document = emptySafeDocument(Maps.of("base_dir", DIRNAME, "extension_registry", registry));
                 var reader = new PreprocessorReader(document, input, null, true);
                 var lines = reader.readLines();
                 var source = String.join(Asciidoctor.LF, lines);
@@ -2159,7 +2159,7 @@ public class ReaderTest extends TestHelper {
 
                         :leveloffset!:
                         """, Asciidoctor.LF);
-                var document = Asciidoctor.load(input, Options.of("safe", "safe", "base_dir", DIRNAME, "parse", false));
+                var document = Asciidoctor.load(input, Maps.of("safe", "safe", "base_dir", DIRNAME, "parse", false));
                 assertEquals(expected, document.getReader().readLines());
             }
 
@@ -2172,7 +2172,7 @@ public class ReaderTest extends TestHelper {
 
                         include::{fixturesdir}/include-file.{ext}[]
                         """;
-                var doc = documentFromString(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var doc = documentFromString(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var output = doc.convert();
                 assertMatch(rx("included content"), output);
             }
@@ -2182,8 +2182,8 @@ public class ReaderTest extends TestHelper {
             void lineIsSkippedByDefaultIfTargetOfIncludeDirectiveResolvesToEmpty() throws Exception {
                 var input = "include::{blank}[]";
                 try (var logger = usingMemoryLogger()) {
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                    var reader = new PreprocessorReader(doc, input, null, Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                    var reader = new PreprocessorReader(doc, input, null, Maps.of("normalize", true));
                     var line = reader.readLine();
                     assertEquals("Unresolved directive in <stdin> - include::{blank}[]", line);
                     assertMessage(logger, "WARN", "<stdin>: line 1: include dropped because resolved target is blank: include::{blank}[]", LogMessage.class);
@@ -2195,8 +2195,8 @@ public class ReaderTest extends TestHelper {
             void includeIsDroppedIfTargetContainsMissingAttributeAndAttributeMissingIsDropLine() throws Exception {
                 var input = "include::{foodir}/include-file.adoc[]";
                 try (var logger = usingMemoryLogger(Logger.Severity.INFO)) {
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME, "attributes", Options.of("attribute-missing", "drop-line")));
-                    var reader = new PreprocessorReader(doc, input, null, Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME, "attributes", Maps.of("attribute-missing", "drop-line")));
+                    var reader = new PreprocessorReader(doc, input, null, Maps.of("normalize", true));
                     var line = reader.readLine();
                     assertNull(line);
                     assertMessages(logger, list(list("INFO", "dropping line containing reference to missing attribute: foodir"), list("INFO", "<stdin>: line 1: include dropped due to missing attribute: include::{foodir}/include-file.adoc[]", LogMessage.class)));
@@ -2211,8 +2211,8 @@ public class ReaderTest extends TestHelper {
                         yo
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME, "attributes", Options.of("attribute-missing", "warn")));
-                    var reader = new PreprocessorReader(doc, input, null, Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME, "attributes", Maps.of("attribute-missing", "warn")));
+                    var reader = new PreprocessorReader(doc, input, null, Maps.of("normalize", true));
                     var line = reader.readLine();
                     assertEquals("Unresolved directive in <stdin> - include::{foodir}/include-file.adoc[]", line);
                     line = reader.readLine();
@@ -2228,8 +2228,8 @@ public class ReaderTest extends TestHelper {
                         \\include::fixtures/include-file.adoc[]
                         \\escape preserved here
                         """;
-                var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                var reader = new PreprocessorReader(doc, input, null, Options.of("normalize", true));
+                var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                var reader = new PreprocessorReader(doc, input, null, Maps.of("normalize", true));
                 assertEquals("include::fixtures/include-file.adoc[]", reader.peekLine());
                 assertEquals("include::fixtures/include-file.adoc[]", reader.peekLine());
                 assertEquals("include::fixtures/include-file.adoc[]", reader.readLine());
@@ -2250,7 +2250,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("include directive is disabled when max-include-depth attribute is 0")
             void includeDirectiveIsDisabledWhenMaxIncludeDepthAttributeIs0() throws Exception {
                 var input = "include::include-file.adoc[]";
-                var para = (Block) blockFromString(input, Options.of("safe", "safe", "attributes", Options.of("max-include-depth", 0)));
+                var para = (Block) blockFromString(input, Maps.of("safe", "safe", "attributes", Maps.of("max-include-depth", 0)));
                 assertEquals(1, size(lines(para)));
                 assertEquals("include::include-file.adoc[]", para.getSource());
             }
@@ -2263,7 +2263,7 @@ public class ReaderTest extends TestHelper {
 
                         include::include-file.adoc[]
                         """;
-                var para = (Block) blockFromString(input, Options.of("safe", "safe", "attributes", Options.of("max-include-depth", 0)));
+                var para = (Block) blockFromString(input, Maps.of("safe", "safe", "attributes", Maps.of("max-include-depth", 0)));
                 assertEquals(1, size(lines(para)));
                 assertEquals("include::include-file.adoc[]", para.getSource());
             }
@@ -2274,8 +2274,8 @@ public class ReaderTest extends TestHelper {
                 var input = "include::fixtures/parent-include.adoc[depth=1]";
                 try (var logger = usingMemoryLogger()) {
                     var pseudoDocfile = joinPath(DIRNAME, "main.adoc");
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                    var reader = new PreprocessorReader(doc, input, new Reader.Cursor(pseudoDocfile), Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                    var reader = new PreprocessorReader(doc, input, new Reader.Cursor(pseudoDocfile), Maps.of("normalize", true));
                     var lines = reader.readLines();
                     assertIncludes(lines, "include::grandchild-include.adoc[]");
                     assertMessage(logger, "ERROR", "fixtures/child-include.adoc: line 3: maximum include depth of 1 exceeded", LogMessage.class);
@@ -2288,8 +2288,8 @@ public class ReaderTest extends TestHelper {
                 var input = "include::fixtures/parent-include-restricted.adoc[depth=3]";
                 try (var logger = usingMemoryLogger()) {
                     var pseudoDocfile = joinPath(DIRNAME, "main.adoc");
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                    var reader = new PreprocessorReader(doc, input, new Reader.Cursor(pseudoDocfile), Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                    var reader = new PreprocessorReader(doc, input, new Reader.Cursor(pseudoDocfile), Maps.of("normalize", true));
                     var lines = reader.readLines();
                     assertIncludes(lines, "first line of child");
                     assertIncludes(lines, "include::grandchild-include.adoc[]");
@@ -2305,8 +2305,8 @@ public class ReaderTest extends TestHelper {
                         include::fixtures/no-such-file.adoc[]
                         ////
                         """);
-                var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                var reader = new PreprocessorReader(doc, lines, null, Options.of("normalize", true));
+                var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                var reader = new PreprocessorReader(doc, lines, null, Maps.of("normalize", true));
                 reader.readLine();
                 var result = reader.readLinesUntil(Reader.ReadOptions.create().terminator("////").skipProcessing());
                 assertEquals(slice(map(lines, (String it) -> Strings.chomp(it)), range(1, 1)), result);
@@ -2321,8 +2321,8 @@ public class ReaderTest extends TestHelper {
                         ////
                         """);
                 try (var logger = usingMemoryLogger()) {
-                    var doc = emptySafeDocument(Options.of("base_dir", DIRNAME));
-                    var reader = new PreprocessorReader(doc, lines, null, Options.of("normalize", true));
+                    var doc = emptySafeDocument(Maps.of("base_dir", DIRNAME));
+                    var reader = new PreprocessorReader(doc, lines, null, Maps.of("normalize", true));
                     reader.skipCommentLines();
                     assertEmpty(reader);
                     assertEmpty(logger);
@@ -2469,7 +2469,7 @@ public class ReaderTest extends TestHelper {
                         There is a holy grail!
                         endif::holygrail[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("holygrail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("holygrail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2486,7 +2486,7 @@ public class ReaderTest extends TestHelper {
                         ifdef::holygrail[There is a holy grail!]
                         There was much rejoicing.
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("holygrail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("holygrail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2499,7 +2499,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("ifdef with defined attribute processes include directive in brackets")
             void ifdefWithDefinedAttributeProcessesIncludeDirectiveInBrackets() throws Exception {
                 var input = "ifdef::asciidoctor-version[include::fixtures/include-file.adoc[tag=snippetA]]";
-                var doc = new Document(input, Options.of("safe", "safe", "base_dir", DIRNAME));
+                var doc = new Document(input, Maps.of("safe", "safe", "base_dir", DIRNAME));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2516,7 +2516,7 @@ public class ReaderTest extends TestHelper {
                         The script is shown!
                         endif::showScript[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("showscript", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("showscript", "")));
                 var result = doc.getReader().read();
                 assertEquals("The script is shown!", result);
             }
@@ -2529,7 +2529,7 @@ public class ReaderTest extends TestHelper {
                         ifndef::hardships[There is a holy grail!]
                         There was no rejoicing.
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("hardships", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("hardships", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2550,7 +2550,7 @@ public class ReaderTest extends TestHelper {
                         grail
                         endif::grail[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("grail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("grail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2569,7 +2569,7 @@ public class ReaderTest extends TestHelper {
                         endif::grail[]
                         endif::grail[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("grail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("grail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2590,7 +2590,7 @@ public class ReaderTest extends TestHelper {
                         grail
                         endif::grail[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("grail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("grail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2613,7 +2613,7 @@ public class ReaderTest extends TestHelper {
                         endif::swallow[]
                         gone
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("grail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("grail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2636,7 +2636,7 @@ public class ReaderTest extends TestHelper {
                         endif::[]
                         gone
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("grail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("grail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2653,7 +2653,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail,swallow[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("swallow", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("swallow", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2687,7 +2687,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail+swallow[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("holygrail", "", "swallow", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("holygrail", "", "swallow", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2704,7 +2704,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail+swallow[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("holygrail", "")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("holygrail", "")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2720,7 +2720,7 @@ public class ReaderTest extends TestHelper {
                     var condition = entry.getKey();
                     var expected = entry.getValue();
                     var input = ("ifdef::" + str(condition) + "[]\ncontent\nendif::[]\n");
-                    assertEquals(expected, documentFromString(input, Options.of("parse", false)).getReader().read());
+                    assertEquals(expected, documentFromString(input, Maps.of("parse", false)).getReader().read());
                 }
             }
 
@@ -2749,7 +2749,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail,swallow[]
                         """;
-                var result = new Document(input, Options.of("attributes", Options.of("swallow", ""))).getReader().read();
+                var result = new Document(input, Maps.of("attributes", Maps.of("swallow", ""))).getReader().read();
                 assertEmpty(result);
             }
 
@@ -2761,7 +2761,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail,swallow[]
                         """;
-                var result = new Document(input, Options.of("attributes", Options.of("swallow", "", "holygrail", ""))).getReader().read();
+                var result = new Document(input, Maps.of("attributes", Maps.of("swallow", "", "holygrail", ""))).getReader().read();
                 assertEmpty(result);
             }
 
@@ -2797,7 +2797,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail+swallow[]
                         """;
-                var result = new Document(input, Options.of("attributes", Options.of("swallow", "", "holygrail", ""))).getReader().read();
+                var result = new Document(input, Maps.of("attributes", Maps.of("swallow", "", "holygrail", ""))).getReader().read();
                 assertEmpty(result);
             }
 
@@ -2809,7 +2809,7 @@ public class ReaderTest extends TestHelper {
                         Our quest is complete!
                         endif::holygrail+swallow[]
                         """;
-                var result = new Document(input, Options.of("attributes", Options.of("swallow", ""))).getReader().read();
+                var result = new Document(input, Maps.of("attributes", Maps.of("swallow", ""))).getReader().read();
                 assertEquals("Our quest is complete!", result);
             }
 
@@ -2835,7 +2835,7 @@ public class ReaderTest extends TestHelper {
                         endif::on-quest[]
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var result = new Document(input, Options.of("attributes", Options.of("on-quest", ""))).getReader().read();
+                    var result = new Document(input, Maps.of("attributes", Maps.of("on-quest", ""))).getReader().read();
                     assertEquals("Our quest is complete!", result);
                     assertMessage(logger, "ERROR", "~<stdin>: line 2: unmatched preprocessor directive: endif::on-quest[]", LogMessage.class);
                 }
@@ -2850,7 +2850,7 @@ public class ReaderTest extends TestHelper {
                         endif::on-journey[]
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var result = new Document(input, Options.of("attributes", Options.of("on-quest", ""), "sourcemap", true)).getReader().read();
+                    var result = new Document(input, Maps.of("attributes", Maps.of("on-quest", ""), "sourcemap", true)).getReader().read();
                     assertEquals("Our quest is complete!", result);
                     assertMessages(logger, list(list("ERROR", "~<stdin>: line 3: mismatched preprocessor directive: endif::on-journey[]", LogMessage.class), list("ERROR", "~<stdin>: line 1: detected unterminated preprocessor conditional directive: ifdef::on-quest[]", LogMessage.class)));
                 }
@@ -2866,7 +2866,7 @@ public class ReaderTest extends TestHelper {
                         fin
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var result = new Document(input, Options.of("attributes", Options.of("on-quest", ""), "sourcemap", true)).getReader().read();
+                    var result = new Document(input, Maps.of("attributes", Maps.of("on-quest", ""), "sourcemap", true)).getReader().read();
                     assertEquals("Our quest is complete!\nfin", result);
                     assertMessages(logger, list(list("ERROR", "~<stdin>: line 3: malformed preprocessor directive - text not permitted: endif::on-quest[complete!]", LogMessage.class), list("ERROR", "~<stdin>: line 1: detected unterminated preprocessor conditional directive: ifdef::on-quest[]", LogMessage.class)));
                 }
@@ -2965,7 +2965,7 @@ public class ReaderTest extends TestHelper {
                         Asciidoctor it is!
                         endif::[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("gem", "asciidoctor")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("gem", "asciidoctor")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2982,7 +2982,7 @@ public class ReaderTest extends TestHelper {
                         Asciidoctor it is!
                         endif::[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("gem", "asciidoctor")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("gem", "asciidoctor")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -2999,7 +2999,7 @@ public class ReaderTest extends TestHelper {
                         Asciidoctor it is!
                         endif::[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("gem", "tilt")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("gem", "tilt")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -3067,7 +3067,7 @@ public class ReaderTest extends TestHelper {
                         One ring to rule them all!
                         endif::[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("rings", "1")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("rings", "1")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -3084,7 +3084,7 @@ public class ReaderTest extends TestHelper {
                         One ring to rule them all!
                         endif::[]
                         """;
-                var doc = new Document(input, Options.of("attributes", Options.of("rings", "1")));
+                var doc = new Document(input, Maps.of("attributes", Maps.of("rings", "1")));
                 var reader = (PreprocessorReader) doc.getReader();
                 var lines = new ArrayList<String>();
                 while (reader.hasMoreLines()) {
@@ -3240,7 +3240,7 @@ public class ReaderTest extends TestHelper {
                         fin
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var doc = new Document(input, Options.of("sourcemap", true));
+                    var doc = new Document(input, Maps.of("sourcemap", true));
                     var reader = (PreprocessorReader) doc.getReader();
                     var lines = new ArrayList<String>();
                     while (reader.hasMoreLines()) {
@@ -3265,7 +3265,7 @@ public class ReaderTest extends TestHelper {
                         fin
                         """;
                 try (var logger = usingMemoryLogger()) {
-                    var doc = new Document(input, Options.of("sourcemap", true));
+                    var doc = new Document(input, Maps.of("sourcemap", true));
                     var reader = (PreprocessorReader) doc.getReader();
                     var lines = new ArrayList<String>();
                     while (reader.hasMoreLines()) {
@@ -3291,7 +3291,7 @@ public class ReaderTest extends TestHelper {
             @DisplayName("should not fail to process lines if reader contains a nil entry")
             void shouldNotFailToProcessLinesIfReaderContainsANilEntry() throws Exception {
                 var input = list("before", "", "", "", "after");
-                var doc = Asciidoctor.load(input, Options.of("extensions", (Group) registry -> {
+                var doc = Asciidoctor.load(input, Maps.of("extensions", (Group) registry -> {
                     registry.preprocessor(preprocessor -> preprocessor.process((document, reader) -> {
                         reader.getSourceLines().set(2, null);
                         return null;

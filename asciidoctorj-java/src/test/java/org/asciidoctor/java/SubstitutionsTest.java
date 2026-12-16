@@ -74,20 +74,20 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-line double-quoted string")
         void singleLineDoubleQuotedString() throws Exception {
-            var para = (Block) blockFromString("``a few quoted words''", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("``a few quoted words''", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8220;a few quoted words&#8221;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("\"`a few quoted words`\"");
             assertEquals("&#8220;a few quoted words&#8221;", para.subQuotes(para.getSource()));
-            para = (Block) blockFromString("\"`a few quoted words`\"", Options.of("backend", "docbook"));
+            para = (Block) blockFromString("\"`a few quoted words`\"", Maps.of("backend", "docbook"));
             assertEquals("<quote role=\"double\">a few quoted words</quote>", para.subQuotes(para.getSource()));
         }
 
         @Test
         @DisplayName("escaped single-line double-quoted string")
         void escapedSingleLineDoubleQuotedString() throws Exception {
-            var para = (Block) blockFromString((str(BACKSLASH) + "``a few quoted words''"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString((str(BACKSLASH) + "``a few quoted words''"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8216;`a few quoted words&#8217;'", para.subQuotes(para.getSource()));
-            para = (Block) blockFromString((str(BACKSLASH.repeat(2)) + "``a few quoted words''"), Options.of("attributes", Options.of("compat-mode", "")));
+            para = (Block) blockFromString((str(BACKSLASH.repeat(2)) + "``a few quoted words''"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("``a few quoted words''", para.subQuotes(para.getSource()));
             para = (Block) blockFromString((str(BACKSLASH) + "\"`a few quoted words`\""));
             assertEquals("\"`a few quoted words`\"", para.subQuotes(para.getSource()));
@@ -98,7 +98,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("multi-line double-quoted string")
         void multiLineDoubleQuotedString() throws Exception {
-            var para = (Block) blockFromString("``a few\nquoted words''", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("``a few\nquoted words''", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8220;a few\nquoted words&#8221;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("\"`a few\nquoted words`\"");
             assertEquals("&#8220;a few\nquoted words&#8221;", para.subQuotes(para.getSource()));
@@ -107,7 +107,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("double-quoted string with inline single quote")
         void doubleQuotedStringWithInlineSingleQuote() throws Exception {
-            var para = (Block) blockFromString("``Here's Johnny!''", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("``Here's Johnny!''", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8220;Here's Johnny!&#8221;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("\"`Here's Johnny!`\"");
             assertEquals("&#8220;Here's Johnny!&#8221;", para.subQuotes(para.getSource()));
@@ -116,7 +116,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("double-quoted string with inline backquote")
         void doubleQuotedStringWithInlineBackquote() throws Exception {
-            var para = (Block) blockFromString("``Here`s Johnny!''", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("``Here`s Johnny!''", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8220;Here`s Johnny!&#8221;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("\"`Here`s Johnny!`\"");
             assertEquals("&#8220;Here`s Johnny!&#8221;", para.subQuotes(para.getSource()));
@@ -134,18 +134,18 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-line single-quoted string")
         void singleLineSingleQuotedString() throws Exception {
-            var para = (Block) blockFromString("`a few quoted words'", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("`a few quoted words'", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8216;a few quoted words&#8217;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("'`a few quoted words`'");
             assertEquals("&#8216;a few quoted words&#8217;", para.subQuotes(para.getSource()));
-            para = (Block) blockFromString("'`a few quoted words`'", Options.of("backend", "docbook"));
+            para = (Block) blockFromString("'`a few quoted words`'", Maps.of("backend", "docbook"));
             assertEquals("<quote role=\"single\">a few quoted words</quote>", para.subQuotes(para.getSource()));
         }
 
         @Test
         @DisplayName("escaped single-line single-quoted string")
         void escapedSingleLineSingleQuotedString() throws Exception {
-            var para = (Block) blockFromString((str(BACKSLASH) + "`a few quoted words'"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString((str(BACKSLASH) + "`a few quoted words'"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("`a few quoted words'", para.subQuotes(para.getSource()));
             para = (Block) blockFromString((str(BACKSLASH) + "'`a few quoted words`'"));
             assertEquals("'`a few quoted words`'", para.subQuotes(para.getSource()));
@@ -154,7 +154,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("multi-line single-quoted string")
         void multiLineSingleQuotedString() throws Exception {
-            var para = (Block) blockFromString("`a few\nquoted words'", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("`a few\nquoted words'", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8216;a few\nquoted words&#8217;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("'`a few\nquoted words`'");
             assertEquals("&#8216;a few\nquoted words&#8217;", para.subQuotes(para.getSource()));
@@ -163,7 +163,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-quoted string with inline single quote")
         void singleQuotedStringWithInlineSingleQuote() throws Exception {
-            var para = (Block) blockFromString("`That isn't what I did.'", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("`That isn't what I did.'", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8216;That isn't what I did.&#8217;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("'`That isn't what I did.`'");
             assertEquals("&#8216;That isn't what I did.&#8217;", para.subQuotes(para.getSource()));
@@ -172,7 +172,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-quoted string with inline backquote")
         void singleQuotedStringWithInlineBackquote() throws Exception {
-            var para = (Block) blockFromString("`Here`s Johnny!'", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("`Here`s Johnny!'", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8216;Here`s Johnny!&#8217;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("'`Here`s Johnny!`'");
             assertEquals("&#8216;Here`s Johnny!&#8217;", para.subQuotes(para.getSource()));
@@ -244,7 +244,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should ignore enclosing square brackets when processing formatted text with attribute list")
         void shouldIgnoreEnclosingSquareBracketsWhenProcessingFormattedTextWithAttributeList() throws Exception {
-            var doc = documentFromString("nums = [1, 2, 3, [.blue]#4#]", Options.of("doctype", "inline"));
+            var doc = documentFromString("nums = [1, 2, 3, [.blue]#4#]", Maps.of("doctype", "inline"));
             assertEquals("nums = [1, 2, 3, <span class=\"blue\">4</span>]", doc.convert());
         }
 
@@ -314,7 +314,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-quoted string containing an emphasized phrase")
         void singleQuotedStringContainingAnEmphasizedPhrase() throws Exception {
-            var para = (Block) blockFromString("`I told him, 'Just go for it!''", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("`I told him, 'Just go for it!''", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("&#8216;I told him, <em>Just go for it!</em>&#8217;", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("'`I told him, 'Just go for it!'`'");
             assertEquals("&#8216;I told him, 'Just go for it!'&#8217;", para.subQuotes(para.getSource()));
@@ -323,7 +323,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped single-quotes inside emphasized words are restored")
         void escapedSingleQuotesInsideEmphasizedWordsAreRestored() throws Exception {
-            var para = (Block) blockFromString(("'Here" + str(BACKSLASH) + "'s Johnny!'"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("'Here" + str(BACKSLASH) + "'s Johnny!'"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("<em>Here's Johnny!</em>", para.applySubs(para.getSource()));
             para = (Block) blockFromString(("'Here" + str(BACKSLASH) + "'s Johnny!'"));
             assertEquals("'Here's Johnny!'", para.applySubs(para.getSource()));
@@ -353,25 +353,25 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-line constrained monospaced string")
         void singleLineConstrainedMonospacedString() throws Exception {
-            var para = (Block) blockFromString("`a few <{monospaced}> words`", Options.of("attributes", Options.of("monospaced", "monospaced", "compat-mode", "")));
+            var para = (Block) blockFromString("`a few <{monospaced}> words`", Maps.of("attributes", Maps.of("monospaced", "monospaced", "compat-mode", "")));
             assertEquals("<code>a few &lt;{monospaced}&gt; words</code>", para.applySubs(para.getSource()));
-            para = (Block) blockFromString("`a few <{monospaced}> words`", Options.of("attributes", Options.of("monospaced", "monospaced")));
+            para = (Block) blockFromString("`a few <{monospaced}> words`", Maps.of("attributes", Maps.of("monospaced", "monospaced")));
             assertEquals("<code>a few &lt;monospaced&gt; words</code>", para.applySubs(para.getSource()));
         }
 
         @Test
         @DisplayName("single-line constrained monospaced string with role")
         void singleLineConstrainedMonospacedStringWithRole() throws Exception {
-            var para = (Block) blockFromString("[input]`a few <{monospaced}> words`", Options.of("attributes", Options.of("monospaced", "monospaced", "compat-mode", "")));
+            var para = (Block) blockFromString("[input]`a few <{monospaced}> words`", Maps.of("attributes", Maps.of("monospaced", "monospaced", "compat-mode", "")));
             assertEquals("<code class=\"input\">a few &lt;{monospaced}&gt; words</code>", para.applySubs(para.getSource()));
-            para = (Block) blockFromString("[input]`a few <{monospaced}> words`", Options.of("attributes", Options.of("monospaced", "monospaced")));
+            para = (Block) blockFromString("[input]`a few <{monospaced}> words`", Maps.of("attributes", Maps.of("monospaced", "monospaced")));
             assertEquals("<code class=\"input\">a few &lt;monospaced&gt; words</code>", para.applySubs(para.getSource()));
         }
 
         @Test
         @DisplayName("escaped single-line constrained monospaced string")
         void escapedSingleLineConstrainedMonospacedString() throws Exception {
-            var para = (Block) blockFromString((str(BACKSLASH) + "`a few <monospaced> words`"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString((str(BACKSLASH) + "`a few <monospaced> words`"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("`a few &lt;monospaced&gt; words`", para.applySubs(para.getSource()));
             para = (Block) blockFromString((str(BACKSLASH) + "`a few <monospaced> words`"));
             assertEquals("`a few &lt;monospaced&gt; words`", para.applySubs(para.getSource()));
@@ -380,7 +380,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped single-line constrained monospaced string with role")
         void escapedSingleLineConstrainedMonospacedStringWithRole() throws Exception {
-            var para = (Block) blockFromString(("[input]" + str(BACKSLASH) + "`a few <monospaced> words`"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("[input]" + str(BACKSLASH) + "`a few <monospaced> words`"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("[input]`a few &lt;monospaced&gt; words`", para.applySubs(para.getSource()));
             para = (Block) blockFromString(("[input]" + str(BACKSLASH) + "`a few <monospaced> words`"));
             assertEquals("[input]`a few &lt;monospaced&gt; words`", para.applySubs(para.getSource()));
@@ -389,7 +389,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped role on single-line constrained monospaced string")
         void escapedRoleOnSingleLineConstrainedMonospacedString() throws Exception {
-            var para = (Block) blockFromString((str(BACKSLASH) + "[input]`a few <monospaced> words`"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString((str(BACKSLASH) + "[input]`a few <monospaced> words`"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("[input]<code>a few &lt;monospaced&gt; words</code>", para.applySubs(para.getSource()));
             para = (Block) blockFromString((str(BACKSLASH) + "[input]`a few <monospaced> words`"));
             assertEquals("[input]<code>a few &lt;monospaced&gt; words</code>", para.applySubs(para.getSource()));
@@ -398,7 +398,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped role on escaped single-line constrained monospaced string")
         void escapedRoleOnEscapedSingleLineConstrainedMonospacedString() throws Exception {
-            var para = (Block) blockFromString((str(BACKSLASH) + "[input]" + str(BACKSLASH) + "`a few <monospaced> words`"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString((str(BACKSLASH) + "[input]" + str(BACKSLASH) + "`a few <monospaced> words`"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals((str(BACKSLASH) + "[input]`a few &lt;monospaced&gt; words`"), para.applySubs(para.getSource()));
             para = (Block) blockFromString((str(BACKSLASH) + "[input]" + str(BACKSLASH) + "`a few <monospaced> words`"));
             assertEquals((str(BACKSLASH) + "[input]`a few &lt;monospaced&gt; words`"), para.applySubs(para.getSource()));
@@ -428,9 +428,9 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("multi-line constrained monospaced string")
         void multiLineConstrainedMonospacedString() throws Exception {
-            var para = (Block) blockFromString("`a few\n<{monospaced}> words`", Options.of("attributes", Options.of("monospaced", "monospaced", "compat-mode", "")));
+            var para = (Block) blockFromString("`a few\n<{monospaced}> words`", Maps.of("attributes", Maps.of("monospaced", "monospaced", "compat-mode", "")));
             assertEquals("<code>a few\n&lt;{monospaced}&gt; words</code>", para.applySubs(para.getSource()));
-            para = (Block) blockFromString("`a few\n<{monospaced}> words`", Options.of("attributes", Options.of("monospaced", "monospaced")));
+            para = (Block) blockFromString("`a few\n<{monospaced}> words`", Maps.of("attributes", Maps.of("monospaced", "monospaced")));
             assertEquals("<code>a few\n&lt;monospaced&gt; words</code>", para.applySubs(para.getSource()));
         }
 
@@ -521,7 +521,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-line constrained monospaced chars")
         void singleLineConstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString("call +save()+ to persist the changes", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("call +save()+ to persist the changes", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("call <code>save()</code> to persist the changes", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("call [x-]+save()+ to persist the changes");
             assertEquals("call <code>save()</code> to persist the changes", para.applySubs(para.getSource()));
@@ -532,7 +532,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-line constrained monospaced chars with role")
         void singleLineConstrainedMonospacedCharsWithRole() throws Exception {
-            var para = (Block) blockFromString("call [method]+save()+ to persist the changes", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("call [method]+save()+ to persist the changes", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("call <code class=\"method\">save()</code> to persist the changes", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("call [method x-]+save()+ to persist the changes");
             assertEquals("call <code class=\"method\">save()</code> to persist the changes", para.applySubs(para.getSource()));
@@ -543,7 +543,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped single-line constrained monospaced chars")
         void escapedSingleLineConstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString(("call " + str(BACKSLASH) + "+save()+ to persist the changes"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("call " + str(BACKSLASH) + "+save()+ to persist the changes"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("call +save()+ to persist the changes", para.subQuotes(para.getSource()));
             para = (Block) blockFromString(("call " + str(BACKSLASH) + "`save()` to persist the changes"));
             assertEquals("call `save()` to persist the changes", para.subQuotes(para.getSource()));
@@ -552,7 +552,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped single-line constrained monospaced chars with role")
         void escapedSingleLineConstrainedMonospacedCharsWithRole() throws Exception {
-            var para = (Block) blockFromString(("call [method]" + str(BACKSLASH) + "+save()+ to persist the changes"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("call [method]" + str(BACKSLASH) + "+save()+ to persist the changes"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("call [method]+save()+ to persist the changes", para.subQuotes(para.getSource()));
             para = (Block) blockFromString(("call [method]" + str(BACKSLASH) + "`save()` to persist the changes"));
             assertEquals("call [method]`save()` to persist the changes", para.subQuotes(para.getSource()));
@@ -561,7 +561,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped role on single-line constrained monospaced chars")
         void escapedRoleOnSingleLineConstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString(("call " + str(BACKSLASH) + "[method]+save()+ to persist the changes"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("call " + str(BACKSLASH) + "[method]+save()+ to persist the changes"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("call [method]<code>save()</code> to persist the changes", para.subQuotes(para.getSource()));
             para = (Block) blockFromString(("call " + str(BACKSLASH) + "[method]`save()` to persist the changes"));
             assertEquals("call [method]<code>save()</code> to persist the changes", para.subQuotes(para.getSource()));
@@ -570,7 +570,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped role on escaped single-line constrained monospaced chars")
         void escapedRoleOnEscapedSingleLineConstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString(("call " + str(BACKSLASH) + "[method]" + str(BACKSLASH) + "+save()+ to persist the changes"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("call " + str(BACKSLASH) + "[method]" + str(BACKSLASH) + "+save()+ to persist the changes"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals(("call " + str(BACKSLASH) + "[method]+save()+ to persist the changes"), para.subQuotes(para.getSource()));
             para = (Block) blockFromString(("call " + str(BACKSLASH) + "[method]" + str(BACKSLASH) + "`save()` to persist the changes"));
             assertEquals(("call " + str(BACKSLASH) + "[method]`save()` to persist the changes"), para.subQuotes(para.getSource()));
@@ -586,7 +586,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("single-line unconstrained monospaced chars")
         void singleLineUnconstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString("Git++Hub++", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("Git++Hub++", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Git<code>Hub</code>", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("Git[x-]++Hub++");
             assertEquals("Git<code>Hub</code>", para.applySubs(para.getSource()));
@@ -597,9 +597,9 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("escaped single-line unconstrained monospaced chars")
         void escapedSingleLineUnconstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString(("Git" + str(BACKSLASH) + "++Hub++"), Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString(("Git" + str(BACKSLASH) + "++Hub++"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Git+<code>Hub</code>+", para.subQuotes(para.getSource()));
-            para = (Block) blockFromString(("Git" + str(BACKSLASH.repeat(2)) + "++Hub++"), Options.of("attributes", Options.of("compat-mode", "")));
+            para = (Block) blockFromString(("Git" + str(BACKSLASH.repeat(2)) + "++Hub++"), Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Git++Hub++", para.subQuotes(para.getSource()));
             para = (Block) blockFromString(("Git" + str(BACKSLASH) + "``Hub``"));
             assertEquals("Git``Hub``", para.subQuotes(para.getSource()));
@@ -608,7 +608,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("multi-line unconstrained monospaced chars")
         void multiLineUnconstrainedMonospacedChars() throws Exception {
-            var para = (Block) blockFromString("Git++\nH\nu\nb++", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("Git++\nH\nu\nb++", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Git<code>\nH\nu\nb</code>", para.subQuotes(para.getSource()));
             para = (Block) blockFromString("Git[x-]++\nH\nu\nb++");
             assertEquals("Git<code>\nH\nu\nb</code>", para.applySubs(para.getSource()));
@@ -738,7 +738,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("quoted text with id and role shorthand using docbook backend")
         void quotedTextWithIdAndRoleShorthandUsingDocbookBackend() throws Exception {
-            var para = (Block) blockFromString("[#bond.white.red-background]#007#", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("[#bond.white.red-background]#007#", Maps.of("backend", "docbook"));
             assertEquals("<anchor xml:id=\"bond\"/><phrase role=\"white red-background\">007</phrase>", para.subQuotes(para.getSource()));
         }
 
@@ -760,7 +760,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should allow role to be defined using attribute reference")
         void shouldAllowRoleToBeDefinedUsingAttributeReference() throws Exception {
             var input = "[{rolename}]#phrase#";
-            var result = convertStringToEmbedded(input, Options.of("doctype", "inline", "attributes", Options.of("rolename", "red")));
+            var result = convertStringToEmbedded(input, Maps.of("doctype", "inline", "attributes", Maps.of("rolename", "red")));
             assertEquals("<span class=\"red\">phrase</span>", result);
         }
 
@@ -993,21 +993,21 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("an image macro with an interactive SVG image and alt text should be converted to an object element")
         void anImageMacroWithAnInteractiveSVGImageAndAltTextShouldBeConvertedToAnObjectElement() throws Exception {
-            var para = (Block) blockFromString("image:tiger.svg[Tiger,opts=interactive]", Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("imagesdir", "images")));
+            var para = (Block) blockFromString("image:tiger.svg[Tiger,opts=interactive]", Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("imagesdir", "images")));
             assertEquals("<span class=\"image\"><object type=\"image/svg+xml\" data=\"images/tiger.svg\"><span class=\"alt\">Tiger</span></object></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an image macro with an interactive SVG image, fallback and alt text should be converted to an object element")
         void anImageMacroWithAnInteractiveSVGImageFallbackAndAltTextShouldBeConvertedToAnObjectElement() throws Exception {
-            var para = (Block) blockFromString("image:tiger.svg[Tiger,fallback=tiger.png,opts=interactive]", Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("imagesdir", "images")));
+            var para = (Block) blockFromString("image:tiger.svg[Tiger,fallback=tiger.png,opts=interactive]", Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("imagesdir", "images")));
             assertEquals("<span class=\"image\"><object type=\"image/svg+xml\" data=\"images/tiger.svg\"><img src=\"images/tiger.png\" alt=\"Tiger\"></object></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an image macro with an inline SVG image should be converted to an svg element")
         void anImageMacroWithAnInlineSVGImageShouldBeConvertedToAnSvgElement() throws Exception {
-            var para = (Block) blockFromString("image:circle.svg[Tiger,100,opts=inline]", Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("imagesdir", "fixtures", "docdir", testdir())));
+            var para = (Block) blockFromString("image:circle.svg[Tiger,100,opts=inline]", Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("imagesdir", "fixtures", "docdir", testdir())));
             var result = gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><");
             assertMatch(rx("<svg\\s[^>]*width=\"100\"[^>]*>"), result);
             refuteMatch(rx("<svg\\s[^>]*width=\"500\"[^>]*>"), result);
@@ -1018,7 +1018,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should ignore link attribute if value is self and image target is inline SVG")
         void shouldIgnoreLinkAttributeIfValueIsSelfAndImageTargetIsInlineSVG() throws Exception {
-            var para = (Block) blockFromString("image:circle.svg[Tiger,100,opts=inline,link=self]", Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("imagesdir", "fixtures", "docdir", testdir())));
+            var para = (Block) blockFromString("image:circle.svg[Tiger,100,opts=inline,link=self]", Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("imagesdir", "fixtures", "docdir", testdir())));
             var result = gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><");
             assertMatch(rx("<svg\\s[^>]*width=\"100\"[^>]*>"), result);
             refuteMatch(rx("<a href="), result);
@@ -1027,14 +1027,14 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("an image macro with an inline SVG image should be converted to an svg element even when data-uri is set")
         void anImageMacroWithAnInlineSVGImageShouldBeConvertedToAnSvgElementEvenWhenDataUriIsSet() throws Exception {
-            var para = (Block) blockFromString("image:circle.svg[Tiger,100,opts=inline]", Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("data-uri", "", "imagesdir", "fixtures", "docdir", testdir())));
+            var para = (Block) blockFromString("image:circle.svg[Tiger,100,opts=inline]", Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("data-uri", "", "imagesdir", "fixtures", "docdir", testdir())));
             assertMatch(rx("<svg\\s[^>]*width=\"100\">"), gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an image macro with an SVG image should not use an object element when safe mode is secure")
         void anImageMacroWithAnSVGImageShouldNotUseAnObjectElementWhenSafeModeIsSecure() throws Exception {
-            var para = (Block) blockFromString("image:tiger.svg[Tiger,opts=interactive]", Options.of("attributes", Options.of("imagesdir", "images")));
+            var para = (Block) blockFromString("image:tiger.svg[Tiger,opts=interactive]", Maps.of("attributes", Maps.of("imagesdir", "images")));
             assertEquals("<span class=\"image\"><img src=\"images/tiger.svg\" alt=\"Tiger\"></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
@@ -1055,28 +1055,28 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("a single-line image macro with text and dimensions should be interpreted as an image with alt text and dimensions in docbook")
         void aSingleLineImageMacroWithTextAndDimensionsShouldBeInterpretedAsAnImageWithAltTextAndDimensionsInDocbook() throws Exception {
-            var para = (Block) blockFromString("image:tiger.png[Tiger, 200, 100]", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("image:tiger.png[Tiger, 200, 100]", Maps.of("backend", "docbook"));
             assertEquals("<inlinemediaobject><imageobject><imagedata fileref=\"tiger.png\" contentwidth=\"200\" contentdepth=\"100\"/></imageobject><textobject><phrase>Tiger</phrase></textobject></inlinemediaobject>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("a single-line image macro with scaledwidth attribute should be supported in docbook")
         void aSingleLineImageMacroWithScaledwidthAttributeShouldBeSupportedInDocbook() throws Exception {
-            var para = (Block) blockFromString("image:tiger.png[Tiger,scaledwidth=25%]", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("image:tiger.png[Tiger,scaledwidth=25%]", Maps.of("backend", "docbook"));
             assertEquals("<inlinemediaobject><imageobject><imagedata fileref=\"tiger.png\" width=\"25%\"/></imageobject><textobject><phrase>Tiger</phrase></textobject></inlinemediaobject>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("a single-line image macro with scaled attribute should be supported in docbook")
         void aSingleLineImageMacroWithScaledAttributeShouldBeSupportedInDocbook() throws Exception {
-            var para = (Block) blockFromString("image:tiger.png[Tiger,scale=200]", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("image:tiger.png[Tiger,scale=200]", Maps.of("backend", "docbook"));
             assertEquals("<inlinemediaobject><imageobject><imagedata fileref=\"tiger.png\" scale=\"200\"/></imageobject><textobject><phrase>Tiger</phrase></textobject></inlinemediaobject>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("should pass through role on image macro to DocBook output")
         void shouldPassThroughRoleOnImageMacroToDocBookOutput() throws Exception {
-            var para = (Block) blockFromString("image:tiger.png[Tiger,200,role=animal]", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("image:tiger.png[Tiger,200,role=animal]", Maps.of("backend", "docbook"));
             var result = para.subMacros(para.getSource());
             assertIncludes(result, "<inlinemediaobject role=\"animal\">");
         }
@@ -1091,28 +1091,28 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("an inline image macro with link should be interpreted as a linked image in docbook")
         void anInlineImageMacroWithLinkShouldBeInterpretedAsALinkedImageInDocbook() throws Exception {
-            var para = (Block) blockFromString("image:apache license 2_0.png[Apache License 2.0,link=http://www.apache.org/licenses/LICENSE-2.0]", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("image:apache license 2_0.png[Apache License 2.0,link=http://www.apache.org/licenses/LICENSE-2.0]", Maps.of("backend", "docbook"));
             assertEquals("<link xl:href=\"http://www.apache.org/licenses/LICENSE-2.0\"><inlinemediaobject><imageobject><imagedata fileref=\"apache%20license%202_0.png\"/></imageobject><textobject><phrase>Apache License 2.0</phrase></textobject></inlinemediaobject></link>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("a single-line image macro with text and link to self should be interpreted as a self-referencing image with alt text")
         void aSingleLineImageMacroWithTextAndLinkToSelfShouldBeInterpretedAsASelfReferencingImageWithAltText() throws Exception {
-            var para = (Block) blockFromString("image:tiger.png[Tiger, link=self]", Options.of("attributes", Options.of("imagesdir", "img")));
+            var para = (Block) blockFromString("image:tiger.png[Tiger, link=self]", Maps.of("attributes", Maps.of("imagesdir", "img")));
             assertEquals("<span class=\"image\"><a class=\"image\" href=\"img/tiger.png\"><img src=\"img/tiger.png\" alt=\"Tiger\"></a></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an inline image macro with text and link to self should be interpreted as a self-referencing image in docbook")
         void anInlineImageMacroWithTextAndLinkToSelfShouldBeInterpretedAsASelfReferencingImageInDocbook() throws Exception {
-            var para = (Block) blockFromString("image:tiger.png[Tiger,link=self]", Options.of("attributes", Options.of("imagesdir", "img"), "backend", "docbook"));
+            var para = (Block) blockFromString("image:tiger.png[Tiger,link=self]", Maps.of("attributes", Maps.of("imagesdir", "img"), "backend", "docbook"));
             assertEquals("<link xl:href=\"img/tiger.png\"><inlinemediaobject><imageobject><imagedata fileref=\"img/tiger.png\"/></imageobject><textobject><phrase>Tiger</phrase></textobject></inlinemediaobject></link>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("should link to data URI if value of link attribute is self and inline image is embedded")
         void shouldLinkToDataURIIfValueOfLinkAttributeIsSelfAndInlineImageIsEmbedded() throws Exception {
-            var para = (Block) blockFromString("image:circle.svg[Tiger,100,link=self]", Options.of("safe", SafeMode.SERVER.getLevel(), "attributes", Options.of("data-uri", "", "imagesdir", "fixtures", "docdir", testdir())));
+            var para = (Block) blockFromString("image:circle.svg[Tiger,100,link=self]", Maps.of("safe", SafeMode.SERVER.getLevel(), "attributes", Maps.of("data-uri", "", "imagesdir", "fixtures", "docdir", testdir())));
             var output = gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><");
             assertXpath("//a[starts-with(@href,\"data:image/svg+xml;base64,\")]", output, 1);
             assertXpath("//img[starts-with(@src,\"data:image/svg+xml;base64,\")]", output, 1);
@@ -1170,28 +1170,28 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should propagate id attribute on inline image and use alt text as reftext when converting to DocBook")
         void shouldPropagateIdAttributeOnInlineImageAndUseAltTextAsReftextWhenConvertingToDocBook() throws Exception {
-            var para = (Block) blockFromString("image:ruby.png[Ruby logo,id=ruby-logo] is the Ruby logo", Options.of("backend", "docbook"));
+            var para = (Block) blockFromString("image:ruby.png[Ruby logo,id=ruby-logo] is the Ruby logo", Maps.of("backend", "docbook"));
             assertEquals("<inlinemediaobject xml:id=\"ruby-logo\"><imageobject><imagedata fileref=\"ruby.png\"/></imageobject><textobject><phrase>Ruby logo</phrase></textobject></inlinemediaobject> is the Ruby logo", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("should prepend value of imagesdir attribute to inline image target if target is relative path")
         void shouldPrependValueOfImagesdirAttributeToInlineImageTargetIfTargetIsRelativePath() throws Exception {
-            var para = (Block) blockFromString("Beware of the image:tiger.png[tiger].", Options.of("attributes", Options.of("imagesdir", "./images")));
+            var para = (Block) blockFromString("Beware of the image:tiger.png[tiger].", Maps.of("attributes", Maps.of("imagesdir", "./images")));
             assertEquals("Beware of the <span class=\"image\"><img src=\"./images/tiger.png\" alt=\"tiger\"></span>.", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("should not prepend value of imagesdir attribute to inline image target if target is absolute path")
         void shouldNotPrependValueOfImagesdirAttributeToInlineImageTargetIfTargetIsAbsolutePath() throws Exception {
-            var para = (Block) blockFromString("Beware of the image:/tiger.png[tiger].", Options.of("attributes", Options.of("imagesdir", "./images")));
+            var para = (Block) blockFromString("Beware of the image:/tiger.png[tiger].", Maps.of("attributes", Maps.of("imagesdir", "./images")));
             assertEquals("Beware of the <span class=\"image\"><img src=\"/tiger.png\" alt=\"tiger\"></span>.", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("should not prepend value of imagesdir attribute to inline image target if target is url")
         void shouldNotPrependValueOfImagesdirAttributeToInlineImageTargetIfTargetIsUrl() throws Exception {
-            var para = (Block) blockFromString("Beware of the image:http://example.com/images/tiger.png[tiger].", Options.of("attributes", Options.of("imagesdir", "./images")));
+            var para = (Block) blockFromString("Beware of the image:http://example.com/images/tiger.png[tiger].", Maps.of("attributes", Maps.of("imagesdir", "./images")));
             assertEquals("Beware of the <span class=\"image\"><img src=\"http://example.com/images/tiger.png\" alt=\"tiger\"></span>.", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
@@ -1236,7 +1236,7 @@ public class SubstitutionsTest extends TestHelper {
         void shouldSubstituteAttributesInTargetOfInlineImageInSectionTitle() throws Exception {
             var input = "== image:{iconsdir}/dot.gif[dot] Title";
             try (var logger = usingMemoryLogger()) {
-                var sect = blockFromString(input, Options.of("attributes", Options.of("data-uri", "", "iconsdir", "fixtures", "docdir", testdir()), "safe", "server", "catalog_assets", true));
+                var sect = blockFromString(input, Maps.of("attributes", Maps.of("data-uri", "", "iconsdir", "fixtures", "docdir", testdir()), "safe", "server", "catalog_assets", true));
                 assertEquals(1, size(sect.getDocument().getCatalog().getImages()));
                 assertEquals("fixtures/dot.gif", str(sect.getDocument().getCatalog().getImages().get(0)));
                 assertNull(sect.getDocument().getCatalog().getImages().get(0).getImagesdir());
@@ -1247,7 +1247,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("an icon macro should be interpreted as an icon if icons are enabled")
         void anIconMacroShouldBeInterpretedAsAnIconIfIconsAreEnabled() throws Exception {
-            var para = (Block) blockFromString("icon:github[]", Options.of("attributes", Options.of("icons", "")));
+            var para = (Block) blockFromString("icon:github[]", Maps.of("attributes", Maps.of("icons", "")));
             assertEquals("<span class=\"icon\"><img src=\"./images/icons/github.png\" alt=\"github\"></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
@@ -1282,43 +1282,43 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("an icon macro should be interpreted as a font-based icon when icons=font")
         void anIconMacroShouldBeInterpretedAsAFontBasedIconWhenIconsFont() throws Exception {
-            var para = (Block) blockFromString("icon:github[]", Options.of("attributes", Options.of("icons", "font")));
+            var para = (Block) blockFromString("icon:github[]", Maps.of("attributes", Maps.of("icons", "font")));
             assertEquals("<span class=\"icon\"><i class=\"fa fa-github\"></i></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an icon macro with a size should be interpreted as a font-based icon with a size when icons=font")
         void anIconMacroWithASizeShouldBeInterpretedAsAFontBasedIconWithASizeWhenIconsFont() throws Exception {
-            var para = (Block) blockFromString("icon:github[4x]", Options.of("attributes", Options.of("icons", "font")));
+            var para = (Block) blockFromString("icon:github[4x]", Maps.of("attributes", Maps.of("icons", "font")));
             assertEquals("<span class=\"icon\"><i class=\"fa fa-github fa-4x\"></i></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an icon macro with flip should be interpreted as a flipped font-based icon when icons=font")
         void anIconMacroWithFlipShouldBeInterpretedAsAFlippedFontBasedIconWhenIconsFont() throws Exception {
-            var para = (Block) blockFromString("icon:shield[fw,flip=horizontal]", Options.of("attributes", Options.of("icons", "font")));
+            var para = (Block) blockFromString("icon:shield[fw,flip=horizontal]", Maps.of("attributes", Maps.of("icons", "font")));
             assertEquals("<span class=\"icon\"><i class=\"fa fa-shield fa-fw fa-flip-horizontal\"></i></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an icon macro with rotate should be interpreted as a rotated font-based icon when icons=font")
         void anIconMacroWithRotateShouldBeInterpretedAsARotatedFontBasedIconWhenIconsFont() throws Exception {
-            var para = (Block) blockFromString("icon:shield[fw,rotate=90]", Options.of("attributes", Options.of("icons", "font")));
+            var para = (Block) blockFromString("icon:shield[fw,rotate=90]", Maps.of("attributes", Maps.of("icons", "font")));
             assertEquals("<span class=\"icon\"><i class=\"fa fa-shield fa-fw fa-rotate-90\"></i></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("an icon macro with a role and title should be interpreted as a font-based icon with a class and title when icons=font")
         void anIconMacroWithARoleAndTitleShouldBeInterpretedAsAFontBasedIconWithAClassAndTitleWhenIconsFont() throws Exception {
-            var para = (Block) blockFromString("icon:heart[role=\"red\", title=\"Heart me\"]", Options.of("attributes", Options.of("icons", "font")));
+            var para = (Block) blockFromString("icon:heart[role=\"red\", title=\"Heart me\"]", Maps.of("attributes", Maps.of("icons", "font")));
             assertEquals("<span class=\"icon red\"><i class=\"fa fa-heart\" title=\"Heart me\"></i></span>", gsub(para.subMacros(para.getSource()), rx(">\\s+<"), "><"));
         }
 
         @Test
         @DisplayName("should use the imagesdir attribute on the node when resolving the icon path")
         void shouldUseTheImagesdirAttributeOnTheNodeWhenResolvingTheIconPath() throws Exception {
-            var doc = emptyDocument(Options.of("attributes", Options.of("iconsdir", "assets/icons", "icons", "image")));
-            var icon = new Inline(doc, "image", null, Options.of("type", "icon", "attributes", Options.of("iconsdir", "chapter-1/icons")));
+            var doc = emptyDocument(Maps.of("attributes", Maps.of("iconsdir", "assets/icons", "icons", "image")));
+            var icon = new Inline(doc, "image", null, Maps.of("type", "icon", "attributes", Maps.of("iconsdir", "chapter-1/icons")));
             var iconUri = icon.iconUri("wave");
             assertEquals("chapter-1/icons/wave.png", iconUri);
         }
@@ -1440,7 +1440,7 @@ public class SubstitutionsTest extends TestHelper {
         void aFootnoteMacroMayContainAShorthandXref() throws Exception {
             var para = (Block) blockFromString("text footnote:[&lt;&lt;_install,install&gt;&gt;]");
             var doc = para.getDocument();
-            doc.register("refs", list("_install", new Inline(doc, "anchor", "Install", Options.of("type", "ref", "target", "_install")), "Install"));
+            doc.register("refs", list("_install", new Inline(doc, "anchor", "Install", Maps.of("type", "ref", "target", "_install")), "Install"));
             var catalog = doc.getCatalog();
             assertEquals("text <sup class=\"footnote\">[<a id=\"_footnoteref_1\" class=\"footnote\" href=\"#_footnotedef_1\" title=\"View footnote.\">1</a>]</sup>", para.subMacros(para.getSource()));
             assertEquals(1, size(catalog.getFootnotes()));
@@ -1453,7 +1453,7 @@ public class SubstitutionsTest extends TestHelper {
         void aFootnoteMacroMayContainAnXrefMacro() throws Exception {
             var para = (Block) blockFromString("text footnote:[xref:_install[install]]");
             var doc = para.getDocument();
-            doc.register("refs", list("_install", new Inline(doc, "anchor", "Install", Options.of("type", "ref", "target", "_install")), "Install"));
+            doc.register("refs", list("_install", new Inline(doc, "anchor", "Install", Maps.of("type", "ref", "target", "_install")), "Install"));
             var catalog = doc.getCatalog();
             assertEquals("text <sup class=\"footnote\">[<a id=\"_footnoteref_1\" class=\"footnote\" href=\"#_footnotedef_1\" title=\"View footnote.\">1</a>]</sup>", para.subMacros(para.getSource()));
             assertEquals(1, size(catalog.getFootnotes()));
@@ -1475,7 +1475,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("subsequent footnote macros with escaped URLs should be restored in DocBook")
         void subsequentFootnoteMacrosWithEscapedURLsShouldBeRestoredInDocBook() throws Exception {
             var input = "foofootnote:[+http://example.com+]barfootnote:[+http://acme.com+]baz";
-            var result = convertStringToEmbedded(input, Options.of("doctype", "inline", "backend", "docbook"));
+            var result = convertStringToEmbedded(input, Maps.of("doctype", "inline", "backend", "docbook"));
             assertEquals("foo<footnote><simpara>http://example.com</simpara></footnote>bar<footnote><simpara>http://acme.com</simpara></footnote>baz", result);
         }
 
@@ -1498,7 +1498,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("a footnoteref macro with id and single-line text should be registered and output as a footnote")
         void aFootnoterefMacroWithIdAndSingleLineTextShouldBeRegisteredAndOutputAsAFootnote() throws Exception {
-            var para = (Block) blockFromString("Sentence text footnoteref:[ex1, An example footnote.].", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("Sentence text footnoteref:[ex1, An example footnote.].", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Sentence text <sup class=\"footnote\" id=\"_footnote_ex1\">[<a id=\"_footnoteref_1\" class=\"footnote\" href=\"#_footnotedef_1\" title=\"View footnote.\">1</a>]</sup>.", para.subMacros(para.getSource()));
             assertEquals(1, size(para.getDocument().getCatalog().getFootnotes()));
             var footnote = first(para.getDocument().getCatalog().getFootnotes());
@@ -1510,7 +1510,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("a footnoteref macro with id and multi-line text should be registered and output as a footnote without newlines")
         void aFootnoterefMacroWithIdAndMultiLineTextShouldBeRegisteredAndOutputAsAFootnoteWithoutNewlines() throws Exception {
-            var para = (Block) blockFromString("Sentence text footnoteref:[ex1, An example footnote\nwith wrapped text.].", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("Sentence text footnoteref:[ex1, An example footnote\nwith wrapped text.].", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Sentence text <sup class=\"footnote\" id=\"_footnote_ex1\">[<a id=\"_footnoteref_1\" class=\"footnote\" href=\"#_footnotedef_1\" title=\"View footnote.\">1</a>]</sup>.", para.subMacros(para.getSource()));
             assertEquals(1, size(para.getDocument().getCatalog().getFootnotes()));
             var footnote = first(para.getDocument().getCatalog().getFootnotes());
@@ -1522,7 +1522,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("a footnoteref macro with id should refer to footnoteref with same id")
         void aFootnoterefMacroWithIdShouldReferToFootnoterefWithSameId() throws Exception {
-            var para = (Block) blockFromString("Sentence text footnoteref:[ex1, An example footnote.]. Sentence text footnoteref:[ex1].", Options.of("attributes", Options.of("compat-mode", "")));
+            var para = (Block) blockFromString("Sentence text footnoteref:[ex1, An example footnote.]. Sentence text footnoteref:[ex1].", Maps.of("attributes", Maps.of("compat-mode", "")));
             assertEquals("Sentence text <sup class=\"footnote\" id=\"_footnote_ex1\">[<a id=\"_footnoteref_1\" class=\"footnote\" href=\"#_footnotedef_1\" title=\"View footnote.\">1</a>]</sup>. Sentence text <sup class=\"footnoteref\">[<a class=\"footnote\" href=\"#_footnotedef_1\" title=\"View footnote.\">1</a>]</sup>.", para.subMacros(para.getSource()));
             assertEquals(1, size(para.getDocument().getCatalog().getFootnotes()));
             var footnote = first(para.getDocument().getCatalog().getFootnotes());
@@ -1565,7 +1565,7 @@ public class SubstitutionsTest extends TestHelper {
                     If all else fails, you can give us a call.footnoteref:[sub]
                     """;
             try (var logger = usingMemoryLogger()) {
-                var output = convertStringToEmbedded(input, Options.of("attributes", Options.of("compat-mode", "")));
+                var output = convertStringToEmbedded(input, Maps.of("attributes", Maps.of("compat-mode", "")));
                 assertCss("#_footnotedef_1", output, 1);
                 assertCss("p a[href=\"#_footnotedef_1\"]", output, 3);
                 assertCss("#footnotes .footnote", output, 1);
@@ -1728,7 +1728,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should escape concealed index term if second bracket is preceded by a backslash")
         void shouldEscapeConcealedIndexTermIfSecondBracketIsPrecededByABackslash() throws Exception {
             var input = ("National Institute of Science and Technology (" + str(BACKSLASH) + "((NIST)))");
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var output = doc.convert();
             assertXpath("//p[text()=\"National Institute of Science and Technology (((NIST)))\"]", output, 1);
         }
@@ -1737,7 +1737,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should only escape enclosing brackets if concealed index term is preceded by a backslash")
         void shouldOnlyEscapeEnclosingBracketsIfConcealedIndexTermIsPrecededByABackslash() throws Exception {
             var input = ("National Institute of Science and Technology " + str(BACKSLASH) + "(((NIST)))");
-            var doc = documentFromString(input, Options.of("standalone", false));
+            var doc = documentFromString(input, Maps.of("standalone", false));
             var output = doc.convert();
             assertXpath("//p[text()=\"National Institute of Science and Technology (NIST)\"]", output, 1);
         }
@@ -1804,7 +1804,7 @@ public class SubstitutionsTest extends TestHelper {
                     <primary>index term</primary>
                     </indexterm>index term)
                     """);
-            var para = (Block) blockFromString(input, Options.of("backend", "docbook"));
+            var para = (Block) blockFromString(input, Maps.of("backend", "docbook"));
             var output = para.subMacros(para.getSource());
             assertEquals(expected, output);
         }
@@ -1818,7 +1818,7 @@ public class SubstitutionsTest extends TestHelper {
                     <primary>index term</primary>
                     </indexterm>index term for text)
                     """);
-            var para = (Block) blockFromString(input, Options.of("backend", "docbook"));
+            var para = (Block) blockFromString(input, Maps.of("backend", "docbook"));
             var output = para.subMacros(para.getSource());
             assertEquals(expected, output);
         }
@@ -1897,7 +1897,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should parse visible shorthand index term with see and seealso")
         void shouldParseVisibleShorthandIndexTermWithSeeAndSeealso() throws Exception {
             var sentence = "((Flash >> HTML 5)) has been supplanted by ((HTML 5 &> CSS 3 &> SVG)).";
-            var output = convertStringToEmbedded(sentence, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(sentence, Maps.of("backend", "docbook"));
             var indextermFlash = Strings.chop("""
                     <indexterm>
                     <primary>Flash</primary>
@@ -1919,7 +1919,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should parse concealed shorthand index term with see and seealso")
         void shouldParseConcealedShorthandIndexTermWithSeeAndSeealso() throws Exception {
             var sentence = "Flash(((Flash >> HTML 5))) has been supplanted by HTML 5(((HTML 5 &> CSS 3 &> SVG))).";
-            var output = convertStringToEmbedded(sentence, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(sentence, Maps.of("backend", "docbook"));
             var indextermFlash = Strings.chop("""
                     <indexterm>
                     <primary>Flash</primary>
@@ -1941,7 +1941,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should parse visible index term macro with see and seealso")
         void shouldParseVisibleIndexTermMacroWithSeeAndSeealso() throws Exception {
             var sentence = "indexterm2:[Flash,see=HTML 5] has been supplanted by indexterm2:[HTML 5,see-also=\"CSS 3, SVG\"].";
-            var output = convertStringToEmbedded(sentence, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(sentence, Maps.of("backend", "docbook"));
             var indextermFlash = Strings.chop("""
                     <indexterm>
                     <primary>Flash</primary>
@@ -1963,7 +1963,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should parse concealed index term macro with see and seealso")
         void shouldParseConcealedIndexTermMacroWithSeeAndSeealso() throws Exception {
             var sentence = "Flashindexterm:[Flash,see=HTML 5] has been supplanted by HTML 5indexterm:[HTML 5,see-also=\"CSS 3, SVG\"].";
-            var output = convertStringToEmbedded(sentence, Options.of("backend", "docbook"));
+            var output = convertStringToEmbedded(sentence, Maps.of("backend", "docbook"));
             var indextermFlash = Strings.chop("""
                     <indexterm>
                     <primary>Flash</primary>
@@ -1988,7 +1988,7 @@ public class SubstitutionsTest extends TestHelper {
             var expected = (str(sentence) + "<indexterm><primary>name=value</primary><secondary>variable</secondary><tertiary>assignment</tertiary></indexterm>");
             var macros = list("indexterm:[\"name=value\",variable,assignment]", "(((name=value,variable,assignment)))");
             for (var macro : macros) {
-                var para = (Block) blockFromString((str(sentence) + str(macro)), Options.of("backend", "docbook"));
+                var para = (Block) blockFromString((str(sentence) + str(macro)), Maps.of("backend", "docbook"));
                 var output = Strings.tr(para.subMacros(para.getSource()), "\n", "");
                 assertEquals(expected, output);
             }
@@ -2001,21 +2001,21 @@ public class SubstitutionsTest extends TestHelper {
             @Test
             @DisplayName("btn macro")
             void btnMacro() throws Exception {
-                var para = (Block) blockFromString("btn:[Save]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("btn:[Save]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<b class=\"button\">Save</b>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("btn macro that spans multiple lines")
             void btnMacroThatSpansMultipleLines() throws Exception {
-                var para = (Block) blockFromString("btn:[Rebase and\nmerge]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("btn:[Rebase and\nmerge]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<b class=\"button\">Rebase and merge</b>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("btn macro for docbook backend")
             void btnMacroForDocbookBackend() throws Exception {
-                var para = (Block) blockFromString("btn:[Save]", Options.of("backend", "docbook", "attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("btn:[Save]", Maps.of("backend", "docbook", "attributes", Maps.of("experimental", "")));
                 assertEquals("<guibutton>Save</guibutton>", para.subMacros(para.getSource()));
             }
         }
@@ -2027,119 +2027,119 @@ public class SubstitutionsTest extends TestHelper {
             @Test
             @DisplayName("kbd macro with single key")
             void kbdMacroWithSingleKey() throws Exception {
-                var para = (Block) blockFromString("kbd:[F3]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[F3]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<kbd>F3</kbd>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with single backslash key")
             void kbdMacroWithSingleBackslashKey() throws Exception {
-                var para = (Block) blockFromString(("kbd:[" + str(BACKSLASH) + " ]"), Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString(("kbd:[" + str(BACKSLASH) + " ]"), Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<kbd>\\</kbd>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with single key, docbook backend")
             void kbdMacroWithSingleKeyDocbookBackend() throws Exception {
-                var para = (Block) blockFromString("kbd:[F3]", Options.of("backend", "docbook", "attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[F3]", Maps.of("backend", "docbook", "attributes", Maps.of("experimental", "")));
                 assertEquals("<keycap>F3</keycap>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination")
             void kbdMacroWithKeyCombination() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl+Shift+T]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl+Shift+T]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination that spans multiple lines")
             void kbdMacroWithKeyCombinationThatSpansMultipleLines() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl +\nT]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl +\nT]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>T</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination, docbook backend")
             void kbdMacroWithKeyCombinationDocbookBackend() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl+Shift+T]", Options.of("backend", "docbook", "attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl+Shift+T]", Maps.of("backend", "docbook", "attributes", Maps.of("experimental", "")));
                 assertEquals("<keycombo><keycap>Ctrl</keycap><keycap>Shift</keycap><keycap>T</keycap></keycombo>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination delimited by pluses with spaces")
             void kbdMacroWithKeyCombinationDelimitedByPlusesWithSpaces() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl + Shift + T]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl + Shift + T]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination delimited by commas")
             void kbdMacroWithKeyCombinationDelimitedByCommas() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl,Shift,T]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl,Shift,T]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination delimited by commas with spaces")
             void kbdMacroWithKeyCombinationDelimitedByCommasWithSpaces() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl, Shift, T]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl, Shift, T]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination delimited by plus containing a comma key")
             void kbdMacroWithKeyCombinationDelimitedByPlusContainingACommaKey() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl+,]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl+,]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>,</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination delimited by commas containing a plus key")
             void kbdMacroWithKeyCombinationDelimitedByCommasContainingAPlusKey() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl, +, Shift]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl, +, Shift]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>+</kbd>+<kbd>Shift</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination where last key matches plus delimiter")
             void kbdMacroWithKeyCombinationWhereLastKeyMatchesPlusDelimiter() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl + +]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl + +]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>+</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination where last key matches comma delimiter")
             void kbdMacroWithKeyCombinationWhereLastKeyMatchesCommaDelimiter() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl, ,]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl, ,]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>,</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination containing escaped bracket")
             void kbdMacroWithKeyCombinationContainingEscapedBracket() throws Exception {
-                var para = (Block) blockFromString("kbd:[Ctrl + \\]]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[Ctrl + \\]]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>]</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro with key combination ending in backslash")
             void kbdMacroWithKeyCombinationEndingInBackslash() throws Exception {
-                var para = (Block) blockFromString(("kbd:[Ctrl + " + str(BACKSLASH) + " ]"), Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString(("kbd:[Ctrl + " + str(BACKSLASH) + " ]"), Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"keyseq\"><kbd>Ctrl</kbd>+<kbd>\\</kbd></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro looks for delimiter beyond first character")
             void kbdMacroLooksForDelimiterBeyondFirstCharacter() throws Exception {
-                var para = (Block) blockFromString("kbd:[,te]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[,te]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<kbd>,te</kbd>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("kbd macro restores trailing delimiter as key value")
             void kbdMacroRestoresTrailingDelimiterAsKeyValue() throws Exception {
-                var para = (Block) blockFromString("kbd:[te,]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("kbd:[te,]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<kbd>te,</kbd>", para.subMacros(para.getSource()));
             }
         }
@@ -2151,28 +2151,28 @@ public class SubstitutionsTest extends TestHelper {
             @Test
             @DisplayName("should process menu using macro sytnax")
             void shouldProcessMenuUsingMacroSytnax() throws Exception {
-                var para = (Block) blockFromString("menu:File[]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:File[]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<b class=\"menuref\">File</b>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu for docbook backend")
             void shouldProcessMenuForDocbookBackend() throws Exception {
-                var para = (Block) blockFromString("menu:File[]", Options.of("backend", "docbook", "attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:File[]", Maps.of("backend", "docbook", "attributes", Maps.of("experimental", "")));
                 assertEquals("<guimenu>File</guimenu>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process multiple menu macros in same line")
             void shouldProcessMultipleMenuMacrosInSameLine() throws Exception {
-                var para = (Block) blockFromString("menu:File[] and menu:Edit[]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:File[] and menu:Edit[]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<b class=\"menuref\">File</b> and <b class=\"menuref\">Edit</b>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item using macro syntax")
             void shouldProcessMenuWithMenuItemUsingMacroSyntax() throws Exception {
-                var para = (Block) blockFromString("menu:File[Save As&#8230;]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:File[Save As&#8230;]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">File</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Save As&#8230;</b></span>", para.subMacros(para.getSource()));
             }
 
@@ -2180,7 +2180,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should process menu macro that spans multiple lines")
             void shouldProcessMenuMacroThatSpansMultipleLines() throws Exception {
                 var input = "menu:Preferences[Compile\non\nSave]";
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">Preferences</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Compile\non\nSave</b></span>", para.subMacros(para.getSource()));
             }
 
@@ -2188,84 +2188,84 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should unescape escaped closing bracket in menu macro")
             void shouldUnescapeEscapedClosingBracketInMenuMacro() throws Exception {
                 var input = "menu:Preferences[Compile [on\\] Save]";
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">Preferences</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Compile [on] Save</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item using macro syntax when fonts icons are enabled")
             void shouldProcessMenuWithMenuItemUsingMacroSyntaxWhenFontsIconsAreEnabled() throws Exception {
-                var para = (Block) blockFromString("menu:Tools[More Tools &gt; Extensions]", Options.of("attributes", Options.of("experimental", "", "icons", "font")));
+                var para = (Block) blockFromString("menu:Tools[More Tools &gt; Extensions]", Maps.of("attributes", Maps.of("experimental", "", "icons", "font")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">Tools</b>&#160;<i class=\"fa fa-angle-right caret\"></i> <b class=\"submenu\">More Tools</b>&#160;<i class=\"fa fa-angle-right caret\"></i> <b class=\"menuitem\">Extensions</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item for docbook backend")
             void shouldProcessMenuWithMenuItemForDocbookBackend() throws Exception {
-                var para = (Block) blockFromString("menu:File[Save As&#8230;]", Options.of("backend", "docbook", "attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:File[Save As&#8230;]", Maps.of("backend", "docbook", "attributes", Maps.of("experimental", "")));
                 assertEquals("<menuchoice><guimenu>File</guimenu> <guimenuitem>Save As&#8230;</guimenuitem></menuchoice>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item in submenu using macro syntax")
             void shouldProcessMenuWithMenuItemInSubmenuUsingMacroSyntax() throws Exception {
-                var para = (Block) blockFromString("menu:Tools[Project &gt; Build]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:Tools[Project &gt; Build]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">Tools</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">Project</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Build</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item in submenu for docbook backend")
             void shouldProcessMenuWithMenuItemInSubmenuForDocbookBackend() throws Exception {
-                var para = (Block) blockFromString("menu:Tools[Project &gt; Build]", Options.of("backend", "docbook", "attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:Tools[Project &gt; Build]", Maps.of("backend", "docbook", "attributes", Maps.of("experimental", "")));
                 assertEquals("<menuchoice><guimenu>Tools</guimenu> <guisubmenu>Project</guisubmenu> <guimenuitem>Build</guimenuitem></menuchoice>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item in submenu using macro syntax and comma delimiter")
             void shouldProcessMenuWithMenuItemInSubmenuUsingMacroSyntaxAndCommaDelimiter() throws Exception {
-                var para = (Block) blockFromString("menu:Tools[Project, Build]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:Tools[Project, Build]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">Tools</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">Project</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Build</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item using inline syntax")
             void shouldProcessMenuWithMenuItemUsingInlineSyntax() throws Exception {
-                var para = (Block) blockFromString("\"File &gt; Save As&#8230;\"", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("\"File &gt; Save As&#8230;\"", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">File</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Save As&#8230;</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu with menu item in submenu using inline syntax")
             void shouldProcessMenuWithMenuItemInSubmenuUsingInlineSyntax() throws Exception {
-                var para = (Block) blockFromString("\"Tools &gt; Project &gt; Build\"", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("\"Tools &gt; Project &gt; Build\"", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">Tools</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">Project</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Build</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("inline menu syntax should not match closing quote of XML attribute")
             void inlineMenuSyntaxShouldNotMatchClosingQuoteOfXMLAttribute() throws Exception {
-                var para = (Block) blockFromString("<span class=\"xmltag\">&lt;node&gt;</span><span class=\"classname\">r</span>", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("<span class=\"xmltag\">&lt;node&gt;</span><span class=\"classname\">r</span>", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"xmltag\">&lt;node&gt;</span><span class=\"classname\">r</span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process menu macro with items containing multibyte characters")
             void shouldProcessMenuMacroWithItemsContainingMultibyteCharacters() throws Exception {
-                var para = (Block) blockFromString("menu:视图[放大, 重置]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:视图[放大, 重置]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">视图</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">放大</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">重置</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process inline menu with items containing multibyte characters")
             void shouldProcessInlineMenuWithItemsContainingMultibyteCharacters() throws Exception {
-                var para = (Block) blockFromString("\"视图 &gt; 放大 &gt; 重置\"", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("\"视图 &gt; 放大 &gt; 重置\"", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">视图</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">放大</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">重置</b></span>", para.subMacros(para.getSource()));
             }
 
             @Test
             @DisplayName("should process a menu macro with a target that begins with a character reference")
             void shouldProcessAMenuMacroWithATargetThatBeginsWithACharacterReference() throws Exception {
-                var para = (Block) blockFromString("menu:&#8942;[More Tools, Extensions]", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("menu:&#8942;[More Tools, Extensions]", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">&#8942;</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">More Tools</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Extensions</b></span>", para.subMacros(para.getSource()));
             }
 
@@ -2273,7 +2273,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should not process a menu macro with a target that ends with a space")
             void shouldNotProcessAMenuMacroWithATargetThatEndsWithASpace() throws Exception {
                 var input = "menu:foo [bar] menu:File[Save]";
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("experimental", "")));
                 var result = para.subMacros(para.getSource());
                 assertXpath("/span[@class=\"menuseq\"]", result, 1);
                 assertXpath("//b[@class=\"menu\"][text()=\"File\"]", result, 1);
@@ -2282,7 +2282,7 @@ public class SubstitutionsTest extends TestHelper {
             @Test
             @DisplayName("should process an inline menu that begins with a character reference")
             void shouldProcessAnInlineMenuThatBeginsWithACharacterReference() throws Exception {
-                var para = (Block) blockFromString("\"&#8942; &gt; More Tools &gt; Extensions\"", Options.of("attributes", Options.of("experimental", "")));
+                var para = (Block) blockFromString("\"&#8942; &gt; More Tools &gt; Extensions\"", Maps.of("attributes", Maps.of("experimental", "")));
                 assertEquals("<span class=\"menuseq\"><b class=\"menu\">&#8942;</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"submenu\">More Tools</b>&#160;<b class=\"caret\">&#8250;</b> <b class=\"menuitem\">Extensions</b></span>", para.subMacros(para.getSource()));
             }
         }
@@ -2460,7 +2460,7 @@ public class SubstitutionsTest extends TestHelper {
             var subs = "bogus";
             var input = ("pass:" + str(subs) + "[++]");
             try (var logger = usingMemoryLogger()) {
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("stem", "asciimath")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("stem", "asciimath")));
                 assertEquals("++", para.getContent());
                 assertMessage(logger, "WARN", ("invalid substitution type for passthrough macro: " + str(subs)));
             }
@@ -2620,7 +2620,7 @@ public class SubstitutionsTest extends TestHelper {
         @DisplayName("should honor an escaped single plus passthrough inside a monospaced phrase")
         void shouldHonorAnEscapedSinglePlusPassthroughInsideAMonospacedPhrase() throws Exception {
             var input = "use `\\+{author}+` to show an attribute reference";
-            var para = (Block) blockFromString(input, Options.of("attributes", Options.of("author", "Dan")));
+            var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("author", "Dan")));
             assertEquals("use <code>+Dan+</code> to show an attribute reference", para.getContent());
         }
 
@@ -2633,7 +2633,7 @@ public class SubstitutionsTest extends TestHelper {
             void shouldPassthroughTextInAsciimathMacroAndSurroundWithAsciiMathDelimiters() throws Exception {
                 try (var logger = usingMemoryLogger()) {
                     var input = "asciimath:[x/x={(1,if x!=0),(text{undefined},if x=0):}]";
-                    var para = (Block) blockFromString(input, Options.of("attributes", Options.of("attribute-missing", "warn")));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("attribute-missing", "warn")));
                     assertEquals("\\$x/x={(1,if x!=0),(text{undefined},if x=0):}\\$", para.getContent());
                     assertEmpty(logger);
                 }
@@ -2662,7 +2662,7 @@ public class SubstitutionsTest extends TestHelper {
                 var input = "asciimath:[a < b]";
                 var expected = "<inlineequation><mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mi>a</mml:mi><mml:mo>&lt;</mml:mo><mml:mi>b</mml:mi></mml:math></inlineequation>";
                 try (var logger = usingMemoryLogger()) {
-                    var para = (Block) blockFromString(input, Options.of("backend", "docbook"));
+                    var para = (Block) blockFromString(input, Maps.of("backend", "docbook"));
                     var actual = para.getContent();
                     if (isTruthy(asciimathAvailable)) {
                         assertEquals(expected, actual);
@@ -2677,7 +2677,7 @@ public class SubstitutionsTest extends TestHelper {
             void shouldNotPerformSpecialcharactersSubsOnAsciimathMacroContentInDocbookOutputIfAsciimathGemNotAvailable() throws Exception {
                 var asciimathAvailable = false;
                 var input = "asciimath:[a < b]";
-                var para = (Block) blockFromString(input, Options.of("backend", "docbook"));
+                var para = (Block) blockFromString(input, Maps.of("backend", "docbook"));
                 if (isTruthy(asciimathAvailable)) {
                 }
                 assertEquals("<inlineequation><mathphrase><![CDATA[a < b]]></mathphrase></inlineequation>", para.getContent());
@@ -2689,7 +2689,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should honor explicit subslist on asciimath macro")
             void shouldHonorExplicitSubslistOnAsciimathMacro() throws Exception {
                 var input = "asciimath:attributes[{expr}]";
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("expr", "x != 0")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("expr", "x != 0")));
                 assertEquals("\\$x != 0\\$", para.getContent());
             }
 
@@ -2737,7 +2737,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should not perform specialcharacters subs on latexmath macro content in docbook backend by default")
             void shouldNotPerformSpecialcharactersSubsOnLatexmathMacroContentInDocbookBackendByDefault() throws Exception {
                 var input = "latexmath:[a < b]";
-                var para = (Block) blockFromString(input, Options.of("backend", "docbook"));
+                var para = (Block) blockFromString(input, Maps.of("backend", "docbook"));
                 assertEquals("<inlineequation><alt><![CDATA[a < b]]></alt><mathphrase><![CDATA[a < b]]></mathphrase></inlineequation>", para.getContent());
             }
 
@@ -2745,7 +2745,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should honor explicit subslist on latexmath macro")
             void shouldHonorExplicitSubslistOnLatexmathMacro() throws Exception {
                 var input = "latexmath:attributes[{expr}]";
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("expr", "\\sqrt{4} = 2")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("expr", "\\sqrt{4} = 2")));
                 assertEquals("\\(\\sqrt{4} = 2\\)", para.getContent());
             }
 
@@ -2753,7 +2753,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should passthrough math macro inside another passthrough")
             void shouldPassthroughMathMacroInsideAnotherPassthrough() throws Exception {
                 var input = "the text `asciimath:[x = y]` should be passed through as +literal+ text";
-                var para = (Block) blockFromString(input, Options.of("attributes", Options.of("compat-mode", "")));
+                var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("compat-mode", "")));
                 assertEquals("the text <code>asciimath:[x = y]</code> should be passed through as <code>literal</code> text", para.getContent());
                 input = "the text [x-]`asciimath:[x = y]` should be passed through as `literal` text";
                 para = (Block) blockFromString(input);
@@ -2774,10 +2774,10 @@ public class SubstitutionsTest extends TestHelper {
             @Test
             @DisplayName("should passthrough text in stem macro and surround with AsciiMath delimiters if stem attribute is asciimath, empty, or not set")
             void shouldPassthroughTextInStemMacroAndSurroundWithAsciiMathDelimitersIfStemAttributeIsAsciimathEmptyOrNotSet() throws Exception {
-                for (var attributes : list(Options.of(), Options.of("stem", ""), Options.of("stem", "asciimath"), Options.of("stem", "bogus"))) {
+                for (var attributes : list(Maps.of(), Maps.of("stem", ""), Maps.of("stem", "asciimath"), Maps.of("stem", "bogus"))) {
                     try (var logger = usingMemoryLogger()) {
                         var input = "stem:[x/x={(1,if x!=0),(text{undefined},if x=0):}]";
-                        var para = (Block) blockFromString(input, Options.of("attributes", merge(attributes, Options.of("attribute-missing", "warn"))));
+                        var para = (Block) blockFromString(input, Maps.of("attributes", merge(attributes, Maps.of("attribute-missing", "warn"))));
                         assertEquals("\\$x/x={(1,if x!=0),(text{undefined},if x=0):}\\$", para.getContent());
                         assertEmpty(logger);
                     }
@@ -2787,9 +2787,9 @@ public class SubstitutionsTest extends TestHelper {
             @Test
             @DisplayName("should passthrough text in stem macro and surround with LaTeX math delimiters if stem attribute is latexmath, latex, or tex")
             void shouldPassthroughTextInStemMacroAndSurroundWithLaTeXMathDelimitersIfStemAttributeIsLatexmathLatexOrTex() throws Exception {
-                for (var attributes : list(Options.of("stem", "latexmath"), Options.of("stem", "latex"), Options.of("stem", "tex"))) {
+                for (var attributes : list(Maps.of("stem", "latexmath"), Maps.of("stem", "latex"), Maps.of("stem", "tex"))) {
                     var input = "stem:[C = \\alpha + \\beta Y^{\\gamma} + \\epsilon]";
-                    var para = (Block) blockFromString(input, Options.of("attributes", attributes));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", attributes));
                     assertEquals("\\(C = \\alpha + \\beta Y^{\\gamma} + \\epsilon\\)", para.getContent());
                 }
             }
@@ -2798,7 +2798,7 @@ public class SubstitutionsTest extends TestHelper {
             @DisplayName("should apply substitutions specified on stem macro")
             void shouldApplySubstitutionsSpecifiedOnStemMacro() throws Exception {
                 for (var input : list("stem:c,a[sqrt(x) <=> {solve-for-x}]", "stem:n,-r[sqrt(x) <=> {solve-for-x}]")) {
-                    var para = (Block) blockFromString(input, Options.of("attributes", Options.of("stem", "asciimath", "solve-for-x", "13")));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("stem", "asciimath", "solve-for-x", "13")));
                     assertEquals("\\$sqrt(x) &lt;=&gt; 13\\$", para.getContent());
                 }
             }
@@ -2809,7 +2809,7 @@ public class SubstitutionsTest extends TestHelper {
                 for (var entry : entries(list(list("stem:[+1+]", "\\$1\\$"), list("stem:[+\\infty-(+\\infty)]", "\\$\\infty-(\\infty)\\$"), list("stem:[+++\\infty-(+\\infty)++]", "\\$+\\infty-(+\\infty)\\$")))) {
                     var input = entry.getKey();
                     var expected = entry.getValue();
-                    var para = (Block) blockFromString(input, Options.of("attributes", Options.of("stem", "")));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("stem", "")));
                     assertEquals(expected, para.getContent());
                 }
             }
@@ -2820,7 +2820,7 @@ public class SubstitutionsTest extends TestHelper {
                 for (var entry : entries(list(list("stem:[\\+] and stem:[+]", "\\$+\\$ and \\$+\\$"), list("stem:[\\+1+]", "\\$+1+\\$")))) {
                     var input = entry.getKey();
                     var expected = entry.getValue();
-                    var para = (Block) blockFromString(input, Options.of("attributes", Options.of("stem", "")));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("stem", "")));
                     assertEquals(expected, para.getContent());
                 }
             }
@@ -2830,7 +2830,7 @@ public class SubstitutionsTest extends TestHelper {
             void shouldNotRecognizeStemMacroWithInvalidSubstitutionList() throws Exception {
                 for (var subs : list(",", "42", "a,")) {
                     var input = ("stem:" + str(subs) + "[x^2]");
-                    var para = (Block) blockFromString(input, Options.of("attributes", Options.of("stem", "asciimath")));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("stem", "asciimath")));
                     assertEquals(("stem:" + str(subs) + "[x^2]"), para.getContent());
                 }
             }
@@ -2841,7 +2841,7 @@ public class SubstitutionsTest extends TestHelper {
                 var subs = "bogus";
                 var input = ("stem:" + str(subs) + "[x^2]");
                 try (var logger = usingMemoryLogger()) {
-                    var para = (Block) blockFromString(input, Options.of("attributes", Options.of("stem", "asciimath")));
+                    var para = (Block) blockFromString(input, Maps.of("attributes", Maps.of("stem", "asciimath")));
                     assertEquals("\\$x^2\\$", para.getContent());
                     assertMessage(logger, "WARN", ("invalid substitution type for stem macro: " + str(subs)));
                 }
@@ -2955,7 +2955,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("line break inserted after line wrap with hardbreaks enabled")
         void lineBreakInsertedAfterLineWrapWithHardbreaksEnabled() throws Exception {
-            var para = (Block) blockFromString("First line\nSecond line", Options.of("attributes", Options.of("hardbreaks", "")));
+            var para = (Block) blockFromString("First line\nSecond line", Maps.of("attributes", Maps.of("hardbreaks", "")));
             var result = para.applySubs(lines(para), para.expandSubs("post_replacements"));
             assertEquals("First line<br>", first(result));
         }
@@ -2963,7 +2963,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("line break character stripped from end of line with hardbreaks enabled")
         void lineBreakCharacterStrippedFromEndOfLineWithHardbreaksEnabled() throws Exception {
-            var para = (Block) blockFromString("First line +\nSecond line", Options.of("attributes", Options.of("hardbreaks", "")));
+            var para = (Block) blockFromString("First line +\nSecond line", Maps.of("attributes", Maps.of("hardbreaks", "")));
             var result = para.applySubs(lines(para), para.expandSubs("post_replacements"));
             assertEquals("First line<br>", first(result));
         }
@@ -2971,7 +2971,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("line break not inserted for single line with hardbreaks enabled")
         void lineBreakNotInsertedForSingleLineWithHardbreaksEnabled() throws Exception {
-            var para = (Block) blockFromString("First line", Options.of("attributes", Options.of("hardbreaks", "")));
+            var para = (Block) blockFromString("First line", Maps.of("attributes", Maps.of("hardbreaks", "")));
             var result = para.applySubs(lines(para), para.expandSubs("post_replacements"));
             assertEquals("First line", first(result));
         }
@@ -2984,7 +2984,7 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should resolve subs for block")
         void shouldResolveSubsForBlock() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
+            var doc = emptyDocument(Maps.of("parse", true));
             var block = new Block(doc, "paragraph");
             block.getAttributes().put("subs", "quotes,normal");
             block.commitSubs();
@@ -3006,8 +3006,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should not replace specialcharacters sub with highlight for source block when source highlighter is not set")
         void shouldNotReplaceSpecialcharactersSubWithHighlightForSourceBlockWhenSourceHighlighterIsNotSet() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "listing", Options.of("content_model", "verbatim"));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "listing", Maps.of("content_model", "verbatim"));
             block.setStyle("source");
             block.getAttributes().put("subs", "specialcharacters");
             block.getAttributes().put("language", "ruby");
@@ -3018,8 +3018,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should not use subs if subs option passed to block constructor is nil")
         void shouldNotUseSubsIfSubsOptionPassedToBlockConstructorIsNil() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "paragraph", Options.of("source", "*bold* _italic_", "subs", null, "attributes", Options.of("subs", "quotes")));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "paragraph", Maps.of("source", "*bold* _italic_", "subs", null, "attributes", Maps.of("subs", "quotes")));
             assertEmpty(block.getSubs());
             block.commitSubs();
             assertEmpty(block.getSubs());
@@ -3028,8 +3028,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should not use subs if subs option passed to block constructor is empty array")
         void shouldNotUseSubsIfSubsOptionPassedToBlockConstructorIsEmptyArray() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "paragraph", Options.of("source", "*bold* _italic_", "subs", new ArrayList<String>(), "attributes", Options.of("subs", "quotes")));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "paragraph", Maps.of("source", "*bold* _italic_", "subs", new ArrayList<String>(), "attributes", Maps.of("subs", "quotes")));
             assertEmpty(block.getSubs());
             block.commitSubs();
             assertEmpty(block.getSubs());
@@ -3038,8 +3038,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should use subs from subs option passed to block constructor")
         void shouldUseSubsFromSubsOptionPassedToBlockConstructor() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "paragraph", Options.of("source", "*bold* _italic_", "subs", list("specialcharacters"), "attributes", Options.of("subs", "quotes")));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "paragraph", Maps.of("source", "*bold* _italic_", "subs", list("specialcharacters"), "attributes", Maps.of("subs", "quotes")));
             assertEquals(list(Substitution.SPECIAL_CHARACTERS), block.getSubs());
             block.commitSubs();
             assertEquals(list(Substitution.SPECIAL_CHARACTERS), block.getSubs());
@@ -3048,8 +3048,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should use subs from subs attribute if subs option is not passed to block constructor")
         void shouldUseSubsFromSubsAttributeIfSubsOptionIsNotPassedToBlockConstructor() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "paragraph", Options.of("source", "*bold* _italic_", "attributes", Options.of("subs", "quotes")));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "paragraph", Maps.of("source", "*bold* _italic_", "attributes", Maps.of("subs", "quotes")));
             assertEmpty(block.getSubs());
             block.commitSubs();
             assertEquals(list(Substitution.QUOTES), block.getSubs());
@@ -3058,8 +3058,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should use subs from subs attribute if subs option passed to block constructor is :default")
         void shouldUseSubsFromSubsAttributeIfSubsOptionPassedToBlockConstructorIsDefault() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "paragraph", Options.of("source", "*bold* _italic_", "subs", "default", "attributes", Options.of("subs", "quotes")));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "paragraph", Maps.of("source", "*bold* _italic_", "subs", "default", "attributes", Maps.of("subs", "quotes")));
             assertEquals(list(Substitution.QUOTES), block.getSubs());
             block.commitSubs();
             assertEquals(list(Substitution.QUOTES), block.getSubs());
@@ -3068,8 +3068,8 @@ public class SubstitutionsTest extends TestHelper {
         @Test
         @DisplayName("should use built-in subs if subs option passed to block constructor is :default and subs attribute is absent")
         void shouldUseBuiltInSubsIfSubsOptionPassedToBlockConstructorIsDefaultAndSubsAttributeIsAbsent() throws Exception {
-            var doc = emptyDocument(Options.of("parse", true));
-            var block = new Block(doc, "paragraph", Options.of("source", "*bold* _italic_", "subs", "default"));
+            var doc = emptyDocument(Maps.of("parse", true));
+            var block = new Block(doc, "paragraph", Maps.of("source", "*bold* _italic_", "subs", "default"));
             assertEquals(list(Substitution.SPECIAL_CHARACTERS, Substitution.QUOTES, Substitution.ATTRIBUTES, Substitution.REPLACEMENTS, Substitution.MACROS, Substitution.POST_REPLACEMENTS), block.getSubs());
             block.commitSubs();
             assertEquals(list(Substitution.SPECIAL_CHARACTERS, Substitution.QUOTES, Substitution.ATTRIBUTES, Substitution.REPLACEMENTS, Substitution.MACROS, Substitution.POST_REPLACEMENTS), block.getSubs());
