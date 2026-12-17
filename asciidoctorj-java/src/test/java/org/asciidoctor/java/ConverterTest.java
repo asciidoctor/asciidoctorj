@@ -10,6 +10,7 @@ import org.asciidoctor.java.converter.AbstractConverter;
 import org.asciidoctor.java.converter.BackendTraits;
 import org.asciidoctor.java.converter.Converter;
 import org.asciidoctor.java.converter.ConverterFactory;
+import org.asciidoctor.java.internal.Maps;
 
 /**
  * Port of converter_test.rb (ported by hand since it relies on Ruby-specific features such as mixins and singleton

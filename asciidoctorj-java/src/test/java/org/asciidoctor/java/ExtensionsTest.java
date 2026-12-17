@@ -16,6 +16,7 @@ import org.asciidoctor.java.extension.BlockProcessor;
 import org.asciidoctor.java.extension.BlockMacroProcessor;
 
 import org.asciidoctor.java.extension.Extensions;
+import org.asciidoctor.java.internal.Maps;
 
 import org.junit.jupiter.api.*;
 

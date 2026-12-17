@@ -6,6 +6,7 @@ import java.util.*;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
+import org.asciidoctor.java.internal.Maps;
 import org.junit.jupiter.api.*;
 
 @DisplayName("Attributes")

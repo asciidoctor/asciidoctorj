@@ -2,6 +2,7 @@ package org.asciidoctor.java;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.asciidoctor.java.internal.Maps;
 import org.junit.jupiter.api.*;
 
 /**

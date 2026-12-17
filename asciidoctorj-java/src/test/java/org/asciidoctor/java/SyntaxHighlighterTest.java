@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.*;
+import org.asciidoctor.java.internal.Maps;
 import org.asciidoctor.java.syntaxhighlighter.SyntaxHighlighter;
 import org.asciidoctor.java.syntaxhighlighter.AbstractSyntaxHighlighter;
 

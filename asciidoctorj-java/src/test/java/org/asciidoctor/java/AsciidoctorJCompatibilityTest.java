@@ -21,6 +21,7 @@ import org.asciidoctor.java.extension.Location;
 import org.asciidoctor.java.extension.LocationType;
 import org.asciidoctor.java.extension.Name;
 import org.asciidoctor.java.extension.PositionalAttributes;
+import org.asciidoctor.java.internal.Maps;
 
 /**
  * Tests of the API that mirrors AsciidoctorJ (which is not covered by the tests of the Ruby implementation).

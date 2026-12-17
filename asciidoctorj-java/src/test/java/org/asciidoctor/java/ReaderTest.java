@@ -8,6 +8,7 @@ import org.asciidoctor.java.extension.Group;
 import java.nio.file.Path;
 import java.nio.file.Files;
 import org.asciidoctor.java.extension.Extensions;
+import org.asciidoctor.java.internal.Maps;
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.*;
