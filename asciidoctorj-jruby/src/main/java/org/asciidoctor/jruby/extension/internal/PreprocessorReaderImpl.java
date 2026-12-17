@@ -4,6 +4,7 @@ import org.asciidoctor.ast.Document;
 import org.asciidoctor.extension.PreprocessorReader;
 import org.asciidoctor.jruby.ast.impl.NodeConverter;
 import org.jruby.RubyHash;
+import org.jruby.api.Create;
 import org.jruby.runtime.builtin.IRubyObject;
 
 import java.util.Map;
@@ -16,7 +17,7 @@ public class PreprocessorReaderImpl extends ReaderImpl implements PreprocessorRe
 
     @Override
     public void pushInclude(String data, String file, String path, int lineNumber, Map<String, Object> attributes) {
-        RubyHash attributeHash = RubyHash.newHash(getRuntime());
+        RubyHash attributeHash = Create.newHash(getRuntime().getCurrentContext());
         attributeHash.putAll(attributes);
 
         getRubyProperty("push_include", data, file, path, lineNumber, attributes);

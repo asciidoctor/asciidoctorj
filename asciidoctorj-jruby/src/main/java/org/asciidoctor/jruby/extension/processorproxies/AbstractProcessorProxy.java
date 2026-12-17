@@ -19,6 +19,7 @@ import org.jruby.RubyClass;
 import org.jruby.RubyHash;
 import org.jruby.RubyObject;
 import org.jruby.RubyRegexp;
+import org.jruby.api.Create;
 import org.jruby.javasupport.JavaEmbedUtils;
 import org.jruby.runtime.builtin.IRubyObject;
 import org.jruby.util.RegexpOptions;
@@ -159,7 +160,7 @@ public class AbstractProcessorProxy<T extends Processor> extends RubyObject {
         Ruby rubyRuntime = rubyClass.getRuntime();
         if (processor.isAnnotationPresent(DefaultAttributes.class)) {
             DefaultAttributes defaultAttributes = processor.getAnnotation(DefaultAttributes.class);
-            RubyHash defaultAttrs = RubyHash.newHash(rubyRuntime);
+            RubyHash defaultAttrs = Create.newHash(rubyRuntime.getCurrentContext());
             for (DefaultAttribute defaultAttribute : defaultAttributes.value()) {
                 defaultAttrs.put(defaultAttribute.key(), defaultAttribute.value());
             }
@@ -174,7 +175,7 @@ public class AbstractProcessorProxy<T extends Processor> extends RubyObject {
         Ruby rubyRuntime = rubyClass.getRuntime();
         if (processor.isAnnotationPresent(DefaultAttribute.class)) {
             DefaultAttribute defaultAttribute = processor.getAnnotation(DefaultAttribute.class);
-            RubyHash defaultAttrs = RubyHash.newHash(rubyRuntime);
+            RubyHash defaultAttrs = Create.newHash(rubyRuntime.getCurrentContext());
             defaultAttrs.put(defaultAttribute.key(), defaultAttribute.value());
             rubyClass.callMethod(rubyRuntime.getCurrentContext(), "option", new IRubyObject[]{
                     rubyRuntime.newSymbol("default_attrs"),

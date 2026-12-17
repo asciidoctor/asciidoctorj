@@ -4,6 +4,7 @@ import org.asciidoctor.ast.*;
 import org.asciidoctor.jruby.internal.RubyHashMapDecorator;
 import org.asciidoctor.jruby.internal.RubyHashUtil;
 import org.jruby.*;
+import org.jruby.api.Create;
 import org.jruby.runtime.ThreadContext;
 import org.jruby.runtime.builtin.IRubyObject;
 
@@ -87,7 +88,7 @@ public class DocumentImpl extends StructuralNodeImpl implements Document {
     @Override
     public Title getStructuredDoctitle() {
         Ruby runtime = getRubyObject().getRuntime();
-        RubyHash options = RubyHash.newHash(runtime);
+        RubyHash options = Create.newHash(runtime.getCurrentContext());
         RubySymbol partitioned = RubySymbol.newSymbol(runtime, "partition");
         options.put(partitioned, RubyBoolean.newBoolean(runtime, true));
 

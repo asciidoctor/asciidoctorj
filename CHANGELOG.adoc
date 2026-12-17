@@ -44,11 +44,13 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 
 === Bug Fixes
 
+* Allow a JRuby syntax highlighter to be initialized with just a name and backend, and pass its options to the adapter even when the backend is nil (#1348)
 * `ExtensionGroup` class-based block, block macro, and inline macro registrations now recognize `@Name` annotations declared on processor meta-annotations
 * `BaseProcessor#createList(StructuralNode, String, Map)` ignored the options
 
 === Build Improvement
 
+* Use the JRuby 10.1 hash factory in the JRuby implementation and CLI (#1348)
 * Upgrade build to Gradle 9.4.1 (#1308)
 * Migrate the tests to JUnit 5 and AssertJ, and remove Spock, Groovy, CodeNarc, Hamcrest and xml-matchers from the build (#1347)
 * Share the documentation examples that only rely on the API between the JRuby and the Java implementations (#1357)

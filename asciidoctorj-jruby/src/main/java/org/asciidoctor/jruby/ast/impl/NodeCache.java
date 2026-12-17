@@ -3,6 +3,7 @@ package org.asciidoctor.jruby.ast.impl;
 import org.asciidoctor.ast.ContentNode;
 import org.jruby.Ruby;
 import org.jruby.RubyHash;
+import org.jruby.api.Create;
 import org.jruby.runtime.builtin.IRubyObject;
 
 /**
@@ -24,7 +25,7 @@ public class NodeCache {
 
         RubyHash cache = (RubyHash) rubyObject.getInstanceVariables().getInstanceVariable(ASCIIDOCTORJ_CACHE);
         if (cache == null) {
-            cache = RubyHash.newHash(rubyObject.getRuntime());
+            cache = Create.newHash(rubyObject.getRuntime().getCurrentContext());
             rubyObject.getInstanceVariables().setInstanceVariable(ASCIIDOCTORJ_CACHE, cache);
         }
         return new NodeCache(cache);

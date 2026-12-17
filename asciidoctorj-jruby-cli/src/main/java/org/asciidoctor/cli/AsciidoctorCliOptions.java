@@ -8,6 +8,7 @@ import org.asciidoctor.SafeMode;
 import org.asciidoctor.log.Severity;
 import org.jruby.Ruby;
 import org.jruby.RubyHash;
+import org.jruby.api.Create;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -275,7 +276,7 @@ public class AsciidoctorCliOptions {
 
     public RubyHash parse(Ruby ruby) {
 
-        RubyHash opts = new RubyHash(ruby);
+        RubyHash opts = Create.newHash(ruby.getCurrentContext());
         Attributes attributes = buildAttributes();
 
         opts.put(ruby.newSymbol(Options.STANDALONE), true);

@@ -37,6 +37,7 @@ import org.jruby.RubyClass;
 import org.jruby.RubyFixnum;
 import org.jruby.RubyHash;
 import org.jruby.RubySymbol;
+import org.jruby.api.Create;
 import org.jruby.runtime.builtin.IRubyObject;
 
 import java.util.ArrayList;
@@ -98,7 +99,7 @@ public class JRubyProcessor implements Processor {
     public Table createTable(StructuralNode parent, Map<String, Object> attributes) {
         Ruby rubyRuntime = JRubyRuntimeContext.get(parent);
 
-        RubyHash rubyAttributes = RubyHash.newHash(rubyRuntime);
+        RubyHash rubyAttributes = Create.newHash(rubyRuntime.getCurrentContext());
         rubyAttributes.putAll(attributes);
 
         IRubyObject[] parameters = {
@@ -121,7 +122,7 @@ public class JRubyProcessor implements Processor {
     public Column createTableColumn(Table parent, int index, Map<String, Object> attributes) {
         Ruby rubyRuntime = JRubyRuntimeContext.get(parent);
 
-        RubyHash rubyAttributes = RubyHash.newHash(rubyRuntime);
+        RubyHash rubyAttributes = Create.newHash(rubyRuntime.getCurrentContext());
         rubyAttributes.putAll(attributes);
 
         IRubyObject[] parameters = {
@@ -144,7 +145,7 @@ public class JRubyProcessor implements Processor {
     public Cell createTableCell(Column column, String text, Map<String, Object> attributes) {
         Ruby rubyRuntime = JRubyRuntimeContext.get(column);
 
-        RubyHash rubyAttributes = RubyHash.newHash(rubyRuntime);
+        RubyHash rubyAttributes = Create.newHash(rubyRuntime.getCurrentContext());
         rubyAttributes.putAll(attributes);
 
         IRubyObject[] parameters = {
@@ -290,7 +291,7 @@ public class JRubyProcessor implements Processor {
     @Override
     public Document createDocument(Document parentDocument) {
         Ruby runtime = JRubyRuntimeContext.get(parentDocument);
-        RubyHash options = RubyHash.newHash(runtime);
+        RubyHash options = Create.newHash(runtime.getCurrentContext());
         options.put(
                 runtime.newSymbol("parent"),
                 ((DocumentImpl) parentDocument).getRubyObject());
