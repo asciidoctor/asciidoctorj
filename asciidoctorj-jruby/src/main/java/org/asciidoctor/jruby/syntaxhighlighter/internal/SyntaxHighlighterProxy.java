@@ -21,6 +21,7 @@ import org.jruby.RubyModule;
 import org.jruby.RubyObject;
 import org.jruby.RubyString;
 import org.jruby.anno.JRubyMethod;
+import org.jruby.api.Create;
 import org.jruby.javasupport.JavaEmbedUtils;
 import org.jruby.runtime.Helpers;
 import org.jruby.runtime.ObjectAllocator;
@@ -108,7 +109,7 @@ public class SyntaxHighlighterProxy extends RubyObject {
       String name = (String) JavaEmbedUtils.rubyToJava(getRuntime(), args[0], String.class);
       RubyString backendRuby = args.length < 2 || args[1].isNil() ? runtime.newString("html5") : (RubyString) args[1];
       String backend = backendRuby.asJavaString();
-      RubyHash optionsRuby = args.length < 2 || args[1].isNil() ? new RubyHash(runtime) : (RubyHash) args[2];
+      RubyHash optionsRuby = args.length < 3 || args[2].isNil() ? Create.newHash(context) : (RubyHash) args[2];
       final RubyHashMapDecorator options = new RubyHashMapDecorator(optionsRuby);
 
       Constructor<? extends SyntaxHighlighterAdapter> constructor = Extensions.findConstructorWithMostMatchingArguments(highlighterClass, name, backend, options);
