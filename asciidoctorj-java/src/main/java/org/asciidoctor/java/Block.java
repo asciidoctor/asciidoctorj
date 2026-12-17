@@ -10,7 +10,7 @@ import java.util.Map;
  * Methods for managing AsciiDoc content blocks.
  *
  * <pre>
- *   block = new Block(parent, "paragraph", Maps.of("source", "_This_ is a &lt;test&gt;"));
+ *   block = new Block(parent, "paragraph", Map.of("source", "_This_ is a &lt;test&gt;"));
  *   block.getContent();
  *   // => "&lt;em&gt;This&lt;/em&gt; is a &amp;lt;test&amp;gt;"
  * </pre>
@@ -138,7 +138,7 @@ public class Block extends AbstractBlock {
      * <pre>
      *   doc = new Document();
      *   block = new Block(doc, "paragraph",
-     *       Maps.of("source", "_This_ is what happens when you &lt;meet&gt; a stranger in the &lt;alps&gt;!"));
+     *       Map.of("source", "_This_ is what happens when you &lt;meet&gt; a stranger in the &lt;alps&gt;!"));
      *   block.getContent();
      *   // => "&lt;em&gt;This&lt;/em&gt; is what happens when you &amp;lt;meet&amp;gt; a stranger in the ..."
      * </pre>

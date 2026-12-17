@@ -45,6 +45,7 @@ public class WhenAsciidoctorLogsToConsoleTest {
     private File documentWithInvalidRefs;
 
     @TempDir
+
     private File tempFolder;
 
 

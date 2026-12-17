@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.*;
 
+import org.asciidoctor.java.internal.Maps;
 import org.junit.jupiter.api.*;
 
 @DisplayName("Substitutions")

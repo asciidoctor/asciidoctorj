@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.util.*;
 import org.asciidoctor.java.converter.Html5Converter;
 import org.asciidoctor.java.converter.DocBook5Converter;
+import org.asciidoctor.java.internal.Maps;
 import java.nio.charset.StandardCharsets;
 import java.io.PrintStream;
 import java.io.ByteArrayOutputStream;

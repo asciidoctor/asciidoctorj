@@ -1,6 +1,7 @@
 package org.asciidoctor.java;
 
 import org.asciidoctor.cli.Invoker;
+import org.asciidoctor.java.internal.Maps;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
