@@ -11,10 +11,13 @@ import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.Document;
 import org.asciidoctor.extension.LocationType;
+import org.asciidoctor.jruby.internal.JRubyRuntimeContext;
 import org.jsoup.Jsoup;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class WhenASyntaxHighlighterIsRegistered {
 
@@ -106,6 +109,34 @@ class WhenASyntaxHighlighterIsRegistered {
             ----
             System.out.println("Hello World");
             ----""";
+
+    public static class DefaultOptionsHighlighter extends HighlightJsHighlighter {
+        public DefaultOptionsHighlighter(String name, String backend, Map<String, Object> options) {
+            assertThat(backend).isEqualTo("html5");
+            assertThat(options).isEmpty();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"'test'", "'test', 'html5'", "'test', 'html5', nil"})
+    void shouldAcceptMissingOrNilOptions(String arguments) {
+        asciidoctor.getSyntaxHighlighterRegistry().register(DefaultOptionsHighlighter.class, NAME_SYNTAXHIGHLIGHTER);
+
+        String name = JRubyRuntimeContext.get(asciidoctor).evalScriptlet(
+                "Asciidoctor::SyntaxHighlighter.for('test').new(" + arguments + ").name").asJavaString();
+        assertThat(name).isEqualTo(NAME_SYNTAXHIGHLIGHTER);
+    }
+
+    @Test
+    void shouldKeepOptionsWhenBackendIsNil() {
+        // TestHighlighter checks the default backend and the document passed in the options.
+        asciidoctor.getSyntaxHighlighterRegistry().register(TestHighlighter.class, NAME_SYNTAXHIGHLIGHTER);
+
+        String name = JRubyRuntimeContext.get(asciidoctor).evalScriptlet(
+                "Asciidoctor::SyntaxHighlighter.for('test').new('test', nil, { document: Asciidoctor.load('= Test Document') }).name")
+                .asJavaString();
+        assertThat(name).isEqualTo(NAME_SYNTAXHIGHLIGHTER);
+    }
 
     static Stream<Arguments> highlighters() {
         return Stream.of(

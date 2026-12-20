@@ -11,6 +11,7 @@ import org.jruby.RubyArray;
 import org.jruby.RubyHash;
 import org.jruby.RubyString;
 import org.jruby.RubySymbol;
+import org.jruby.api.Create;
 import org.jruby.javasupport.JavaEmbedUtils;
 import org.jruby.runtime.builtin.IRubyObject;
 
@@ -22,7 +23,7 @@ public class RubyHashUtil {
 
     public static RubyHash convertMapToRubyHashWithSymbolsIfNecessary(Ruby rubyRuntime, Map<Object, Object> options) {
 
-        RubyHash rubyHash = new RubyHash(rubyRuntime);
+        RubyHash rubyHash = Create.newHash(rubyRuntime.getCurrentContext());
 
         if (options == null) {
             return rubyHash;
@@ -60,7 +61,7 @@ public class RubyHashUtil {
             return ((RubyHashMapDecorator) options).getRubyHash();
         }
 
-        RubyHash rubyHash = new RubyHash(rubyRuntime);
+        RubyHash rubyHash = Create.newHash(rubyRuntime.getCurrentContext());
 
         Set<Entry<String, Object>> optionsSet = options.entrySet();
 
@@ -88,7 +89,7 @@ public class RubyHashUtil {
             return (RubyHash) attributes;
         }
 
-        RubyHash rubyHash = new RubyHash(rubyRuntime);
+        RubyHash rubyHash = Create.newHash(rubyRuntime.getCurrentContext());
 
         Set<Entry<String, Object>> optionsSet = attributes.entrySet();
 
@@ -192,7 +193,7 @@ public class RubyHashUtil {
 
     public static RubyHash toNoneSymbolsRubyHash(Ruby rubyRuntime, Map<String, Object> map) {
 
-        RubyHash rubyHash = new RubyHash(rubyRuntime);
+        RubyHash rubyHash = Create.newHash(rubyRuntime.getCurrentContext());
 
         Set<Entry<String, Object>> entrySet = map.entrySet();
 

@@ -7,6 +7,7 @@ import java.util.Map;
 import org.jruby.Ruby;
 import org.jruby.RubyHash;
 import org.jruby.RubyString;
+import org.jruby.api.Create;
 import org.jruby.embed.ScriptingContainer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class RubyHashMapDecoratorSpecification {
     @Test
     void when_a_RubyHash_is_empty_the_Map_should_be_empty_too() {
         // given: An empty RubyHash
-        RubyHash rubyHash = RubyHash.newHash(ruby);
+        RubyHash rubyHash = Create.newHash(ruby.getCurrentContext());
 
         // when: A RubyHashMapDecorator wraps it
         RubyHashMapDecorator map = new RubyHashMapDecorator(rubyHash);
