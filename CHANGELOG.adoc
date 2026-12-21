@@ -57,7 +57,7 @@ For a detailed view of what has changed, refer to the {url-repo}/commits/main[co
 * Reactivate the WildFly integration test, upgraded to WildFly 42 (Jakarta EE) and Java 21 (#1342)
 * Publish a snapshot of the artifacts on every commit to the Maven Central snapshot repository
 * Publish the Chocolatey package from the release workflow
-* Set `docname` in the test that converts a string with `toDir`, because Asciidoctor main now requires it
+* Set `docname` in the test that converts a string with `toDir`, because Asciidoctor main now requires it (#1432)
 
 == 3.0.1 (2025-11-06)
 
