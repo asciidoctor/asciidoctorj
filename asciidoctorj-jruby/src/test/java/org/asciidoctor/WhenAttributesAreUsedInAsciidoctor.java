@@ -829,7 +829,7 @@ public class WhenAttributesAreUsedInAsciidoctor {
     @Test
     public void copycss_with_render_to_dir_should_copy_css_to_to_dir_directory() {
 
-        Attributes attributes = Attributes.builder().linkCss(true).copyCss(true).build();
+        Attributes attributes = Attributes.builder().linkCss(true).copyCss(true).attribute("docname", "output").build();
         Options options = Options.builder()
                 .inPlace(false)
                 .toDir(tempFolder)
