@@ -1,0 +1,41 @@
+= 0001. Record architecture decisions
+
+Status:: Proposed
+Date:: 2026-12-13
+Related:: https://github.com/asciidoctor/asciidoctorj/issues/1411[#1411], https://github.com/asciidoctor/asciidoctorj/pull/1409[#1409]
+
+== Context
+
+The structure of the code is discussed in issues and pull requests.
+Once a discussion is closed, its outcome is hard to find, so contributors and coding agents make changes that do not agree with it, and the same questions are discussed again.
+
+We agreed in #1409 to reorganize the packages of the Java implementation incrementally and not to change decisions frequently.
+This needs a place where the decisions are written down.
+
+== Decision
+
+We record the architecture decisions in `specs/decisions/`, with one AsciiDoc file for each decision.
+
+* The file is named `NNNN-short-title.adoc`, where `NNNN` is the next free number.
+* The file has these parts, in this order: status, date, related issues or pull requests, context, decision, consequences, and rules for agents.
+* The status is `Proposed`, `Accepted` or `Superseded by NNNN`.
+A decision is `Proposed` in the pull request that adds it and becomes `Accepted` when the pull request is merged.
+* An accepted decision is not changed, except for its status.
+To change a decision, add a new file and set the status of the old file to `Superseded by NNNN`.
+* `AGENTS.md`, at the root of the repository, contains a short list of the rules, with a link to each decision.
+* `CLAUDE.md`, at the root of the repository, contains only `@AGENTS.md`, so that Claude Code loads the same rules.
+
+A change of the package structure must add a decision (or supersede one) and update `AGENTS.md` in the same pull request.
+
+== Consequences
+
+* The reason for a structure is available next to the code, and a review can refer to a decision by its number.
+* The history of the decisions stays readable, because a decision is superseded and not rewritten.
+* `AGENTS.md` repeats the rules of the decisions, so both have to be updated together.
+
+== Rules for agents
+
+* Read `AGENTS.md` before you add, move or rename a class or a package.
+* Do not edit an accepted decision, except to set its status to `Superseded by NNNN`.
+* If a change does not agree with a decision, stop and propose a new decision.
+Do not work around the rule.

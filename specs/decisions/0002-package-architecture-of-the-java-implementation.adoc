@@ -1,0 +1,161 @@
+= 0002. Package architecture of the Java implementation
+
+Status:: Proposed
+Date:: 2026-12-13
+Related:: https://github.com/asciidoctor/asciidoctorj/issues/1411[#1411], https://github.com/asciidoctor/asciidoctorj/pull/1409[#1409], https://github.com/asciidoctor/asciidoctorj/issues/1407[#1407], https://github.com/asciidoctor/asciidoctorj/issues/1412[#1412]
+
+== Context
+
+The module `asciidoctorj-java` is a port of Asciidoctor (Ruby) to Java, which implements the AsciidoctorJ API (`asciidoctorj-api`).
+#1409 renamed its package from `org.asciidoctor.core` to `org.asciidoctor.java`.
+During the review, we agreed on these points.
+
+* The package reorganization is incremental, and decisions do not change frequently.
+* The JRuby module stays out of these changes, unless a change is necessary.
+* An `internal` package is only for implementation details and hacks that users must not use.
+* The root of `org.asciidoctor.java` stays aligned with the Ruby code base, so that it is easy to port the changes of Asciidoctor.
+
+This decision describes the packages as they are today and gives the rules that tell where a class goes.
+It does not move any class.
+
+== Decision
+
+=== Two layers
+
+The module has two layers.
+
+The port::
+The translation of the Ruby code, in `org.asciidoctor.java` and its subpackages `converter`, `extension` and `syntaxhighlighter`.
+It has its own static API (`org.asciidoctor.java.Asciidoctor.load`, `convert`, ...), like Asciidoctor and Asciidoctor.js, which the tests translated from Ruby use.
+
+The adapters::
+The implementation of the AsciidoctorJ API on top of the port, in `org.asciidoctor.java.api` and its subpackages.
+The types of the API wrap the objects of the port, like the JRuby implementation wraps the Ruby objects.
+
+The adapters depend on the port.
+The port does not depend on the adapters and does not use the types of `asciidoctorj-api`.
+There is one exception, `org.asciidoctor.java.AsciidoctorJava`, which is the entry point of the implementation for the users (see #1412).
+
+=== Packages
+
+[cols="2,3,3"]
+|===
+|Package |Responsibility |Relation to Ruby
+
+|`org.asciidoctor.java`
+|The port of the processor (document model, parser, reader, substitutors, logging, helpers).
+|One Java class for each class or module of a file in `lib/asciidoctor/`, with the same name (`document.rb` is `Document`, `logging.rb` is `Logger`, `MemoryLogger`, `NullLogger`, `LoggerManager` and `Logging`).
+`asciidoctor.rb`, `load.rb` and `convert.rb` are `Asciidoctor`, `SafeMode` and `Compliance`.
+
+|`org.asciidoctor.java.converter`
+|The converter contract, the converter factory and the built-in converters.
+|`converter.rb` and `converter/`.
+
+|`org.asciidoctor.java.extension`
+|The extension registry and the processors of the port.
+|`extensions.rb`.
+
+|`org.asciidoctor.java.syntaxhighlighter`
+|The syntax highlighter contract, its factory and the built-in adapters.
+|`syntax_highlighter.rb` and `syntax_highlighter/`.
+
+|`org.asciidoctor.java.api`
+|`AsciidoctorJavaImpl`, the implementation of `org.asciidoctor.Asciidoctor`.
+|None.
+
+|`org.asciidoctor.java.api.ast`, `api.converter`, `api.extension`, `api.log`, `api.syntaxhighlighter`
+|The adapters between the types of the API and the port.
+Each subpackage has the name of the package of the API that it implements (`org.asciidoctor.ast`, `org.asciidoctor.converter`, ...).
+|None.
+
+|`org.asciidoctor.jruby` (in `asciidoctorj-java`)
+|The deprecated service provider interfaces and directory walkers of AsciidoctorJ 3, kept for compatibility.
+They only extend the types of the API.
+No class is added to this package.
+|None.
+
+|`org.asciidoctor.cli` (in `asciidoctorj-java-cli`)
+|The command line interface.
+|`cli/`.
+|===
+
+=== Where a class goes
+
+Use the first rule that applies.
+
+. The class implements or adapts a type of `asciidoctorj-api`.
+It goes to the subpackage of `org.asciidoctor.java.api` that has the name of the package of the API.
+. The class has a counterpart in the Ruby code base (a class or a module).
+It goes to the package that corresponds to the Ruby file and has the name of the Ruby class.
+A nested Ruby class is a nested Java class (`Reader::Cursor` is `Reader.Cursor`).
+. The class gives a type to a concept that Ruby expresses with a symbol, a hash or an array, and it is part of the signatures of the port (`ContentModel`, `Substitution`, `DescriptionListEntry`, `LogMessage`, the annotations of the processors, `ConverterFor`).
+It goes next to the class of the port that owns the concept.
+. The class is an implementation detail with no Ruby counterpart, such as a replication of the Ruby core library or a workaround.
+It goes to `org.asciidoctor.java.internal`.
+Users must not use the classes of this package, and they can change in any release.
+
+A class of the port must not duplicate a type of `asciidoctorj-api` (see #1407).
+Do not add such a class.
+
+=== Result of the rules on the current code
+
+We applied the rules to the classes of `org.asciidoctor.java` to check that they give an answer for each class.
+The classes below are not where the rules put them.
+Each move is a separate change.
+
+[cols="2,2,3"]
+|===
+|Class |Rule |Result
+
+|`Strings`
+|4
+|It replicates the methods of the Ruby `String` class and has no Ruby counterpart.
+It goes to `org.asciidoctor.java.internal`.
+
+|`Logger`, `LoggerManager`, `Logging`, `MemoryLogger`, `NullLogger`, `LogMessage`
+|2 and 3
+|They stay at the root, because `logging.rb` is at the root of `lib/asciidoctor/`.
+There is no `log` package in the port.
+
+|`Options`, `OptionsBuilder`, `Attributes`, `AttributesBuilder`, `CompatMode`, `Placement`
+|Duplicates of the API
+|They duplicate types of `asciidoctorj-api` and have no Ruby counterpart.
+Only the static API of the port and the tests translated from Ruby use them.
+They stay for now, and their removal needs a separate change that first moves these tests to maps of options.
+
+|`AsciidoctorException`
+|None
+|The port throws it where Ruby raises `IOError`, or an exception whose class cannot be instantiated again with a message.
+It stays at the root as the exception of the static API of the port.
+|===
+
+=== Known problem
+
+The name of the package `org.asciidoctor.java.api` is misleading, because the package contains the adapters and not the API.
+A rename (for example to `org.asciidoctor.java.adapter`) touches more than 40 files and the service files.
+It needs its own decision, together with the outcome of #1412.
+Until then, the package keeps its name.
+
+== Consequences
+
+* A change of Asciidoctor is ported to the class that has the name of the Ruby class, without a search.
+* The port can be tested with the tests translated from Ruby, without the AsciidoctorJ API.
+* The root package contains many classes, like `lib/asciidoctor/` in Ruby.
+We accept it, because the alignment with Ruby is more important than small packages.
+* Some names are in both layers (`org.asciidoctor.java.Document` and `org.asciidoctor.ast.Document`).
+The adapters must import one of them and use the qualified name of the other.
+* A user can see the public classes of the port and of the adapters, because the module has no module descriptor.
+Only the AsciidoctorJ API, `AsciidoctorJava` and the static API of the port are supported.
+
+== Rules for agents
+
+* Do not import a type of `asciidoctorj-api` (`org.asciidoctor.*` outside `org.asciidoctor.java`) or of `org.asciidoctor.java.api` in the port.
+`AsciidoctorJava` is the only exception.
+* Before you add a class to the port, find its Ruby counterpart.
+If there is one, use its name and the package of its file.
+If there is none, apply the rules 3 and 4 above.
+* Do not create a subpackage in the port that has no counterpart in `lib/asciidoctor/`, except `internal`.
+* Put an adapter in the subpackage of `org.asciidoctor.java.api` that has the name of the package of the API.
+* Do not add a class to `org.asciidoctor.jruby` in `asciidoctorj-java`.
+* Do not change the packages of the JRuby module (`asciidoctorj-jruby`) as part of a change of the Java implementation.
+* Do not move or rename a package without a new decision.
