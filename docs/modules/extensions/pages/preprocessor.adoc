@@ -1,10 +1,30 @@
 [[preprocessor]]
 = Preprocessor
 
-Preprocessors allow to process the raw asciidoctor sources before Asciidoctor parses and converts them.
-A preprocessor could for example make comments visible that should be rendered in drafts.
+Asciidoctor calls each registered preprocessor once, just before it parses the input document.
+The `process()` method receives a `Document` and a `PreprocessorReader`.
+You can use this hook to set document attributes or options and return the reader unchanged.
+If you register multiple preprocessors, avoid relying on the order in which they run.
 
-Our example preprocessor does exactly that and will render the comment in the following document as a note.
+To inspect the source without advancing the reader, use `reader.getSource()` for the original text or `reader.getSourceLines()` for a list of its lines.
+Use `reader.getLines()` for just the remaining lines.
+These methods leave include directives unexpanded.
+Asciidoctor does not call the preprocessor again for each included file.
+To handle include directives, use an xref:include-processor.adoc[include processor].
+
+[WARNING]
+====
+Avoid consuming lines in a preprocessor except to remove front matter that precedes the AsciiDoc document.
+`reader.readLines()` processes directives before the parser has applied the attributes defined in the document header.
+For example, `ifdef::draft[]` can discard content even when the header defines `:draft:`.
+Returning the processed lines in a new reader does not restore the discarded content.
+====
+
+== Example for a simple draft
+
+The following example turns a comment block into a note by replacing the reader.
+It assumes a simple draft with no directives.
+Avoid using this approach as a general-purpose source filter.
 
 .comment.adoc
 [source,asciidoc]
@@ -20,20 +40,13 @@ The preprocessor will render the document as if it looked like this:
 include::example$comment-with-note.adoc[]
 ----
 
-The implementation of the preprocessor simply gets the AST node for the document to be created as well as a `PreprocessorReader`.
-A `PreprocessorReader` gives access to the raw input, on a per-line basis, allowing to fetch and manipulate content.
-And this is exactly what our Preprocessor does: it fetches the raw content, modifies it and stores it back so that Asciidoctor will only see our modified content.
-
 .A Preprocessor that renders comments as notes
 [source,java,indent=0]
 ----
 include::example$org/asciidoctor/integrationguide/extension/CommentPreprocessor.java[tags=include]
 ----
 <1> All Preprocessors must extend the class `org.asciidoctor.extension.Preprocessor` and implement the method `process()`.
-<2> The implementation gets the whole Asciidoctor source as an array of Strings where each entry corresponds to one line.
+<2> `readLines()` consumes the remaining input and returns the processed lines as a `List<String>`.
 <3> Every odd occurrence of a comment start is replaced by opening an admonition block, every even occurrence is closing it.
 The new content is collected in a new list.
-<4> A new Reader containing the processed content is returned so that it replaces the content that was already consumed at the beginning of the method.
-
-There may be multiple Preprocessors registered and every Preprocessor will be called.
-The order in which the Preprocessors are called is undefined so that all Preprocessors should be independent of each other.
+<4> `newReader(newLines)` supplies the modified lines to the parser in place of the consumed input.
